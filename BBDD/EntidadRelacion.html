@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODEC // DB-ARCHITECTURE: MAPEANDO EL CAOS v4.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0f1115;
+            --bg-surface: #161920;
+            --bg-surface-elevated: #1e222a;
+            --accent-primary: #00e676;     /* Verde neón */
+            --accent-secondary: #00b0ff;   /* Cian técnico */
+            --accent-tertiary: #ffab00;    /* Ámbar advertencia */
+            --accent-quaternary: #f50057;  /* Rosa/Rojo acento */
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(0, 230, 118, 0.3);
+            
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            margin: 0;
+            padding: 32px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 230, 118, 0.03) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 176, 255, 0.03) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 24px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header h1 {
+            font-family: var(--font-mono);
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+        }
+
+        .header h1 span {
+            color: var(--accent-primary);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 12px;
+        }
+
+        .meta-badge {
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-secondary);
+        }
+
+        .diagram-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 48px;
+            overflow-x: auto;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .diagram-container::before {
+            content: "ER DIAGRAM // OPTIMIZED COMPOSITE KEY MODEL";
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .entity-box {
+            fill: var(--bg-surface-elevated);
+            stroke: var(--border-subtle);
+            stroke-width: 1.5;
+            rx: 6;
+        }
+
+        .entity-header-bg {
+            fill: rgba(0, 230, 118, 0.05);
+            stroke: var(--accent-primary);
+            stroke-width: 1;
+        }
+        
+        .entity-header-bg-relation {
+            fill: rgba(0, 176, 255, 0.05);
+            stroke: var(--accent-secondary);
+            stroke-width: 1;
+        }
+
+        .entity-header-bg-solucion {
+            fill: rgba(245, 0, 87, 0.05);
+            stroke: var(--accent-quaternary);
+            stroke-width: 1;
+        }
+
+        .entity-title {
+            fill: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .attr-text {
+            fill: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .attr-pk { fill: var(--accent-tertiary); font-weight: 700; }
+        .attr-fk { fill: var(--accent-secondary); font-weight: 700; }
+        .attr-pkfk { fill: #ffea00; font-weight: 700; }
+        
+        .rel-line {
+            fill: none;
+            stroke: var(--text-secondary);
+            stroke-width: 1.5;
+        }
+        
+        .rel-line-dashed {
+            stroke-dasharray: 4, 4;
+            opacity: 0.7;
+        }
+
+        .rel-label-bg {
+            fill: var(--bg-base);
+            stroke: var(--border-subtle);
+            rx: 4;
+        }
+
+        .rel-label-text {
+            fill: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+        
+        .cardinality {
+            fill: var(--accent-primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: var(--bg-surface-elevated);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin: 0;
+        }
+        
+        .card-title.relation { color: var(--accent-secondary); }
+        .card-title.solucion { color: var(--accent-quaternary); }
+
+        .card-body { padding: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        td {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .tag-pk { background: rgba(255, 171, 0, 0.1); color: var(--accent-tertiary); border: 1px solid rgba(255, 171, 0, 0.2); }
+        .tag-fk { background: rgba(0, 176, 255, 0.1); color: var(--accent-secondary); border: 1px solid rgba(0, 176, 255, 0.2); }
+        .tag-pkfk { background: rgba(255, 234, 0, 0.1); color: #ffea00; border: 1px solid rgba(255, 234, 0, 0.2); }
+        .tag-date { background: rgba(148, 163, 184, 0.1); color: var(--text-secondary); border: 1px solid rgba(148, 163, 184, 0.2); }
+
+        .card-footer {
+            padding: 16px 20px;
+            background: rgba(0,0,0,0.2);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-subtle);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1><span>CODEC //</span> MAPEANDO EL CAOS</h1>
+            <p>Arquitectura Relacional Optimizada — Clave Primaria Compuesta en Solución</p>
+        </div>
+        <div class="meta-badges">
+            <div class="meta-badge">v4.0 (Claves Compuestas)</div>
+            <div class="meta-badge">Join Reducido</div>
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <svg viewBox="0 0 1150 700" style="min-width: 1000px; width: 100%;">
+            <defs>
+                <marker id="crow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                    <path d="M 0 0 L 8 5 L 0 10 M 8 5 L 0 5" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+                </marker>
+                <marker id="one" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                    <path d="M 5 0 L 5 10 M 2 5 L 8 5" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+                </marker>
+            </defs>
+
+            <!-- LÍNEAS DE RELACIÓN -->
+            
+            <path class="rel-line" d="M 280 80 L 740 80" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="510" y="70" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 120 L 360 150" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="130" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 270 L 360 220" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="260" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 660 180 L 740 300" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="700" y="235" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line rel-line-dashed" d="M 890 190 L 890 260" marker-start="url(#one)" marker-end="url(#crow)" />
+            <rect x="850" y="215" width="80" height="20" class="rel-label-bg" />
+            <text x="890" y="228" text-anchor="middle" class="rel-label-text">gestiona (1:N)</text>
+
+            <path class="rel-line" d="M 740 380 L 660 450" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="700" y="410" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 480 L 360 490" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="480" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <!-- ================= CAJAS DE ENTIDADES ================= -->
+
+            <!-- 1. EQUIPO -->
+            <g transform="translate(20, 20)">
+                <rect width="260" height="130" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" /> 
+                <text x="15" y="25" class="entity-title">EQUIPO</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_equipo</text>
+                <text x="15" y="100" class="attr-text">   nombre</text>
+            </g>
+
+            <!-- 2. RETO -->
+            <g transform="translate(20, 210)">
+                <rect width="260" height="140" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">RETO</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_reto</text>
+                <text x="15" y="100" class="attr-text">   titulo</text>
+                <text x="15" y="130" class="attr-text">   descripcion</text>
+            </g>
+
+            <!-- 3. SOLUCION (CLAVE COMPUESTA) -->
+            <g transform="translate(360, 120)">
+                <rect width="300" height="140" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg-solucion" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg-solucion" />
+                <text x="15" y="25" class="entity-title" fill="#f50057">SOLUCION (Clave Compuesta)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(245, 0, 87, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pkfk">PK/FK id_equipo</text>
+                <text x="15" y="100" class="attr-text attr-pkfk">PK/FK id_reto</text>
+                <text x="15" y="130" class="attr-text">      repositorio_url</text>
+            </g>
+
+            <!-- 4. USUARIO -->
+            <g transform="translate(740, 20)">
+                <rect width="300" height="170" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">USUARIO</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_usuario</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_equipo</text>
+                <text x="15" y="130" class="attr-text">   nombre</text>
+                <text x="15" y="160" class="attr-text">   rol</text>
+            </g>
+
+            <!-- 5. TAREA -->
+            <g transform="translate(740, 260)">
+                <rect width="300" height="160" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">TAREA (Entidad Débil)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_tarea</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_equipo, id_reto</text>
+                <text x="15" y="130" class="attr-text attr-fk">FK creador_id</text>
+                <text x="15" y="160" class="attr-text attr-fk">FK responsable_id</text>
+            </g>
+
+            <!-- 6. FASE (CATÁLOGO) -->
+            <g transform="translate(20, 420)">
+                <rect width="260" height="120" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">FASE</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_fase</text>
+                <text x="15" y="100" class="attr-text">   nombre</text>
+            </g>
+
+            <!-- 7. SEGUIMIENTO -->
+            <g transform="translate(360, 400)">
+                <rect width="300" height="180" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg-relation" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg-relation" />
+                <text x="15" y="25" class="entity-title" fill="#00b0ff">SEGUIMIENTO (Historial N:N)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 176, 255, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_seguimiento</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_tarea</text>
+                <text x="15" y="130" class="attr-text attr-fk">FK id_fase</text>
+                <text x="15" y="160" class="attr-text">   fecha_entrada</text>
+            </g>
+        </svg>
+    </div>
+
+    <h2 class="section-title">Diccionario de Datos y Mapeo JPA (Claves Compuestas)</h2>
+    <div class="grid">
+
+        <!-- SOLUCION -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title solucion">SOLUCION (Clave Compuesta)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pkfk">PK/FK</span>id_equipo</td>
+                            <td>@Id @ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-pkfk">PK/FK</span>id_reto</td>
+                            <td>@Id @ManyToOne</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Usa <code>@IdClass(SolucionId.class)</code> o <code>@EmbeddedId</code>. Actúa como PK y FK simultáneamente.</div>
+        </div>
+
+        <!-- TAREA -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">TAREA (Entidad Débil)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pk">PK</span>id_tarea</td>
+                            <td>@Id</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_equipo</td>
+                            <td rowspan="2">@ManyToOne<br>@JoinColumns({...})</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_reto</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>creador_id</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Al propagar las claves compuestas de Solución, la Tarea tiene acceso directo a <code>id_equipo</code> e <code>id_reto</code> sin hacer JOIN extra.</div>
+        </div>
+
+        <!-- SEGUIMIENTO -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title relation">SEGUIMIENTO (Control Fases)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pk">PK</span>id_seguimiento</td>
+                            <td>@Id</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_tarea</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_fase</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-date">TIME</span>fecha_entrada</td>
+                            <td>LocalDateTime</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Cruza Tarea y Fase. Registra el instante de entrada para calcular duraciones.</div>
+        </div>
+
+    </div>
+</body>
+</html>
