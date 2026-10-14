@@ -277,4 +277,4 @@ Consulta las normas completas de colaboración en [CONTRIBUTING.md](CONTRIBUTING
 
 ## 👨‍💻 Equipo
 
-Proyecto desarrollado por **[NOMBRE DEL EQUIPO]** ([integrantes]) — DAW1, Zabalburu.
+Proyecto desarrollado por **Equipo #1** (Aaron, David, Irati, Inez) — DAW1, Zabalburu.
