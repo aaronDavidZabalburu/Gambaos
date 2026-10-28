@@ -1,4 +1,4 @@
-package com.gambaos.config;
+package com.gambaos.security;
 
 public class SecurityConfig {
 
