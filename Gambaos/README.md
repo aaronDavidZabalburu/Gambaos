@@ -98,4 +98,11 @@ Cualquier método en la carpeta `service` que modifique la base de datos (ej. mo
 | **Testear**    | `mvn test`          | Ejecuta las pruebas unitarias de JUnit con la base de datos en memoria H2.                                       |
 | **Empaquetar** | `mvn clean package` | Compila y genera el archivo `.jar` ejecutable para la Máquina Virtual. Ignora los tests añadiendo `-DskipTests`. |
 
+### 🛡️ Autenticación y Autorización (OAuth2 / OIDC)
 
+La seguridad se ha delegado en el proveedor de identidad de Google para restringir el acceso exclusivamente a cuentas de la institución.
+
+- **Flujo de Acceso**: Autenticación mediante el protocolo OAuth 2.0 / OpenID Connect.
+- **Aprovisionamiento Just-In-Time (JIT)**: El servicio `CustomOAuth2UserService` intercepta el token devuelto por Google al iniciar sesión. Si el usuario no existe en la base de datos MySQL, se registra automáticamente leyendo su correo y nombre.
+- **Seguridad de Datos**: Se eliminan las contraseñas locales en favor de tokens JWT/OIDC gestionados externamente.
+- **Validación de Dominio y Roles**: Se verifica que la cuenta pertenezca al dominio corporativo (`@zabalburu.org`) y se asigna el rol (`PROFESOR` o `ALUMNO`) según las reglas de negocio establecidas.
