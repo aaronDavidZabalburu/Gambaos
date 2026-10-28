@@ -31,7 +31,7 @@ Proyecto desarrollado como reto formativo del ciclo DAW2 por **Equipo #1 (Aaron,
 
 ## ✨ Características principales
 
-* 🔐 **Autenticación y Roles**: Integración de Spring Security con usuarios precargados y permisos diferenciados (`ALUMNO` y `PROFESOR`).
+* 🔐 **Autenticación OAuth2 / OIDC**: Integración de Spring Security con Google Workspace (`@zabalburu.org`), aprovisionamiento automático de usuarios en el primer inicio de sesión (*Just-In-Time Provisioning*) y asignación dinamica de roles (`ALUMNO` y `PROFESOR`).
 * 🏢 **Aislamiento Multitenant**: Modelo de base de datos que permite a múltiples equipos trabajar simultáneamente en el mismo reto general sin mezclar datos, utilizando claves compuestas.
 * 🧩 **Asignación Granular de Tareas**: Separación lógica entre el creador de la tarea (autorización de borrado) y el responsable de ejecución (asignación visual en el Kanban).
 * 🔄 **Trazabilidad Absoluta (Zero-State)**: El estado Kanban de las tareas no es estático; se deduce automáticamente consultando el registro más reciente en la bitácora de seguimiento, permitiendo medir cuellos de botella.
@@ -73,19 +73,19 @@ El proyecto sigue una arquitectura por capas (MVC) estricta, integrando el patr�
 
 ## 🛠️ Stack tecnológico
 
-| Categoría                | Tecnología                          |
-| ------------------------ | ----------------------------------- |
-| **Lenguaje**             | Java 17+ (Uso de `records` nativos) |
-| **Framework Base**       | Spring Boot 3.x                     |
-| **Build & Dependencias** | Apache Maven 3.x                    |
-| **Persistencia**         | Spring Data JPA (Hibernate)         |
-| **Seguridad**            | Spring Security (BCrypt)            |
-| **Motor de plantillas**  | Thymeleaf                           |
-| **Base de datos**        | MySQL encapsulado en Docker         |
-| **Contenedorización**    | Docker Engine & Docker Compose      |
-| **UI**                   | Bootstrap 5.x                       |
-| **Cliente**              | JavaScript Vanilla (ES6+)           |
-| **Testing**              | JUnit Jupiter 5.x                   |
+| Categoría                | Tecnología                                       |
+| ------------------------ | ------------------------------------------------ |
+| **Lenguaje**             | Java 17+ (Uso de `records` nativos)              |
+| **Framework Base**       | Spring Boot 3.x                                  |
+| **Build & Dependencias** | Apache Maven 3.x                                 |
+| **Persistencia**         | Spring Data JPA (Hibernate)                      |
+| **Seguridad**            | Spring Security (OAuth2 Client / OpenID Connect) |
+| **Motor de plantillas**  | Thymeleaf                                        |
+| **Base de datos**        | MySQL encapsulado en Docker                      |
+| **Contenedorización**    | Docker Engine & Docker Compose                   |
+| **UI**                   | Bootstrap 5.x                                    |
+| **Cliente**              | JavaScript Vanilla (ES6+)                        |
+| **Testing**              | JUnit Jupiter 5.x                                |
 
 ---
 
@@ -107,70 +107,73 @@ El diseño relacional se compone de 7 entidades principales y 2 enumerados, opti
 ## 📁 Estructura del proyecto
 
 El esqueleto de la aplicación aísla cada responsabilidad: las entidades en `domain`, el transporte de datos en `dto`, la traducción en `mapper` y las consultas automatizadas en `repository`.
-    gambaos/
-    ├── src/main/java/com/gambaos/
-    │   ├── config/                          # Capa de Configuración Global
-    │   │   ├── SecurityConfig.java          
-    │   │   └── DataInitializer.java         
-    │   │
-    │   ├── controller/                      # Capa de Controladores HTTP
-    │   │   ├── TableroController.java       # Recibe peticiones HTTP, responde con DTOs
-    │   │   ├── TareaController.java         
-    │   │   └── GlobalExceptionHandler.java  
-    │   │
-    │   ├── domain/                          # Capa de Dominio (Entidades @Entity)
-    │   │   ├── keys/                        
-    │   │   │   └── SolucionId.java          # Clave embebible (id_equipo + id_reto)
-    │   │   ├── enums/                       
-    │   │   │   ├── RolUsuario.java          
-    │   │   │   └── PrioridadTarea.java      
-    │   │   ├── Equipo.java                  
-    │   │   ├── Usuario.java                 
-    │   │   ├── Reto.java                    
-    │   │   ├── Solucion.java                
-    │   │   ├── Tarea.java                   
-    │   │   ├── Fase.java                    
-    │   │   └── Seguimiento.java             
-    │   │
-    │   ├── dto/                             # Data Transfer Objects (Records inmutables)
-    │   │   ├── request/                     # Datos que ENTRAN (desde JS / formularios)
-    │   │   │   ├── TareaCreacionDTO.java    
-    │   │   │   └── TareaMovimientoDTO.java  
-    │   │   └── response/                    # Datos que SALEN (hacia Thymeleaf / JS)
-    │   │       ├── TareaKanbanDTO.java      
-    │   │       └── UsuarioPublicoDTO.java   
-    │   │
-    │   ├── mapper/                          # Capa de Transformación (El puente)
-    │   │   ├── TareaMapper.java             # Traduce TareaCreacionDTO -> Tarea
-    │   │   └── UsuarioMapper.java           
-    │   │
-    │   ├── repository/                      # Capa de Acceso a Datos (@Repository)
-    │   │   ├── UsuarioRepository.java       # Vital para Spring Security
-    │   │   ├── SolucionRepository.java
-    │   │   ├── TareaRepository.java         # Uso de Query Methods
-    │   │   └── SeguimientoRepository.java   # Uso de Query Methods
-    │   │
-    │   └── service/                         # Capa de Lógica de Negocio
-    │       ├── AutorizacionService.java     
-    │       ├── TableroService.java          # Coordina Repositories y Mappers
-    │       └── TareaSeguimientoService.java 
-    │
-    ├── src/main/resources/
-    │   ├── templates/                       # Vistas Thymeleaf (.html)
-    │   ├── static/                          
-    │   │   ├── css/
-    │   │   │   └── styles.css        
-    │   │   ├── js/
-    │   │   │   └── script.js          
-    │   │   └── img/
-    │   ├── application.yml                  # Configuración base (define el perfil activo)
-    │   ├── application-dev.yml              # Perfil DESARROLLO (credenciales locales)
-    │   └── application-prod.yml             # Perfil PRODUCCIÓN (credenciales MV)
-    │
-    ├── docker-compose.yml                   # Orquestación del contenedor MySQL
-    ├── src/test/java/                       
-    ├── pom.xml                              
-    └── README.md
+gambaos/
+├── src/main/java/com/gambaos/
+│   ├── config/                          # Capa de Configuración Global
+│   │   └── DataInitializer.java         # Semilla de Fases del Kanban
+│   │
+│   ├── security/                        # Capa de Seguridad OAuth2 / OIDC
+│   │   ├── SecurityConfig.java          # Configuración de rutas y OAuth2 Login
+│   │   └── CustomOAuth2UserService.java  # Sincronización JIT (Google -> MySQL)
+│   │
+│   ├── controller/                      # Capa de Controladores HTTP
+│   │   ├── TableroController.java       # Recibe peticiones HTTP, responde con DTOs
+│   │   ├── TareaController.java         
+│   │   └── GlobalExceptionHandler.java  
+│   │
+│   ├── domain/                          # Capa de Dominio (Entidades @Entity)
+│   │   ├── keys/                        
+│   │   │   └── SolucionId.java          # Clave embebible (id_equipo + id_reto)
+│   │   ├── enums/                       
+│   │   │   ├── RolUsuario.java          
+│   │   │   └── PrioridadTarea.java      
+│   │   ├── Equipo.java                  
+│   │   ├── Usuario.java                 
+│   │   ├── Reto.java                    
+│   │   ├── Solucion.java                
+│   │   ├── Tarea.java                   
+│   │   ├── Fase.java                    
+│   │   └── Seguimiento.java             
+│   │
+│   ├── dto/                             # Data Transfer Objects (Records inmutables)
+│   │   ├── request/                     # Datos que ENTRAN (desde JS / formularios)
+│   │   │   ├── TareaCreacionDTO.java    
+│   │   │   └── TareaMovimientoDTO.java  
+│   │   └── response/                    # Datos que SALEN (hacia Thymeleaf / JS)
+│   │       ├── TareaKanbanDTO.java      
+│   │       └── UsuarioPublicoDTO.java   
+│   │
+│   ├── mapper/                          # Capa de Transformación (El puente)
+│   │   ├── TareaMapper.java             # Traduce TareaCreacionDTO -> Tarea
+│   │   └── UsuarioMapper.java           
+│   │
+│   ├── repository/                      # Capa de Acceso a Datos (@Repository)
+│   │   ├── UsuarioRepository.java       # Vital para Spring Security
+│   │   ├── SolucionRepository.java
+│   │   ├── TareaRepository.java         # Uso de Query Methods
+│   │   └── SeguimientoRepository.java   # Uso de Query Methods
+│   │
+│   └── service/                         # Capa de Lógica de Negocio
+│       ├── AutorizacionService.java     
+│       ├── TableroService.java          # Coordina Repositories y Mappers
+│       └── TareaSeguimientoService.java 
+│
+├── src/main/resources/
+│   ├── templates/                       # Vistas Thymeleaf (.html)
+│   ├── static/                          
+│   │   ├── css/
+│   │   │   └── styles.css        
+│   │   ├── js/
+│   │   │   └── script.js          
+│   │   └── img/
+│   ├── application.yml                  # Configuración base (define el perfil activo)
+│   ├── application-dev.yml              # Perfil DESARROLLO (credenciales locales y Google OAuth2)
+│   └── application-prod.yml             # Perfil PRODUCCIÓN (credenciales MV y Google OAuth2)
+│
+├── docker-compose.yml                   # Orquestación del contenedor MySQL
+├── src/test/java/                       
+├── pom.xml                              
+└── README.md
 
 ---
 
@@ -192,6 +195,7 @@ El proyecto utiliza archivos YAML para una configuración jerárquica y limpia. 
 
 * **Perfil `dev` (`application-dev.yml`)**: Diseñado para el desarrollo local. Se conecta al contenedor Docker local en el puerto 3306 y utiliza políticas de autogeneración de esquemas (ej. `update`).
 * **Perfil `prod` (`application-prod.yml`)**: Destinado al despliegue en la Máquina Virtual.
+* **Credenciales de Google OAuth2**: Los archivos `application-dev.yml` y `application-prod.yml` requieren la configuración de las credenciales de la consola de Google Cloud (`client-id` y `client-secret`) para permitir el flujo de autenticación corporativo.
 
 ### 3. Compilación y Despliegue
 
@@ -253,7 +257,5 @@ Las pruebas unitarias se ejecutan con JUnit y se enfocan en la integridad de los
 ## 👨‍💻 Equipo
 
 Proyecto desarrollado por **Equipo #1** (Aaron, David, Irati, Inez) — DAW2, Zabalburu.
-
-
 
 
