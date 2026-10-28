@@ -32,3 +32,15 @@ logging:
   level:
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql: TRACE
+
+gambaos:
+  security:
+    profesores-autorizados:
+      - marta.torre@zabalburu.org
+      - inigo.chueca@zabalburu.org
+      - javier.rico@zabalburu.org
+      - itziar.bilbao@zabalburu.org
+      - lorena.moya@zabalburu.org
+      - argeme.vila@zabalburu.org
+      - ana.ruiz@zabalburu.org
+      - ugutz.txarterina@zabalburu.org
