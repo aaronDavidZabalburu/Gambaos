@@ -12,7 +12,7 @@ import com.gambaos.domain.Reto;
 import com.gambaos.domain.Solucion;
 import com.gambaos.domain.keys.SolucionId;
 
-public interface SolucionRepository extends JpaRepository<Solucion,SolucionId> {
+public interface SolucionRepository extends JpaRepository<Solucion,equipoId> {
 	
 	List<Solucion>findEquipo(Equipo equipo); 
 	
