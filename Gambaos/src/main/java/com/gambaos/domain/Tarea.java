@@ -1,7 +1,13 @@
 package com.gambaos.domain;
 
+
+
+import java.util.ArrayList;
+import java.util.List;
+
 import com.gambaos.domain.enums.PrioridadTarea;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +19,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,7 +31,7 @@ import lombok.ToString;
 @Table(name = "tareas")
 @Getter
 @Setter
-@ToString(exclude = {"solucion", "creador", "responsable"})
+@ToString(exclude = {"solucion", "creador", "responsable", "seguimientos"})
 @NoArgsConstructor
 public class Tarea {
 	 @Id
@@ -55,6 +63,12 @@ public class Tarea {
 	    @Enumerated(EnumType.STRING)
 	    @Column(nullable = false, length = 10)
 	    private PrioridadTarea prioridad;
+	    
+
+	    @OneToMany(mappedBy = "tarea", cascade = CascadeType.ALL, orphanRemoval = true)
+	    @OrderBy("fechaEntrada DESC")
+	    private List<Seguimiento> seguimientos = new ArrayList<>();
+
 
 	    public Tarea(Solucion solucion, Usuario creador, Usuario responsable,
 	                 String titulo, String descripcion, PrioridadTarea prioridad) {
