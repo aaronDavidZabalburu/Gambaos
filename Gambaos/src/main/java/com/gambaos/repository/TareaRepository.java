@@ -60,7 +60,7 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
         WHERE t.solucion = :solucion
           AND NOT EXISTS (
               SELECT s FROM Seguimiento s
-              WHERE s.tarea = t AND s.fecha >= :limite
+              WHERE s.tarea = t AND s.fechaEntrada >= :limite
           )
         """)
     List<Tarea> findSinMovimientoDesde(@Param("solucion") Solucion solucion,

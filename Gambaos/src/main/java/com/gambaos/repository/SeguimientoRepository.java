@@ -13,20 +13,17 @@ import com.gambaos.domain.Usuario;
 public interface SeguimientoRepository extends JpaRepository<Seguimiento, Long> {
 
     // Historial completo de una tarea, del más reciente al más antiguo
-    List<Seguimiento> findByTareaOrderByFechaDesc(Tarea tarea);
+    List<Seguimiento> findByTareaOrderByFechaEntradaDesc(Tarea tarea);
 
     // Último seguimiento de una tarea: define su estado actual (Zero-State).
     // El id desempata si dos seguimientos tienen la misma fecha.
-    Optional<Seguimiento> findFirstByTareaOrderByFechaDescIdDesc(Tarea tarea);
-
-    // Seguimientos escritos por un usuario, del más reciente al más antiguo
-    List<Seguimiento> findByAutorOrderByFechaDesc(Usuario autor);
+    Optional<Seguimiento> findFirstByTareaOrderByFechaEntradaDescIdDesc(Tarea tarea);
 
     // Cambia String por tu enum si Seguimiento.estado es un enum
-    List<Seguimiento> findByTareaAndEstadoOrderByFechaDesc(Tarea tarea, String estado);
+    List<Seguimiento> findByTareaAndFase_NombreOrderByFechaEntradaDesc(Tarea tarea, String nombreFase);
 
-    long countByTareaAndEstado(Tarea tarea, String estado);
+    long countByTareaAndFase_Nombre(Tarea tarea, String nombreFase);
 
     // Actividad reciente de un tablero: los últimos 10 movimientos
-    List<Seguimiento> findTop10ByTarea_SolucionOrderByFechaDesc(Solucion solucion);
+    List<Seguimiento> findTop10ByTarea_SolucionOrderByFechaEntradaDesc(Solucion solucion);
 }

@@ -19,43 +19,44 @@ import lombok.ToString;
 @Table(name = "soluciones")
 @Getter
 @Setter
-@ToString(exclude = {"equipo", "reto"})
+@ToString(exclude = { "equipo", "reto" })
 @NoArgsConstructor
 public class Solucion {
-	   @EmbeddedId
-	    private SolucionId id = new SolucionId();
+	@EmbeddedId
+	private SolucionId id = new SolucionId();
 
-	    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-	    @MapsId("idEquipo")
-	    @JoinColumn(name = "id_equipo")
-	    private Equipo equipo;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idEquipo")
+	@JoinColumn(name = "id_equipo")
+	private Equipo equipo;
 
-	    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-	    @MapsId("idReto")
-	    @JoinColumn(name = "id_reto")
-	    private Reto reto;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idReto")
+	@JoinColumn(name = "id_reto")
+	private Reto reto;
 
-	    @Column(name = "repositorio_url", length = 255)
-	    private String repositorioUrl;
+	@Column(name = "repositorio_url", length = 255)
+	private String repositorioUrl;
 
-	    public Solucion(Equipo equipo, Reto reto, String repositorioUrl) {
-	        this.equipo = equipo;
-	        this.reto = reto;
-	        this.repositorioUrl = repositorioUrl;
-	        this.id = new SolucionId(equipo.getId(), reto.getId());
-	    }
-
-	    @Override
-	    public boolean equals(Object o) {
-	        if (this == o) return true;
-	        if (!(o instanceof Solucion)) return false;
-	        Solucion that = (Solucion) o;
-	        return id != null && id.getIdEquipo() != null && id.getIdReto() != null
-	                && id.equals(that.getId());
-	    }
-
-	    @Override
-	    public int hashCode() {
-	        return Solucion.class.hashCode();
-	    }
+	public Solucion(Equipo equipo, Reto reto, String repositorioUrl) {
+		this.equipo = equipo;
+		this.reto = reto;
+		this.repositorioUrl = repositorioUrl;
+		this.id = new SolucionId(equipo.getId(), reto.getId());
 	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof Solucion))
+			return false;
+		Solucion that = (Solucion) o;
+		return id != null && id.getIdEquipo() != null && id.getIdReto() != null && id.equals(that.getId());
+	}
+
+	@Override
+	public int hashCode() {
+		return Solucion.class.hashCode();
+	}
+}

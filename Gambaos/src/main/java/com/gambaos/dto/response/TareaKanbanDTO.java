@@ -7,5 +7,6 @@ public record TareaKanbanDTO(Long id,
         String descripcion,
         PrioridadTarea prioridad,
         String fase,
-        UsuarioPublicoDTO responsable) {
+        UsuarioPublicoDTO responsable,
+        UsuarioPublicoDTO creador) {
 }
