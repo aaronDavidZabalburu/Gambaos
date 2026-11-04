@@ -1,10 +1,11 @@
 package com.gambaos.dto.response;
 
-import java.util.List;
+import com.gambaos.domain.enums.PrioridadTarea;
 
 public record TareaKanbanDTO(Long id,
         String titulo,
         String descripcion,
-        Integer posicion,
-        UsuarioPublicoDTO asignado) {
+        PrioridadTarea prioridad,
+        String fase,
+        UsuarioPublicoDTO responsable) {
 }
