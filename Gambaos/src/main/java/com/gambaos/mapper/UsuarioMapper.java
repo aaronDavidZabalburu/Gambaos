@@ -13,7 +13,6 @@ public class UsuarioMapper {
         }
         return new UsuarioPublicoDTO(
             usuario.getId(),
-            usuario.getUsername(),
             usuario.getNombre(),
             usuario.getAvatarUrl()
         );
