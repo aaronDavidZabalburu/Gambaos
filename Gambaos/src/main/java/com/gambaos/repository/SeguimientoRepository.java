@@ -9,29 +9,24 @@ import com.gambaos.domain.Seguimiento;
 import com.gambaos.domain.Solucion;
 import com.gambaos.domain.Tarea;
 import com.gambaos.domain.Usuario;
-import com.gambaos.domain.enums.PrioridadTarea;
-
 
 public interface SeguimientoRepository extends JpaRepository<Seguimiento, Long> {
-	
-	// Paso 4: historial completo de una tarea, del más reciente al más antiguo
-	List<Seguimiento> findByTareaOrderByFechaDesc(Tarea tarea);
 
-	// Último seguimiento de una tarea: define su estado actual (Zero-State)
-	Optional<Seguimiento> findFirstByTareaOrderByFechaDesc(Tarea tarea);
+    // Historial completo de una tarea, del más reciente al más antiguo
+    List<Seguimiento> findByTareaOrderByFechaDesc(Tarea tarea);
 
-	// Seguimientos escritos por un usuario
-	List<Seguimiento> findByAutor(Usuario autor);
-	
-	//Ver si String estado no va generar fallos
-	List<Seguimiento> findByTareaAndEstadoOrderByFechaDesc(Tarea tarea, String estado);
+    // Último seguimiento de una tarea: define su estado actual (Zero-State).
+    // El id desempata si dos seguimientos tienen la misma fecha.
+    Optional<Seguimiento> findFirstByTareaOrderByFechaDescIdDesc(Tarea tarea);
 
-	long countByTareaAndEstado(Tarea tarea, String estado);
+    // Seguimientos escritos por un usuario, del más reciente al más antiguo
+    List<Seguimiento> findByAutorOrderByFechaDesc(Usuario autor);
 
-	
-	// Actividad reciente de un tablero: los últimos 10 movimientos
-	List<Seguimiento> findTop10ByTarea_SolucionOrderByFechaDesc(Solucion solucion);
+    // Cambia String por tu enum si Seguimiento.estado es un enum
+    List<Seguimiento> findByTareaAndEstadoOrderByFechaDesc(Tarea tarea, String estado);
 
-	
-	
+    long countByTareaAndEstado(Tarea tarea, String estado);
+
+    // Actividad reciente de un tablero: los últimos 10 movimientos
+    List<Seguimiento> findTop10ByTarea_SolucionOrderByFechaDesc(Solucion solucion);
 }
