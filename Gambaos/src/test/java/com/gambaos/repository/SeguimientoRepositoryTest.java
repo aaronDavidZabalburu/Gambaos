@@ -53,7 +53,7 @@ public class SeguimientoRepositoryTest {
         List<Seguimiento> resultado = seguimientoRepository.findByTareaOrderByFechaDesc(tarea);
 
         assertThat(resultado)
-                .hasSize(3) //porque hay tres ahora, eld el medio, y el antiguo
+                .hasSize(3) //porque hay tres ahora, del el medio, y el antiguo
                 .containsExactly(sAhora, sEnmedio, sAntiguo);
 		
     }
