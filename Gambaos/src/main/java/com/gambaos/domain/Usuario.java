@@ -22,7 +22,7 @@ import lombok.ToString;
 @Table(name = "usuarios")
 @Getter
 @Setter
-@ToString(exclude = {"equipo", "password"})
+@ToString
 @NoArgsConstructor
 public class Usuario {
 	  
@@ -33,6 +33,7 @@ public class Usuario {
 
 	    @ManyToOne(fetch = FetchType.LAZY)
 	    @JoinColumn(name = "id_equipo")
+	    @ToString.Exclude
 	    private Equipo equipo;
 
 	    @Column(nullable = false, length = 100)
@@ -42,6 +43,7 @@ public class Usuario {
 	    private String email;
 
 	    @Column(length = 255)
+	    @ToString.Exclude
 	    private String password;
 
 	    @Enumerated(EnumType.STRING)

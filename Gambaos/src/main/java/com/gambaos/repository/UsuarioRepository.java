@@ -21,6 +21,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     // Si ya existe un usuario con ese correo
     boolean existsByEmailIgnoreCase(String email);
+    
+ // En UsuarioRepository
+    boolean existsByIdAndEquipo_Id(Long usuarioId, Long equipoId);
 
     // ---------- Búsquedas ----------
 
