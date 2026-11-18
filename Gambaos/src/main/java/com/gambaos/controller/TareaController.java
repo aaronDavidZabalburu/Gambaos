@@ -1,103 +1,119 @@
 package com.gambaos.controller;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Solucion;
 import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.PrioridadTarea;
 import com.gambaos.dto.request.TareaCreacionDTO;
 import com.gambaos.dto.request.TareaMovimientoDTO;
-import com.gambaos.dto.response.TareaKanbanDTO;
+import com.gambaos.exception.GambaosException;
+import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.SolucionRepository;
 import com.gambaos.repository.UsuarioRepository;
-import com.gambaos.service.TareaSeguimientoService;
-
-import jakarta.validation.Valid;
+import com.gambaos.service.TableroService;
 
 @Controller
 @RequestMapping("/tareas")
 public class TareaController {
-	private final TareaSeguimientoService tareaService;
-	private final UsuarioRepository usuarioRepository;
 
-	public TareaController(TareaSeguimientoService tareaService, UsuarioRepository usuarioRepository) {
-		this.tareaService = tareaService;
-		this.usuarioRepository = usuarioRepository;
-	}
+    private final TableroService tableroService;
+    private final UsuarioRepository usuarioRepository;
+    private final SolucionRepository solucionRepository;
+    private final FaseRepository faseRepository;
 
-	@GetMapping("/tareas/id/{id}")
-	public ModelAndView getDetalleTarea(@PathVariable Long id, @AuthenticationPrincipal OAuth2User principal) {
-		ModelAndView mv = new ModelAndView("tareas/detalle");
-		Usuario usuarioLogueado = obtenerUsuarioAutenticado(principal);
+    public TareaController(TableroService tableroService, 
+                           UsuarioRepository usuarioRepository,
+                           SolucionRepository solucionRepository, 
+                           FaseRepository faseRepository) {
+        this.tableroService = tableroService;
+        this.usuarioRepository = usuarioRepository;
+        this.solucionRepository = solucionRepository;
+        this.faseRepository = faseRepository;
+    }
 
-		Tarea tarea = tareaService.buscarPorIdYEquipo(id, usuarioLogueado.getEquipo()).orElse(null);
+    @PostMapping("/guardar")
+    public String guardarTarea(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestParam(required = false) Long id,
+            @RequestParam String titulo,
+            @RequestParam(required = false) String descripcion,
+            @RequestParam String prioridad,
+            @RequestParam(required = false) Long responsableId,
+            @RequestParam String fase,
+            @RequestParam(required = false) String notaTecnica,
+            RedirectAttributes atts) {
 
-		if (tarea != null) {
-			mv.addObject("tareaDetallada", tarea);
-			mv.addObject("historial", tarea.getSeguimientos());
-		} else {
-			mv.setViewName("redirect:/tablero");
-		}
-		return mv;
-	}
+        try {
+            String email = principal.getAttribute("email");
+            Usuario usuarioEnSesion = usuarioRepository.findByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
 
-	@GetMapping("/tareas/crear")
-	public String crearFormularioTarea(@AuthenticationPrincipal OAuth2User principal, Model model) {
-		Usuario usuarioLogueado = obtenerUsuarioAutenticado(principal);
+            if (id == null || id == 0) {
+                // LÓGICA DE CREACIÓN
+                Equipo equipo = usuarioEnSesion.getEquipo();
+                Solucion solucion = solucionRepository.findByEquipo(equipo).get(0);
+                
+                // Si no envían responsable, se autoasigna al creador
+                Long idRespFinal = (responsableId != null) ? responsableId : usuarioEnSesion.getId();
+                
+                TareaCreacionDTO creacionDTO = new TareaCreacionDTO(
+                        solucion.getId().getIdEquipo(),
+                        solucion.getId().getIdReto(),
+                        titulo,
+                        descripcion,
+                        PrioridadTarea.valueOf(prioridad),
+                        idRespFinal
+                );
+                
+                tableroService.crearTarea(creacionDTO, email);
+                atts.addFlashAttribute("mensaje", "Tarea creada correctamente.");
+            } else {
+                // LÓGICA DE EDICIÓN / MOVIMIENTO
+                Long faseDestinoId = faseRepository.findByNombreIgnoreCase(fase)
+                        .orElseThrow(() -> new RuntimeException("Fase no encontrada")).getId();
+                        
+                TareaMovimientoDTO movDTO = new TareaMovimientoDTO(
+                        id,
+                        faseDestinoId,
+                        notaTecnica
+                );
+                
+                tableroService.moverTarea(movDTO, usuarioEnSesion);
+                atts.addFlashAttribute("mensaje", "Tarea actualizada correctamente.");
+            }
+        } catch (GambaosException e) {
+            atts.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            atts.addFlashAttribute("error", "Error interno al procesar la tarea.");
+        }
 
-		if (usuarioLogueado.getEquipo() == null) {
-			return "redirect:/tablero";
-		}
+        return "redirect:/tablero";
+    }
 
-		TareaCreacionDTO dto = new TareaCreacionDTO("", "", null, usuarioLogueado.getId());
+    @PostMapping("/{id}/eliminar")
+    public String eliminarTarea(@PathVariable Long id, @AuthenticationPrincipal OAuth2User principal, RedirectAttributes atts) {
+        try {
+            String email = principal.getAttribute("email");
+            Usuario usuarioEnSesion = usuarioRepository.findByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
 
-		model.addAttribute("tareaCreacionDTO", dto);
-		model.addAttribute("miembrosEquipo", usuarioRepository.findByEquipo(usuarioLogueado.getEquipo()));
-
-		return "tareas/crear";
-	}
-
-	@PostMapping
-	public String crearTarea(@AuthenticationPrincipal OAuth2User principal, @ModelAttribute TareaCreacionDTO dto,
-			RedirectAttributes atts) {
-
-		Usuario usuarioLogueado = obtenerUsuarioAutenticado(principal);
-
-		tareaService.crearNuevaTarea(dto, usuarioLogueado);
-
-		atts.addFlashAttribute("mensaje", "¡Tarea creada con éxito en el Backlog!");
-		return "redirect:/tablero";
-	}
-
-	// Equivalente a eliminar
-	@PostMapping("/tareas/eliminar/{id}")
-	public String eliminarTarea(@PathVariable Long id, RedirectAttributes atts) {
-		tareaService.eliminarPorId(id);
-		atts.addFlashAttribute("mensaje", "Tarea eliminada correctamente.");
-		return "redirect:/tablero";
-	}
-
-	@PostMapping("/mover")
-	@ResponseBody
-	public ResponseEntity<TareaKanbanDTO> moverTarea(@Valid @RequestBody TareaMovimientoDTO dto) {
-		TareaKanbanDTO tareaActualizada = tareaService.moverTarea(dto);
-		return ResponseEntity.ok(tareaActualizada);
-	}
-	
-	private Usuario obtenerUsuarioAutenticado(OAuth2User principal) {
-        String email = principal.getAttribute("email");
-        return usuarioRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+            tableroService.eliminarTarea(id, usuarioEnSesion);
+            atts.addFlashAttribute("mensaje", "Tarea eliminada correctamente.");
+        } catch (GambaosException e) {
+            atts.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            atts.addFlashAttribute("error", "Error al intentar eliminar la tarea.");
+        }
+        
+        return "redirect:/tablero";
     }
 }
