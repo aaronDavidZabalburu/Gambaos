@@ -48,6 +48,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 		// 2. Extraemos los atributos clave devueltos por el proveedor (Google)
 		String email = oAuthUser.getAttribute("email");
 		String nombre = oAuthUser.getAttribute("name");
+		String avatarUrl = oAuthUser.getAttribute("picture");
 
 		// 3. Si el email es null o no termina en @zabalburu.org lanzamos una exception
 		if (email == null || !email.endsWith("@zabalburu.org")) {
@@ -69,6 +70,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			// Si ya está registrado, actualizamos sus datos por si hubieran cambiado en Google
 			usuario = usuarioOpt.get();
 			usuario.setNombre(nombre);
+			usuario.setAvatarUrl(avatarUrl);
 			usuario.setRol(rolAsignado);
 			usuarioRepository.save(usuario);
 		} else {
@@ -76,6 +78,7 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			usuario = new Usuario();
 			usuario.setEmail(email);
 			usuario.setNombre(nombre);
+			usuario.setAvatarUrl(avatarUrl);
 			usuario.setRol(rolAsignado); 
 			usuarioRepository.save(usuario);
 		}

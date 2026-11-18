@@ -2,6 +2,7 @@ package com.gambaos.domain;
 
 import com.gambaos.domain.keys.SolucionId;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -9,49 +10,53 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "soluciones")
+@Getter
+@Setter
+@ToString(exclude = { "equipo", "reto" })
+@NoArgsConstructor
 public class Solucion {
 	@EmbeddedId
-    private SolucionId id = new SolucionId();
+	private SolucionId id = new SolucionId();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("idTarea")
-    @JoinColumn(name = "id_tarea")
-    private Tarea tarea;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idEquipo")
+	@JoinColumn(name = "id_equipo")
+	private Equipo equipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("idUsuario")
-    @JoinColumn(name = "id_usuario")
-    private Usuario usuario;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idReto")
+	@JoinColumn(name = "id_reto")
+	private Reto reto;
 
-    private String respuesta;
+	@Column(name = "repositorio_url", length = 255)
+	private String repositorioUrl;
 
-    public Solucion() {
-    }
+	public Solucion(Equipo equipo, Reto reto, String repositorioUrl) {
+		this.equipo = equipo;
+		this.reto = reto;
+		this.repositorioUrl = repositorioUrl;
+		this.id = new SolucionId(equipo.getId(), reto.getId());
+	}
 
-    public Solucion(Tarea tarea, Usuario usuario, String respuesta) {
-        this.tarea = tarea;
-        this.usuario = usuario;
-        this.respuesta = respuesta;
-        if (tarea != null && usuario != null) {
-            this.id = new SolucionId(tarea.getId(), usuario.getId());
-        }
-    }
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof Solucion))
+			return false;
+		Solucion that = (Solucion) o;
+		return id != null && id.getIdEquipo() != null && id.getIdReto() != null && id.equals(that.getId());
+	}
 
-    // Getters y Setters
-    public SolucionId getId() { return id; }
-    public void setId(SolucionId id) { this.id = id; }
-
-    public Tarea getTarea() { return tarea; }
-    public void setTarea(Tarea tarea) { this.tarea = tarea; }
-
-    public Usuario getUsuario() { return usuario; }
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
-
-    public String getRespuesta() { return respuesta; }
-    public void setRespuesta(String respuesta) { this.respuesta = respuesta; }
-}
-
+	@Override
+	public int hashCode() {
+		return Solucion.class.hashCode();
+	}
 }
