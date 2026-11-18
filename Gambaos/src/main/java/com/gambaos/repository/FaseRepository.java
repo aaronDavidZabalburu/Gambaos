@@ -20,5 +20,8 @@ public interface FaseRepository extends JpaRepository<Fase, Long> {
 	 * debes mandárselas siempre ordenadas por su campo 'orden' (1, 2, 3, 4). 
 	 */ 
 	List<Fase> findAllByOrderByOrdenAsc();
+	
+	Optional<Fase>findFirstByOrderByOrdenAsc();
+
 
 }
