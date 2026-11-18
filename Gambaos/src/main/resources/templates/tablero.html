@@ -1,206 +1,113 @@
 <!DOCTYPE html>
-<!-- Ruta: src/main/resources/templates/tablero.html
-     Atributos de modelo esperados:
-       tareas   -> List<TareaKanbanDTO>
-       usuarios -> List<UsuarioPublicoDTO>  (para el selector de responsable)
-       mensaje / error (opcionales, flash)                                       -->
-<html lang="es"
-      th:replace="~{layout :: layout(~{::title}, ~{::main})}"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Gambaos · Tablero</title>
 </head>
 <body>
 
-<main class="container-fluid px-3 px-lg-4 py-4"
-      th:with="fases=${ {'PENDIENTE', 'EN PROCESO', 'BLOQUEADO', 'FINALIZADO'} }">
+<main class="app-content d-flex flex-column flex-grow-1 overflow-hidden position-relative"
+      th:with="fases=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }">
 
-    <header class="tablero-head">
-        <div>
-            <h1>Tablero ETHAZI</h1>
-            <p>Crea tareas, asígnalas y haz avanzar cada una por sus fases.</p>
+    <!-- Cabecera del Tablero -->
+    <div class="px-4 py-3 d-flex align-items-center justify-content-between bg-white border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="h4 mb-0 fw-bold text-dark">Mapeando el Caos - Sprint 1</h2>
+            <span class="badge rounded-pill text-primary bg-primary bg-opacity-10 border border-primary-subtle px-3 py-1">Activo</span>
         </div>
-        <button type="button" class="gb-btn gb-btn--primary" data-bs-toggle="modal" data-bs-target="#modalTarea" data-modo="crear">
-            <i class="bi bi-plus-lg"></i> Nueva tarea
-        </button>
-    </header>
+        <div class="d-flex align-items-center gap-2">
+            <div class="input-group input-group-sm rounded-pill border bg-light overflow-hidden shadow-sm" style="width: 250px;">
+                <span class="input-group-text bg-transparent border-0 text-secondary"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-transparent border-0 shadow-none" placeholder="pruebas...">
+                <button class="btn border-0 text-secondary"><i class="bi bi-x"></i></button>
+            </div>
+            <button class="btn btn-sm btn-light border text-primary fw-medium rounded-pill shadow-sm px-3">+ 2 resultados</button>
+            <button class="btn btn-sm btn-white border bg-white text-secondary fw-medium rounded-pill shadow-sm px-3"><i class="bi bi-funnel me-1"></i> Filtrar</button>
+            <button class="btn btn-sm btn-primary rounded-pill shadow-sm px-3 ms-2 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Nueva tarea</button>
+        </div>
+    </div>
 
-    <!-- ===================== TABLERO: 4 COLUMNAS FIJAS ===================== -->
-    <section class="row g-3" aria-label="Tablero Kanban">
-        <div class="col-12 col-md-3" th:each="fase : ${fases}">
-            <section class="lane glass"
-                     th:classappend="'lane--' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}"
-                     th:attr="data-fase=${fase}">
+    <!-- Zona Kanban (Scroll horizontal) -->
+    <div class="kanban-board flex-grow-1 overflow-auto p-4 bg-light">
+        <div class="d-flex gap-4 h-100 align-items-start">
+            
+            <!-- Columnas dinámicas -->
+            <div class="kanban-column bg-white rounded-4 p-3 d-flex flex-column gap-3 shadow-sm border border-light-subtle"
+                 style="min-width: 320px;"
+                 th:each="fase : ${fases}">
+                
+                <div class="d-flex justify-content-between align-items-center px-1">
+                    <h3 class="h6 mb-0 fw-bold text-secondary text-uppercase d-flex align-items-center gap-2" style="font-size: 0.8rem;">
+                        <span class="indicator-dot" th:classappend="'dot-' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}"></span>
+                        <span th:text="${fase}">Fase</span>
+                        <span class="badge bg-light text-secondary border rounded-circle ms-1">1</span>
+                    </h3>
+                    <button class="btn btn-sm btn-link text-secondary p-0"><i class="bi bi-plus"></i></button>
+                </div>
 
-                <header class="lane__header">
-                    <h2 class="lane__title">
-                        <span th:text="${fase}">PENDIENTE</span>
-                    </h2>
-                    <span class="lane__count" data-count aria-label="Número de tareas">0</span>
-                    <button type="button" class="btn-icon" title="Añadir tarea en esta columna"
-                            data-bs-toggle="modal" data-bs-target="#modalTarea" data-modo="crear"
-                            th:attr="data-fase=${fase}">
-                        <i class="bi bi-plus-lg"></i>
-                    </button>
-                </header>
+                <div class="kanban-cards d-flex flex-column gap-3 flex-grow-1">
+                    
+                    <!-- Tarjeta -->
+                    <article class="tarea-card bg-white rounded-3 p-3 shadow-sm border border-light-subtle position-relative"
+                             th:each="tarea : ${tareas}" th:if="${tarea.fase == fase}"
+                             th:attr="data-id=${tarea.id}, data-titulo=${tarea.titulo}, data-desc=${tarea.descripcion}, data-prio=${tarea.prioridad}, data-fase=${tarea.fase}">
+                        
+                        <div class="mb-2 text-uppercase fw-bold" style="font-size: 0.65rem;">
+                            <span th:text="${tarea.prioridad} + ' |'" th:classappend="'text-prio-' + ${#strings.toLowerCase(tarea.prioridad)}">Media |</span>
+                        </div>
+                        
+                        <h4 class="h6 fw-bold mb-1 text-dark" th:text="${tarea.titulo}">Título de la Tarea</h4>
+                        
+                        <p class="text-secondary mb-3" style="font-size: 0.75rem;">
+                            Responsable: <span th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span> - Sprint 1
+                        </p>
 
-                <div class="lane__body">
-
-                    <!-- ============ TARJETA ============ -->
-                    <article class="tarea-card glass"
-                             th:each="tarea : ${tareas}"
-                             th:if="${tarea.fase == fase}"
-                             th:classappend="'prio-' + ${#strings.toLowerCase(tarea.prioridad)}"
-                             th:attr="data-id=${tarea.id},
-                                      data-titulo=${tarea.titulo},
-                                      data-descripcion=${tarea.descripcion},
-                                      data-prioridad=${tarea.prioridad},
-                                      data-fase=${tarea.fase},
-                                      data-responsable=${tarea.responsable?.nombre},
-                                      data-responsable-id=${tarea.responsable?.id}">
-
-                        <div class="tarea-card__top">
-                            <span class="badge badge-prio"
-                                  th:classappend="'badge-prio--' + ${#strings.toLowerCase(tarea.prioridad)}">
-                                <span th:text="${tarea.prioridad}">MEDIA</span>
+                        <div class="d-flex justify-content-between align-items-center mt-auto border-top pt-2">
+                            <span class="badge bg-light text-dark border d-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                <i class="bi bi-mortarboard-fill text-dark"></i> ASIR Tester
                             </span>
-                            <span class="tarea-card__id" th:text="'#' + ${#numbers.formatInteger(tarea.id, 3)}">#001</span>
+                            <span class="text-secondary d-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                                <i class="bi bi-chat-left-text"></i> 3
+                            </span>
                         </div>
-
-                        <h3 class="tarea-card__titulo" th:text="${tarea.titulo}">Título de la tarea</h3>
-
-                        <th:block th:if="${!#strings.isEmpty(tarea.descripcion)}">
-                            <button type="button" class="tarea-card__toggle" data-bs-toggle="collapse"
-                                    th:attr="data-bs-target=${'#desc-' + tarea.id}" aria-expanded="false">
-                                <i class="bi bi-chevron-down"></i> Ver descripción
-                            </button>
-                            <div class="collapse" th:id="'desc-' + ${tarea.id}">
-                                <p class="tarea-card__desc" th:text="${tarea.descripcion}">Descripción</p>
-                            </div>
-                        </th:block>
-
-                        <footer class="tarea-card__footer">
-                            <div class="tarea-card__acciones">
-                                <button type="button" class="btn-icon" title="Editar tarea" aria-label="Editar tarea"
-                                        data-bs-toggle="modal" data-bs-target="#modalTarea" data-modo="editar">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-
-                                <!-- Regla de negocio: eliminar solo el creador o ROLE_PROFESOR.
-                                     (th:replace va en un bloque interno: tiene más precedencia que sec:authorize) -->
-                                <th:block sec:authorize="hasRole('PROFESOR')">
-                                    <th:block th:replace="~{tablero :: eliminarTarea(${tarea})}"></th:block>
-                                </th:block>
-                                <th:block sec:authorize="!hasRole('PROFESOR')">
-                                    <th:block th:if="${tarea.creador != null and tarea.creador.nombre == usuarioActual}">
-                                        <th:block th:replace="~{tablero :: eliminarTarea(${tarea})}"></th:block>
-                                    </th:block>
-                                </th:block>
-                            </div>
-
-                            <!-- Responsable (esquina inferior derecha) -->
-                            <div class="responsable" th:with="resp=${tarea.responsable}">
-                                <span class="avatar" th:attr="data-nombre=${resp != null ? resp.nombre : ''}">
-                                    <img th:if="${resp != null and resp.avatarUrl != null}"
-                                         th:src="${resp.avatarUrl}" alt="" referrerpolicy="no-referrer">
-                                </span>
-                                <span class="responsable__nombre"
-                                      th:text="${resp != null ? resp.nombre : 'Sin asignar'}">Responsable</span>
-                            </div>
-                        </footer>
                     </article>
-                    <!-- ============ /TARJETA ============ -->
+
+                    <!-- Zona Drop vacía (Mock visual) -->
+                    <div class="border border-dashed border-2 rounded-3 p-3 text-center text-secondary bg-transparent opacity-50" style="min-height: 80px;" th:if="${fase == 'EN CURSO'}">
+                        <i class="bi bi-arrow-down short d-block mb-1"></i>
+                        <small>Arrastra una tarjeta aquí</small>
+                    </div>
 
                 </div>
-            </section>
+            </div>
+            
         </div>
-    </section>
+    </div>
 
-    <!-- ===================== MODAL CREAR / EDITAR ===================== -->
-    <div class="modal fade" id="modalTarea" tabindex="-1" aria-labelledby="modalTareaTitulo" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-            <form class="modal-content glass" th:action="@{/tareas/guardar}" method="post" novalidate>
-                <div class="modal-header">
-                    <h2 class="modal-title" id="modalTareaTitulo" data-modal-titulo>Nueva tarea</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                </div>
+    <!-- Barra Inferior de Acción -->
+    <div id="actionBar" class="action-bar bg-white border-top p-3 d-flex justify-content-between align-items-center position-absolute bottom-0 w-100 z-3 shadow">
+        <div class="d-flex align-items-center gap-2">
+            <span class="indicator-dot bg-primary"></span>
+            <span class="text-secondary small">Seleccionada:</span>
+            <strong class="text-dark small" id="selectedTaskTitle">Ninguna</strong>
+            <span class="text-secondary small" id="selectedTaskId"></span>
+        </div>
 
-                <div class="modal-body">
-                    <input type="hidden" name="id">
+        <div class="d-none d-md-block text-secondary small" style="font-size: 0.75rem;">
+            Ciclo: DAW | Familia: Informática y Comunicaciones <span class="mx-2">•</span> Zabalburu Ikastetxea - Reto ETHAZI 2024-2025
+        </div>
 
-                    <div class="mb-3">
-                        <label for="tTitulo" class="form-label">Título</label>
-                        <input type="text" id="tTitulo" name="titulo" class="form-control" maxlength="120" required>
-                        <div class="invalid-feedback">El título es obligatorio.</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="tDescripcion" class="form-label">Descripción</label>
-                        <textarea id="tDescripcion" name="descripcion" class="form-control" rows="3" maxlength="1000"></textarea>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-12 col-sm-6">
-                            <label for="tPrioridad" class="form-label">Prioridad</label>
-                            <select id="tPrioridad" name="prioridad" class="form-select" required>
-                                <option value="BAJA">BAJA</option>
-                                <option value="MEDIA" selected>MEDIA</option>
-                                <option value="ALTA">ALTA</option>
-                            </select>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <label for="tResponsable" class="form-label">Responsable</label>
-                            <select id="tResponsable" name="responsableId" class="form-select">
-                                <option value="">Sin asignar</option>
-                                <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nombre}"
-                                        th:attr="data-nombre=${u.nombre}">Usuario</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Selector interactivo de fase -->
-                    <fieldset class="mb-3">
-                        <legend class="form-label">Fase</legend>
-                        <div class="fase-selector" role="radiogroup">
-                            <th:block th:each="f, st : ${fases}">
-                                <input type="radio" class="btn-check" name="fase" autocomplete="off"
-                                       th:id="${'tFase' + st.index}" th:value="${f}" th:checked="${st.first}">
-                                <label class="fase-chip" th:for="${'tFase' + st.index}"
-                                       th:attr="data-fase=${f}" th:text="${f}">PENDIENTE</label>
-                            </th:block>
-                        </div>
-                    </fieldset>
-
-                    <!-- Nota técnica: el JS la habilita y la exige en BLOQUEADO / FINALIZADO -->
-                    <div class="nota-wrap" data-nota-wrap>
-                        <label for="tNota" class="form-label">
-                            Nota técnica <span class="tag-req">obligatoria</span>
-                        </label>
-                        <textarea id="tNota" name="notaTecnica" class="form-control" rows="3" maxlength="1000" disabled
-                                  placeholder="Se activa al elegir BLOQUEADO o FINALIZADO: explica el motivo o cómo se resolvió."></textarea>
-                        <div class="invalid-feedback">Escribe la nota técnica para poder guardar en esta fase.</div>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="gb-btn gb-btn--ghost" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="gb-btn gb-btn--primary" data-guardar>
-                        <i class="bi bi-check2"></i> <span data-guardar-label>Crear tarea</span>
-                    </button>
-                </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-primary rounded-pill px-3 fw-medium"><i class="bi bi-plus-lg me-1"></i> Añadir tarea</button>
+            <button class="btn btn-sm btn-light border bg-white rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal"><i class="bi bi-pencil me-1"></i> Editar</button>
+            <form id="formEliminarGlobal" method="post" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta tarea?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium"><i class="bi bi-trash me-1"></i> Eliminar</button>
             </form>
         </div>
     </div>
+
+    <!-- Inyección del modal desde la carpeta fragments -->
+    <div th:replace="~{fragments/modal-tarea :: modal}"></div>
+
 </main>
-
-<!-- ===== Fragmento reutilizable: botón eliminar (th:action añade el token CSRF solo) ===== -->
-<form th:fragment="eliminarTarea(tarea)" th:action="@{/tareas/{id}/eliminar(id=${tarea.id})}"
-      method="post" class="d-inline" data-confirmar="¿Eliminar esta tarea? No se puede deshacer.">
-    <button type="submit" class="btn-icon btn-icon--danger" title="Eliminar tarea" aria-label="Eliminar tarea">
-        <i class="bi bi-trash3"></i>
-    </button>
-</form>
-
 </body>
 </html>
