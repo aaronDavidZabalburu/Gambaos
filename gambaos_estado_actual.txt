@@ -1,0 +1,3765 @@
+﻿=== ESTRUCTURA DEL PROYECTO GAMBAOS ===
+BBDD\EntidadRelacion.html
+Gambaos\docker-compose.yml
+Gambaos\pom.xml
+Gambaos\src\main\java\com\gambaos\config\DataInitializer.java
+Gambaos\src\main\java\com\gambaos\controller\GlobalExceptionHandler.java
+Gambaos\src\main\java\com\gambaos\controller\LoginController.java
+Gambaos\src\main\java\com\gambaos\controller\TableroController.java
+Gambaos\src\main\java\com\gambaos\controller\TareaController.java
+Gambaos\src\main\java\com\gambaos\domain\enums\PrioridadTarea.java
+Gambaos\src\main\java\com\gambaos\domain\enums\RolUsuario.java
+Gambaos\src\main\java\com\gambaos\domain\Equipo.java
+Gambaos\src\main\java\com\gambaos\domain\Fase.java
+Gambaos\src\main\java\com\gambaos\domain\keys\SolucionId.java
+Gambaos\src\main\java\com\gambaos\domain\Reto.java
+Gambaos\src\main\java\com\gambaos\domain\Seguimiento.java
+Gambaos\src\main\java\com\gambaos\domain\Solucion.java
+Gambaos\src\main\java\com\gambaos\domain\Tarea.java
+Gambaos\src\main\java\com\gambaos\domain\Usuario.java
+Gambaos\src\main\java\com\gambaos\dto\request\TareaCreacionDTO.java
+Gambaos\src\main\java\com\gambaos\dto\request\TareaMovimientoDTO.java
+Gambaos\src\main\java\com\gambaos\dto\response\SeguimientoDTO.java
+Gambaos\src\main\java\com\gambaos\dto\response\TareaKanbanDTO.java
+Gambaos\src\main\java\com\gambaos\dto\response\UsuarioPublicoDTO.java
+Gambaos\src\main\java\com\gambaos\exception\GambaosException.java
+Gambaos\src\main\java\com\gambaos\exception\OperacionNoPermitidaException.java
+Gambaos\src\main\java\com\gambaos\exception\RecursoNoEncontradoException.java
+Gambaos\src\main\java\com\gambaos\exception\ReglaNegocioException.java
+Gambaos\src\main\java\com\gambaos\GambaosApplication.java
+Gambaos\src\main\java\com\gambaos\mapper\SeguimientoMapper.java
+Gambaos\src\main\java\com\gambaos\mapper\TareaMapper.java
+Gambaos\src\main\java\com\gambaos\mapper\UsuarioMapper.java
+Gambaos\src\main\java\com\gambaos\repository\EquipoRepository.java
+Gambaos\src\main\java\com\gambaos\repository\FaseRepository.java
+Gambaos\src\main\java\com\gambaos\repository\RetoRepository.java
+Gambaos\src\main\java\com\gambaos\repository\SeguimientoRepository.java
+Gambaos\src\main\java\com\gambaos\repository\SolucionRepository.java
+Gambaos\src\main\java\com\gambaos\repository\TareaRepository.java
+Gambaos\src\main\java\com\gambaos\repository\UsuarioRepository.java
+Gambaos\src\main\java\com\gambaos\security\CustomOAuth2UserService.java
+Gambaos\src\main\java\com\gambaos\security\SecurityConfig.java
+Gambaos\src\main\java\com\gambaos\security\SecurityConfigProperties.java
+Gambaos\src\main\java\com\gambaos\service\AutorizacionService.java
+Gambaos\src\main\java\com\gambaos\service\TableroService.java
+Gambaos\src\main\java\com\gambaos\service\TareaSeguimientoService.java
+Gambaos\src\main\resources\application.yml
+Gambaos\src\main\resources\application-dev.yml
+Gambaos\src\main\resources\application-prod.yml
+Gambaos\src\main\resources\static\css\styles.css
+Gambaos\src\main\resources\static\js\script.js
+Gambaos\src\main\resources\templates\fragments\modal-tarea.html
+Gambaos\src\main\resources\templates\layout.html
+Gambaos\src\main\resources\templates\login.html
+Gambaos\src\main\resources\templates\tablero.html
+Gambaos\src\test\java\com\gambaos\controller\GlobalExceptionHandlerTest.java
+Gambaos\src\test\java\com\gambaos\GambaosApplicationTests.java
+Gambaos\src\test\java\com\gambaos\repository\SeguimientoRepositoryTest.java
+Gambaos\src\test\java\com\gambaos\service\AutorizacionServiceTest.java
+
+=== CONTENIDO DE LOS ARCHIVOS ===
+
+================================================================================
+ARCHIVO: BBDD\EntidadRelacion.html
+================================================================================
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODEC // DB-ARCHITECTURE: MAPEANDO EL CAOS v4.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0f1115;
+            --bg-surface: #161920;
+            --bg-surface-elevated: #1e222a;
+            --accent-primary: #00e676;     /* Verde neón */
+            --accent-secondary: #00b0ff;   /* Cian técnico */
+            --accent-tertiary: #ffab00;    /* Ámbar advertencia */
+            --accent-quaternary: #f50057;  /* Rosa/Rojo acento */
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(0, 230, 118, 0.3);
+            
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            margin: 0;
+            padding: 32px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 230, 118, 0.03) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 176, 255, 0.03) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 24px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .header h1 {
+            font-family: var(--font-mono);
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+            font-weight: 700;
+        }
+
+        .header h1 span {
+            color: var(--accent-primary);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 12px;
+        }
+
+        .meta-badge {
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-secondary);
+        }
+
+        .diagram-container {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 32px;
+            margin-bottom: 48px;
+            overflow-x: auto;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .diagram-container::before {
+            content: "ER DIAGRAM // OPTIMIZED COMPOSITE KEY MODEL";
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+        }
+
+        .entity-box {
+            fill: var(--bg-surface-elevated);
+            stroke: var(--border-subtle);
+            stroke-width: 1.5;
+            rx: 6;
+        }
+
+        .entity-header-bg {
+            fill: rgba(0, 230, 118, 0.05);
+            stroke: var(--accent-primary);
+            stroke-width: 1;
+        }
+        
+        .entity-header-bg-relation {
+            fill: rgba(0, 176, 255, 0.05);
+            stroke: var(--accent-secondary);
+            stroke-width: 1;
+        }
+
+        .entity-header-bg-solucion {
+            fill: rgba(245, 0, 87, 0.05);
+            stroke: var(--accent-quaternary);
+            stroke-width: 1;
+        }
+
+        .entity-title {
+            fill: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .attr-text {
+            fill: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .attr-pk { fill: var(--accent-tertiary); font-weight: 700; }
+        .attr-fk { fill: var(--accent-secondary); font-weight: 700; }
+        .attr-pkfk { fill: #ffea00; font-weight: 700; }
+        
+        .rel-line {
+            fill: none;
+            stroke: var(--text-secondary);
+            stroke-width: 1.5;
+        }
+        
+        .rel-line-dashed {
+            stroke-dasharray: 4, 4;
+            opacity: 0.7;
+        }
+
+        .rel-label-bg {
+            fill: var(--bg-base);
+            stroke: var(--border-subtle);
+            rx: 4;
+        }
+
+        .rel-label-text {
+            fill: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+        
+        .cardinality {
+            fill: var(--accent-primary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            margin-bottom: 24px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: var(--bg-surface-elevated);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-family: var(--font-mono);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin: 0;
+        }
+        
+        .card-title.relation { color: var(--accent-secondary); }
+        .card-title.solucion { color: var(--accent-quaternary); }
+
+        .card-body { padding: 0; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0,0,0,0.1);
+        }
+
+        td {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        .tag-pk { background: rgba(255, 171, 0, 0.1); color: var(--accent-tertiary); border: 1px solid rgba(255, 171, 0, 0.2); }
+        .tag-fk { background: rgba(0, 176, 255, 0.1); color: var(--accent-secondary); border: 1px solid rgba(0, 176, 255, 0.2); }
+        .tag-pkfk { background: rgba(255, 234, 0, 0.1); color: #ffea00; border: 1px solid rgba(255, 234, 0, 0.2); }
+        .tag-date { background: rgba(148, 163, 184, 0.1); color: var(--text-secondary); border: 1px solid rgba(148, 163, 184, 0.2); }
+
+        .card-footer {
+            padding: 16px 20px;
+            background: rgba(0,0,0,0.2);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-subtle);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1><span>CODEC //</span> MAPEANDO EL CAOS</h1>
+            <p>Arquitectura Relacional Optimizada — Clave Primaria Compuesta en Solución</p>
+        </div>
+        <div class="meta-badges">
+            <div class="meta-badge">v4.0 (Claves Compuestas)</div>
+            <div class="meta-badge">Join Reducido</div>
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <svg viewBox="0 0 1150 700" style="min-width: 1000px; width: 100%;">
+            <defs>
+                <marker id="crow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                    <path d="M 0 0 L 8 5 L 0 10 M 8 5 L 0 5" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+                </marker>
+                <marker id="one" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                    <path d="M 5 0 L 5 10 M 2 5 L 8 5" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+                </marker>
+            </defs>
+
+            <!-- LÍNEAS DE RELACIÓN -->
+            
+            <path class="rel-line" d="M 280 80 L 740 80" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="510" y="70" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 120 L 360 150" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="130" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 270 L 360 220" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="260" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 660 180 L 740 300" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="700" y="235" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <path class="rel-line rel-line-dashed" d="M 890 190 L 890 260" marker-start="url(#one)" marker-end="url(#crow)" />
+            <rect x="850" y="215" width="80" height="20" class="rel-label-bg" />
+            <text x="890" y="228" text-anchor="middle" class="rel-label-text">gestiona (1:N)</text>
+
+            <path class="rel-line" d="M 740 380 L 660 450" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="700" y="410" class="cardinality">1 : N</text>
+
+            <path class="rel-line" d="M 280 480 L 360 490" marker-start="url(#one)" marker-end="url(#crow)" />
+            <text x="320" y="480" text-anchor="middle" class="cardinality">1 : N</text>
+
+            <!-- ================= CAJAS DE ENTIDADES ================= -->
+
+            <!-- 1. EQUIPO -->
+            <g transform="translate(20, 20)">
+                <rect width="260" height="130" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" /> 
+                <text x="15" y="25" class="entity-title">EQUIPO</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_equipo</text>
+                <text x="15" y="100" class="attr-text">   nombre</text>
+            </g>
+
+            <!-- 2. RETO -->
+            <g transform="translate(20, 210)">
+                <rect width="260" height="140" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">RETO</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_reto</text>
+                <text x="15" y="100" class="attr-text">   titulo</text>
+                <text x="15" y="130" class="attr-text">   descripcion</text>
+            </g>
+
+            <!-- 3. SOLUCION (CLAVE COMPUESTA) -->
+            <g transform="translate(360, 120)">
+                <rect width="300" height="140" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg-solucion" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg-solucion" />
+                <text x="15" y="25" class="entity-title" fill="#f50057">SOLUCION (Clave Compuesta)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(245, 0, 87, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pkfk">PK/FK id_equipo</text>
+                <text x="15" y="100" class="attr-text attr-pkfk">PK/FK id_reto</text>
+                <text x="15" y="130" class="attr-text">      repositorio_url</text>
+            </g>
+
+            <!-- 4. USUARIO -->
+            <g transform="translate(740, 20)">
+                <rect width="300" height="170" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">USUARIO</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_usuario</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_equipo</text>
+                <text x="15" y="130" class="attr-text">   nombre</text>
+                <text x="15" y="160" class="attr-text">   rol</text>
+            </g>
+
+            <!-- 5. TAREA -->
+            <g transform="translate(740, 260)">
+                <rect width="300" height="160" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">TAREA (Entidad Débil)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_tarea</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_equipo, id_reto</text>
+                <text x="15" y="130" class="attr-text attr-fk">FK creador_id</text>
+                <text x="15" y="160" class="attr-text attr-fk">FK responsable_id</text>
+            </g>
+
+            <!-- 6. FASE (CATÁLOGO) -->
+            <g transform="translate(20, 420)">
+                <rect width="260" height="120" class="entity-box" />
+                <rect width="260" height="40" class="entity-header-bg" rx="6" />
+                <rect width="260" height="10" y="30" class="entity-header-bg" />
+                <text x="15" y="25" class="entity-title">FASE</text>
+                <line x1="0" y1="40" x2="260" y2="40" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_fase</text>
+                <text x="15" y="100" class="attr-text">   nombre</text>
+            </g>
+
+            <!-- 7. SEGUIMIENTO -->
+            <g transform="translate(360, 400)">
+                <rect width="300" height="180" class="entity-box" />
+                <rect width="300" height="40" class="entity-header-bg-relation" rx="6" />
+                <rect width="300" height="10" y="30" class="entity-header-bg-relation" />
+                <text x="15" y="25" class="entity-title" fill="#00b0ff">SEGUIMIENTO (Historial N:N)</text>
+                <line x1="0" y1="40" x2="300" y2="40" stroke="rgba(0, 176, 255, 0.3)" stroke-width="1" />
+                
+                <text x="15" y="70" class="attr-text attr-pk">PK id_seguimiento</text>
+                <text x="15" y="100" class="attr-text attr-fk">FK id_tarea</text>
+                <text x="15" y="130" class="attr-text attr-fk">FK id_fase</text>
+                <text x="15" y="160" class="attr-text">   fecha_entrada</text>
+            </g>
+        </svg>
+    </div>
+
+    <h2 class="section-title">Diccionario de Datos y Mapeo JPA (Claves Compuestas)</h2>
+    <div class="grid">
+
+        <!-- SOLUCION -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title solucion">SOLUCION (Clave Compuesta)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pkfk">PK/FK</span>id_equipo</td>
+                            <td>@Id @ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-pkfk">PK/FK</span>id_reto</td>
+                            <td>@Id @ManyToOne</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Usa <code>@IdClass(SolucionId.class)</code> o <code>@EmbeddedId</code>. Actúa como PK y FK simultáneamente.</div>
+        </div>
+
+        <!-- TAREA -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">TAREA (Entidad Débil)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pk">PK</span>id_tarea</td>
+                            <td>@Id</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_equipo</td>
+                            <td rowspan="2">@ManyToOne<br>@JoinColumns({...})</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_reto</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>creador_id</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Al propagar las claves compuestas de Solución, la Tarea tiene acceso directo a <code>id_equipo</code> e <code>id_reto</code> sin hacer JOIN extra.</div>
+        </div>
+
+        <!-- SEGUIMIENTO -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title relation">SEGUIMIENTO (Control Fases)</h3>
+            </div>
+            <div class="card-body">
+                <table>
+                    <thead><tr><th>Atributo</th><th>Mapeo JPA</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="tag tag-pk">PK</span>id_seguimiento</td>
+                            <td>@Id</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_tarea</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-fk">FK</span>id_fase</td>
+                            <td>@ManyToOne</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-date">TIME</span>fecha_entrada</td>
+                            <td>LocalDateTime</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer">Cruza Tarea y Fase. Registra el instante de entrada para calcular duraciones.</div>
+        </div>
+
+    </div>
+</body>
+</html>
+
+================================================================================
+ARCHIVO: Gambaos\docker-compose.yml
+================================================================================
+version: '3.8'
+
+services:
+  gambaos-db:
+    image: mysql:8.0
+    container_name: gambaos_mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_segura
+      MYSQL_DATABASE: gambaos_db
+      MYSQL_USER: gambaos_user
+      MYSQL_PASSWORD: tu_contrasena_segura
+    volumes:
+      - gambaos_mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+
+volumes:
+  gambaos_mysql_data:
+
+================================================================================
+ARCHIVO: Gambaos\pom.xml
+================================================================================
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.1</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.gambaos</groupId>
+	<artifactId>gambaos</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name>gambaos</name>
+	<description>Gestor de proyectos interciclo con tableros Kanban, auditoría temporal de flujo y documentación de bloqueos técnicos.</description>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-h2console</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.thymeleaf.extras</groupId>
+			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-devtools</artifactId>
+			<scope>runtime</scope>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-client-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-thymeleaf-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\config\DataInitializer.java
+================================================================================
+package com.gambaos.config;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Fase;
+import com.gambaos.domain.Reto;
+import com.gambaos.domain.Solucion;
+import com.gambaos.repository.EquipoRepository;
+import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.RetoRepository;
+import com.gambaos.repository.SolucionRepository;
+
+@Component
+public class DataInitializer implements CommandLineRunner {
+
+    private final FaseRepository faseRepository;
+    private final EquipoRepository equipoRepository;
+    private final RetoRepository retoRepository;
+    private final SolucionRepository solucionRepository;
+
+    public DataInitializer(FaseRepository faseRepository, 
+                           EquipoRepository equipoRepository, 
+                           RetoRepository retoRepository, 
+                           SolucionRepository solucionRepository) {
+        this.faseRepository = faseRepository;
+        this.equipoRepository = equipoRepository;
+        this.retoRepository = retoRepository;
+        this.solucionRepository = solucionRepository;
+    }
+
+    @Override
+    @Transactional
+    public void run(String... args) throws Exception {
+        
+        // 1. Inicializar las 4 Fases maestras del Kanban (Solo si la BD está vacía)
+        if (faseRepository.count() == 0) {
+            faseRepository.save(new Fase("PENDIENTE", 1));
+            faseRepository.save(new Fase("EN PROCESO", 2));
+            faseRepository.save(new Fase("BLOQUEADO", 3));
+            faseRepository.save(new Fase("FINALIZADO", 4));
+            System.out.println("[GAMBAOS] Fases maestras Kanban inicializadas.");
+        }
+
+        // 2. Crear un Equipo base para poder testear (Si no existe)
+        Equipo equipoPrueba = equipoRepository.findByNombreIgnoreCase("DAW2-Gambaos")
+                .orElseGet(() -> {
+                    Equipo nuevoEquipo = new Equipo("DAW2-Gambaos");
+                    System.out.println("[GAMBAOS] Equipo de prueba inicializado.");
+                    return equipoRepository.save(nuevoEquipo);
+                });
+
+        // 3. Crear un Reto de prueba
+        Reto retoPrueba;
+        if (retoRepository.count() == 0) {
+            retoPrueba = new Reto("Reto 03: Mapeando el Caos", 
+                                  "Desarrollo de un MVP de aplicación web tipo Kanban bajo metodología ETHAZI.");
+            retoPrueba = retoRepository.save(retoPrueba);
+            System.out.println("[GAMBAOS] Reto inicializado.");
+        } else {
+            retoPrueba = retoRepository.findAll().get(0);
+        }
+
+        // 4. Crear el tablero cruzando el Equipo y el Reto en la tabla Solucion
+        if (solucionRepository.count() == 0) {
+            Solucion solucionPrueba = new Solucion(equipoPrueba, retoPrueba, "https://github.com/zabalburu/gambaos");
+            solucionRepository.save(solucionPrueba);
+            System.out.println("[GAMBAOS] Tablero (Solución) generado correctamente.");
+        }
+        
+        System.out.println("[GAMBAOS] ¡Carga de datos lista! Arrancando MVP...");
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\controller\GlobalExceptionHandler.java
+================================================================================
+package com.gambaos.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import com.gambaos.exception.GambaosException;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+
+    
+    @ExceptionHandler(GambaosException.class)
+    public ResponseEntity<String> manejarExcepcionesDeNegocio(GambaosException ex) {
+        
+        // Lee la anotación @ResponseStatus de la clase hija para saber qué código HTTP enviar
+        ResponseStatus status = ex.getClass().getAnnotation(ResponseStatus.class);
+        int statusCode = (status != null) ? status.value().value() : 400;
+
+        return ResponseEntity.status(statusCode).body(ex.getMessage());
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\controller\LoginController.java
+================================================================================
+package com.gambaos.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+
+@Controller
+public class LoginController {
+
+    @GetMapping("/login")
+    public String mostrarLogin() {
+        // Devuelve el nombre del archivo login.html (sin la extensión)
+        return "login";
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\controller\TableroController.java
+================================================================================
+package com.gambaos.controller;
+
+import java.util.List;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Usuario;
+import com.gambaos.dto.response.TareaKanbanDTO;
+import com.gambaos.mapper.TareaMapper;
+import com.gambaos.repository.SolucionRepository;
+import com.gambaos.repository.TareaRepository;
+import com.gambaos.repository.UsuarioRepository;
+
+@Controller
+public class TableroController {
+
+    private final UsuarioRepository usuarioRepository;
+    private final TareaRepository tareaRepository;
+    private final SolucionRepository solucionRepository;
+
+    public TableroController(UsuarioRepository usuarioRepository, 
+                             TareaRepository tareaRepository, 
+                             SolucionRepository solucionRepository) {
+        this.usuarioRepository = usuarioRepository;
+        this.tareaRepository = tareaRepository;
+        this.solucionRepository = solucionRepository;
+    }
+
+    @GetMapping("/")
+    public String redireccionarInicio() {
+        return "redirect:/tablero";
+    }
+    
+    @GetMapping("/tablero")
+    public String mostrarTablero(@AuthenticationPrincipal OAuth2User principal, Model model) {
+        String email = principal.getAttribute("email");
+        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+
+        Equipo equipo = usuario.getEquipo();
+        if (equipo == null) {
+            model.addAttribute("usuario", usuario);
+            return "sin-equipo"; 
+        }
+
+        // Asumimos que el equipo tiene al menos un reto asignado en la tabla de soluciones
+        List<Solucion> soluciones = solucionRepository.findByEquipo(equipo);
+        if (soluciones.isEmpty()) {
+            throw new IllegalStateException("El equipo no tiene tableros (retos) activos.");
+        }
+        Solucion tableroActivo = soluciones.get(0);
+
+        // 1. Inyectamos la lista plana de tareas (El HTML se encarga de agruparlas por columna)
+        List<TareaKanbanDTO> tareas = tareaRepository.findBySolucion(tableroActivo).stream()
+                .map(TareaMapper::toKanbanDTO)
+                .toList();
+
+        // 2. Inyectamos la lista de usuarios del equipo para el <select> del Modal
+        List<Usuario> miembros = usuarioRepository.findByEquipo(equipo);
+
+        model.addAttribute("tareas", tareas);
+        model.addAttribute("usuarios", miembros);
+        model.addAttribute("usuario", usuario);
+        model.addAttribute("equipo", equipo);
+
+        return "tablero"; 
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\controller\TareaController.java
+================================================================================
+package com.gambaos.controller;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.PrioridadTarea;
+import com.gambaos.dto.request.TareaCreacionDTO;
+import com.gambaos.dto.request.TareaMovimientoDTO;
+import com.gambaos.exception.GambaosException;
+import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.SolucionRepository;
+import com.gambaos.repository.UsuarioRepository;
+import com.gambaos.service.TableroService;
+
+@Controller
+@RequestMapping("/tareas")
+public class TareaController {
+
+    private final TableroService tableroService;
+    private final UsuarioRepository usuarioRepository;
+    private final SolucionRepository solucionRepository;
+    private final FaseRepository faseRepository;
+
+    public TareaController(TableroService tableroService, 
+                           UsuarioRepository usuarioRepository,
+                           SolucionRepository solucionRepository, 
+                           FaseRepository faseRepository) {
+        this.tableroService = tableroService;
+        this.usuarioRepository = usuarioRepository;
+        this.solucionRepository = solucionRepository;
+        this.faseRepository = faseRepository;
+    }
+
+    @PostMapping("/guardar")
+    public String guardarTarea(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestParam(required = false) Long id,
+            @RequestParam String titulo,
+            @RequestParam(required = false) String descripcion,
+            @RequestParam String prioridad,
+            @RequestParam(required = false) Long responsableId,
+            @RequestParam String fase,
+            @RequestParam(required = false) String notaTecnica,
+            RedirectAttributes atts) {
+
+        try {
+            String email = principal.getAttribute("email");
+            Usuario usuarioEnSesion = usuarioRepository.findByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+
+            if (id == null || id == 0) {
+                // LÓGICA DE CREACIÓN
+                Equipo equipo = usuarioEnSesion.getEquipo();
+                Solucion solucion = solucionRepository.findByEquipo(equipo).get(0);
+                
+                // Si no envían responsable, se autoasigna al creador
+                Long idRespFinal = (responsableId != null) ? responsableId : usuarioEnSesion.getId();
+                
+                TareaCreacionDTO creacionDTO = new TareaCreacionDTO(
+                        solucion.getId().getIdEquipo(),
+                        solucion.getId().getIdReto(),
+                        titulo,
+                        descripcion,
+                        PrioridadTarea.valueOf(prioridad),
+                        idRespFinal
+                );
+                
+                tableroService.crearTarea(creacionDTO, email);
+                atts.addFlashAttribute("mensaje", "Tarea creada correctamente.");
+            } else {
+                // LÓGICA DE EDICIÓN / MOVIMIENTO
+                Long faseDestinoId = faseRepository.findByNombreIgnoreCase(fase)
+                        .orElseThrow(() -> new RuntimeException("Fase no encontrada")).getId();
+                        
+                TareaMovimientoDTO movDTO = new TareaMovimientoDTO(
+                        id,
+                        faseDestinoId,
+                        notaTecnica
+                );
+                
+                tableroService.moverTarea(movDTO, usuarioEnSesion);
+                atts.addFlashAttribute("mensaje", "Tarea actualizada correctamente.");
+            }
+        } catch (GambaosException e) {
+            atts.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            atts.addFlashAttribute("error", "Error interno al procesar la tarea.");
+        }
+
+        return "redirect:/tablero";
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String eliminarTarea(@PathVariable Long id, @AuthenticationPrincipal OAuth2User principal, RedirectAttributes atts) {
+        try {
+            String email = principal.getAttribute("email");
+            Usuario usuarioEnSesion = usuarioRepository.findByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+
+            tableroService.eliminarTarea(id, usuarioEnSesion);
+            atts.addFlashAttribute("mensaje", "Tarea eliminada correctamente.");
+        } catch (GambaosException e) {
+            atts.addFlashAttribute("error", e.getMessage());
+        } catch (Exception e) {
+            atts.addFlashAttribute("error", "Error al intentar eliminar la tarea.");
+        }
+        
+        return "redirect:/tablero";
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\enums\PrioridadTarea.java
+================================================================================
+package com.gambaos.domain.enums;
+
+public enum PrioridadTarea {
+ BAJA,
+ MEDIA,
+ ALTA
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\enums\RolUsuario.java
+================================================================================
+package com.gambaos.domain.enums;
+
+public enum RolUsuario {
+	PROFESOR,
+	ALUMNO
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Equipo.java
+================================================================================
+package com.gambaos.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "equipos")
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+public class Equipo {
+	
+	@Id
+	 @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_equipo")
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 100)
+    private String nombre;
+
+    public Equipo(String nombre) {
+        this.nombre = nombre;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Equipo)) return false;
+        Equipo that = (Equipo) o;
+        return id != null && id.equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Equipo.class.hashCode();
+    }
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Fase.java
+================================================================================
+package com.gambaos.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "fases")
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+public class Fase {
+	 @Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    @Column(name = "id_fase")
+	    private Long id;
+
+	    @Column(nullable = false, unique = true, length = 50)
+	    private String nombre;
+
+	    @Column(nullable = false)
+	    private Integer orden;
+
+	    public Fase(String nombre, Integer orden) {
+	        this.nombre = nombre;
+	        this.orden = orden;
+	    }
+
+	    @Override
+	    public boolean equals(Object o) {
+	        if (this == o) return true;
+	        if (!(o instanceof Fase)) return false;
+	        Fase that = (Fase) o;
+	        return id != null && id.equals(that.getId());
+	    }
+
+	    @Override
+	    public int hashCode() {
+	        return Fase.class.hashCode();
+	    }
+	}
+
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\keys\SolucionId.java
+================================================================================
+package com.gambaos.domain.keys;
+
+import java.io.Serializable;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Embeddable
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
+public class SolucionId  implements Serializable{
+ 
+	@Column(name = "id_equipo")
+    private Long idEquipo;
+
+    @Column(name = "id_reto")
+    private Long idReto;
+
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Reto.java
+================================================================================
+package com.gambaos.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "retos")
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+
+public class Reto {
+	 @Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    @Column(name = "id_reto")
+	    private Long id;
+
+	    @Column(nullable = false, length = 150)
+	    private String titulo;
+
+	    @Column(nullable = false, columnDefinition = "TEXT")
+	    private String descripcion;
+
+	    public Reto(String titulo, String descripcion) {
+	        this.titulo = titulo;
+	        this.descripcion = descripcion;
+	    }
+
+	    @Override
+	    public boolean equals(Object o) {
+	        if (this == o) return true;
+	        if (!(o instanceof Reto)) return false;
+	        Reto that = (Reto) o;
+	        return id != null && id.equals(that.getId());
+	    }
+
+	    @Override
+	    public int hashCode() {
+	        return Reto.class.hashCode();
+	    }
+	
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Seguimiento.java
+================================================================================
+package com.gambaos.domain;
+
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "seguimientos")
+@Getter
+@Setter
+@ToString(exclude = { "tarea", "fase" })
+@NoArgsConstructor
+public class Seguimiento {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_seguimiento")
+	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "id_tarea", nullable = false)
+	@JsonIgnore
+	private Tarea tarea;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "id_fase", nullable = false)
+	private Fase fase;
+
+	@Column(name = "fecha_entrada", nullable = false)
+	private LocalDateTime fechaEntrada;
+
+	@Column(name = "nota_bloqueo", columnDefinition = "TEXT")
+	private String notaBloqueo;
+
+	public Seguimiento(Tarea tarea, Fase fase, String notaBloqueo) {
+		this.tarea = tarea;
+		this.fase = fase;
+		this.notaBloqueo = notaBloqueo;
+		this.fechaEntrada = LocalDateTime.now();
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof Seguimiento))
+			return false;
+		Seguimiento that = (Seguimiento) o;
+		return id != null && id.equals(that.getId());
+	}
+
+	@Override
+	public int hashCode() {
+		return Seguimiento.class.hashCode();
+	}
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Solucion.java
+================================================================================
+package com.gambaos.domain;
+
+import com.gambaos.domain.keys.SolucionId;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "soluciones")
+@Getter
+@Setter
+@ToString(exclude = { "equipo", "reto" })
+@NoArgsConstructor
+public class Solucion {
+	@EmbeddedId
+	private SolucionId id = new SolucionId();
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idEquipo")
+	@JoinColumn(name = "id_equipo")
+	private Equipo equipo;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@MapsId("idReto")
+	@JoinColumn(name = "id_reto")
+	private Reto reto;
+
+	@Column(name = "repositorio_url", length = 255)
+	private String repositorioUrl;
+
+	public Solucion(Equipo equipo, Reto reto, String repositorioUrl) {
+		this.equipo = equipo;
+		this.reto = reto;
+		this.repositorioUrl = repositorioUrl;
+		this.id = new SolucionId(equipo.getId(), reto.getId());
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof Solucion))
+			return false;
+		Solucion that = (Solucion) o;
+		return id != null && id.getIdEquipo() != null && id.getIdReto() != null && id.equals(that.getId());
+	}
+
+	@Override
+	public int hashCode() {
+		return Solucion.class.hashCode();
+	}
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Tarea.java
+================================================================================
+package com.gambaos.domain;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.gambaos.domain.enums.PrioridadTarea;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinColumns;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "tareas")
+@Getter
+@Setter
+@ToString(exclude = { "solucion", "creador", "responsable", "seguimientos" })
+@NoArgsConstructor
+public class Tarea {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_tarea")
+	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumns({ @JoinColumn(name = "id_equipo", referencedColumnName = "id_equipo", nullable = false),
+			@JoinColumn(name = "id_reto", referencedColumnName = "id_reto", nullable = false) })
+	private Solucion solucion;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "creador_id", nullable = false)
+	private Usuario creador;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "responsable_id", nullable = false)
+	private Usuario responsable;
+
+	@Column(nullable = false, length = 150)
+	private String titulo;
+
+	@Column(columnDefinition = "TEXT")
+	private String descripcion;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 10)
+	private PrioridadTarea prioridad;
+
+	@OneToMany(mappedBy = "tarea", cascade = CascadeType.ALL, orphanRemoval = true)
+	@OrderBy("fechaEntrada DESC")
+	private List<Seguimiento> seguimientos = new ArrayList<>();
+
+	public Tarea(Solucion solucion, Usuario creador, Usuario responsable, String titulo, String descripcion,
+			PrioridadTarea prioridad) {
+		this.solucion = solucion;
+		this.creador = creador;
+		this.responsable = responsable;
+		this.titulo = titulo;
+		this.descripcion = descripcion;
+		this.prioridad = prioridad;
+	}
+
+	/*
+	 * Hibernate que no intente crear ni buscar una columna en la base 
+	 * de datos para este dato; es un valor calculado al vuelo en la memoria de Java 
+	 * 
+	 * */
+	@Transient 
+	public Fase getFaseActual() {
+		return seguimientos.isEmpty() ? null : seguimientos.get(0).getFase();
+	}
+	
+	@Override
+	public boolean equals(Object o) {
+		if (this == o)
+			return true;
+		if (!(o instanceof Tarea))
+			return false;
+		Tarea that = (Tarea) o;
+		return id != null && id.equals(that.getId());
+	}
+
+	@Override
+	public int hashCode() {
+		return Tarea.class.hashCode();
+	}
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\domain\Usuario.java
+================================================================================
+package com.gambaos.domain;
+
+import com.gambaos.domain.enums.RolUsuario;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+
+@Entity
+@Table(name = "usuarios")
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+public class Usuario {
+	  
+		@Id
+	    @GeneratedValue(strategy = GenerationType.IDENTITY)
+	    @Column(name = "id_usuario")
+	    private Long id;
+
+	    @ManyToOne(fetch = FetchType.LAZY)
+	    @JoinColumn(name = "id_equipo")
+	    @ToString.Exclude
+	    private Equipo equipo;
+
+	    @Column(nullable = false, length = 100)
+	    private String nombre;
+
+	    @Column(nullable = false, unique = true, length = 150)
+	    private String email;
+
+	    @Column(length = 255)
+	    @ToString.Exclude
+	    private String password;
+
+	    @Enumerated(EnumType.STRING)
+	    @Column(nullable = false, length = 20)
+	    private RolUsuario rol;
+	    
+	    @Column(name = "avatar_url", length = 255)
+	    private String avatarUrl;
+
+	    public Usuario(Equipo equipo, String nombre, String email, String password, RolUsuario rol) {
+	        this.equipo = equipo;
+	        this.nombre = nombre;
+	        this.email = email;
+	        this.password = password;
+	        this.rol = rol;
+	    }
+
+	    @Override
+	    public boolean equals(Object o) {
+	        if (this == o) return true;
+	        if (!(o instanceof Usuario)) return false;
+	        Usuario that = (Usuario) o;
+	        return id != null && id.equals(that.getId());
+	    }
+
+	    @Override
+	    public int hashCode() {
+	        return Usuario.class.hashCode();
+	    }
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\dto\request\TareaCreacionDTO.java
+================================================================================
+package com.gambaos.dto.request;
+
+import com.gambaos.domain.enums.PrioridadTarea;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record TareaCreacionDTO(
+		
+		@NotNull(message = "El ID del equipo es obligatorio") Long equipoId,
+        @NotNull(message = "El ID del reto es obligatorio") Long retoId,
+		@NotBlank @Size(max = 150) String titulo,
+        String descripcion,
+        @NotNull PrioridadTarea prioridad,
+        @NotNull Long responsableId) {
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\dto\request\TareaMovimientoDTO.java
+================================================================================
+package com.gambaos.dto.request;
+
+import jakarta.validation.constraints.NotNull;
+
+public record TareaMovimientoDTO(@NotNull Long tareaId,
+        @NotNull Long faseDestinoId,
+        String notaBloqueo) {
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\dto\response\SeguimientoDTO.java
+================================================================================
+package com.gambaos.dto.response;
+
+import java.time.LocalDateTime;
+
+import com.gambaos.domain.Fase;
+
+public record SeguimientoDTO(
+		
+		Long id,
+		String fase,
+		LocalDateTime fechaEntrada) {
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\dto\response\TareaKanbanDTO.java
+================================================================================
+package com.gambaos.dto.response;
+
+import com.gambaos.domain.enums.PrioridadTarea;
+
+public record TareaKanbanDTO(Long id,
+        String titulo,
+        String descripcion,
+        PrioridadTarea prioridad,
+        String fase,
+        UsuarioPublicoDTO responsable,
+        UsuarioPublicoDTO creador) {
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\dto\response\UsuarioPublicoDTO.java
+================================================================================
+package com.gambaos.dto.response;
+
+public record UsuarioPublicoDTO(Long id, String nombre, String avatarUrl) {
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\exception\GambaosException.java
+================================================================================
+package com.gambaos.exception;
+
+public class GambaosException extends RuntimeException {
+
+	public GambaosException(String mensaje) {
+        super(mensaje);
+    }
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\exception\OperacionNoPermitidaException.java
+================================================================================
+package com.gambaos.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.FORBIDDEN)
+public class OperacionNoPermitidaException extends GambaosException {
+    
+    public OperacionNoPermitidaException(String mensaje) {
+        super(mensaje);
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\exception\RecursoNoEncontradoException.java
+================================================================================
+package com.gambaos.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class RecursoNoEncontradoException extends GambaosException {
+    
+    public RecursoNoEncontradoException(String mensaje) {
+        super(mensaje);
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\exception\ReglaNegocioException.java
+================================================================================
+package com.gambaos.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.BAD_REQUEST)
+public class ReglaNegocioException extends GambaosException {
+    
+    public ReglaNegocioException(String mensaje) {
+        super(mensaje);
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\GambaosApplication.java
+================================================================================
+package com.gambaos;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class GambaosApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(GambaosApplication.class, args);
+	}
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\mapper\SeguimientoMapper.java
+================================================================================
+package com.gambaos.mapper;
+
+import com.gambaos.domain.Seguimiento;
+import com.gambaos.dto.response.SeguimientoDTO;
+
+public class SeguimientoMapper {
+
+    private SeguimientoMapper() {}
+
+    public static SeguimientoDTO toDto(Seguimiento s) {
+        if (s == null) {
+            return null;
+        }
+        return new SeguimientoDTO(
+                s.getId(),
+                s.getFase().getNombre(),
+                s.getFechaEntrada());
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\mapper\TareaMapper.java
+================================================================================
+package com.gambaos.mapper;
+
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Usuario;
+import com.gambaos.dto.request.TareaCreacionDTO;
+import com.gambaos.dto.response.TareaKanbanDTO;
+
+public class TareaMapper {
+
+	private TareaMapper() {
+	}
+
+	public static Tarea toEntity(TareaCreacionDTO dto, Solucion solucion, Usuario creador, Usuario responsable) {
+		if (dto == null) {
+			return null;
+		}
+		Tarea tarea = new Tarea();
+		tarea.setTitulo(dto.titulo());
+		tarea.setDescripcion(dto.descripcion());
+		tarea.setPrioridad(dto.prioridad());
+		tarea.setSolucion(solucion);
+		tarea.setCreador(creador);
+		tarea.setResponsable(responsable);
+		return tarea;
+	}
+
+	public static TareaKanbanDTO toKanbanDTO(Tarea tarea) {
+		if (tarea == null) {
+			return null;
+		}
+		String fase = tarea.getFaseActual() != null ? tarea.getFaseActual().getNombre() : null;
+		
+		
+		return new TareaKanbanDTO(
+				tarea.getId(), 
+				tarea.getTitulo(), 
+				tarea.getDescripcion(), 
+				tarea.getPrioridad(),
+				fase,
+				UsuarioMapper.toPublicoDTO(tarea.getResponsable()),
+				UsuarioMapper.toPublicoDTO(tarea.getCreador())
+		);
+	}
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\mapper\UsuarioMapper.java
+================================================================================
+package com.gambaos.mapper;
+
+import com.gambaos.domain.Usuario;
+import com.gambaos.dto.response.UsuarioPublicoDTO;
+
+public class UsuarioMapper {
+	
+	private UsuarioMapper() {}
+
+	public static UsuarioPublicoDTO toPublicoDTO(Usuario usuario) {
+        if (usuario == null) {
+            return null;
+        }
+        return new UsuarioPublicoDTO(
+            usuario.getId(),
+            usuario.getNombre(),
+            usuario.getAvatarUrl()
+        );
+    }
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\EquipoRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.gambaos.domain.Equipo;
+
+public interface EquipoRepository extends JpaRepository<Equipo, Long> {
+
+	// Útil para evitar duplicados al crear equipos o para búsquedas exactas
+	Optional<Equipo> findByNombreIgnoreCase(String nombre);
+
+	boolean existsByNombreIgnoreCase(String nombre);
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\FaseRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.gambaos.domain.Fase;
+
+public interface FaseRepository extends JpaRepository<Fase, Long> {
+
+	/*
+	 * Fundamental para buscar la fase "BLOQUEADO" o "FINALIZADO" por su nombre
+	 * exacto
+	 */
+	Optional<Fase> findByNombreIgnoreCase(String nombre);
+
+	/*
+	 * Cuando el frontend te pida pintar las columnas del Kanban,
+	 * debes mandárselas siempre ordenadas por su campo 'orden' (1, 2, 3, 4). 
+	 */ 
+	List<Fase> findAllByOrderByOrdenAsc();
+	
+	Optional<Fase>findFirstByOrderByOrdenAsc();
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\RetoRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.gambaos.domain.Reto;
+
+public interface RetoRepository extends JpaRepository<Reto, Long> {
+
+    // Fundamental para evitar crear duplicados de retos en el DataInitializer
+    Optional<Reto> findByTituloIgnoreCase(String titulo);
+    
+    boolean existsByTituloIgnoreCase(String titulo);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\SeguimientoRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.gambaos.domain.Seguimiento;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Usuario;
+
+public interface SeguimientoRepository extends JpaRepository<Seguimiento, Long> {
+
+    // Historial completo de una tarea, del más reciente al más antiguo
+    List<Seguimiento> findByTareaOrderByFechaEntradaDesc(Tarea tarea);
+
+    // Último seguimiento de una tarea: define su estado actual (Zero-State).
+    // El id desempata si dos seguimientos tienen la misma fecha.
+    Optional<Seguimiento> findFirstByTareaOrderByFechaEntradaDescIdDesc(Tarea tarea);
+
+    // Cambia String por tu enum si Seguimiento.estado es un enum
+    List<Seguimiento> findByTareaAndFase_NombreOrderByFechaEntradaDesc(Tarea tarea, String nombreFase);
+
+    long countByTareaAndFase_Nombre(Tarea tarea, String nombreFase);
+
+    // Actividad reciente de un tablero: los últimos 10 movimientos
+    List<Seguimiento> findTop10ByTarea_SolucionOrderByFechaEntradaDesc(Solucion solucion);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\SolucionRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Reto;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.keys.SolucionId;
+
+public interface SolucionRepository extends JpaRepository<Solucion, SolucionId> {
+
+    // Todos los tableros de un equipo
+    List<Solucion> findByEquipo(Equipo equipo);
+
+    // Todos los tableros de un reto (listado global del docente)
+    List<Solucion> findByReto(Reto reto);
+
+    // El tablero de un equipo en un reto (único, por eso Optional)
+    Optional<Solucion> findByEquipoAndReto(Equipo equipo, Reto reto);
+
+    // Comprobar si un equipo ya tiene tablero en un reto
+    boolean existsByEquipoAndReto(Equipo equipo, Reto reto);
+
+    // Cuántos equipos participan en un reto
+    long countByReto(Reto reto);
+
+    // Tableros de un reto con alguna tarea sin responsable
+    @Query("""
+        SELECT s FROM Solucion s
+        WHERE s.reto = :reto
+          AND EXISTS (
+              SELECT t FROM Tarea t
+              WHERE t.solucion = s AND t.responsable IS NULL
+          )
+        """)
+    List<Solucion> findConTareasSinResponsable(@Param("reto") Reto reto);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\TareaRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.PrioridadTarea;
+
+public interface TareaRepository extends JpaRepository<Tarea, Long> {
+
+    // ---------- Por persona ----------
+
+    // Tareas asignadas a un usuario
+    List<Tarea> findByResponsable(Usuario responsable);
+
+    // Tareas creadas por un usuario
+    List<Tarea> findByCreador(Usuario creador);
+
+    // Cuántas tareas tiene un responsable
+    long countByResponsable(Usuario responsable);
+
+    // Mis tareas con una prioridad concreta
+    List<Tarea> findByResponsableAndPrioridad(Usuario responsable, PrioridadTarea prioridad);
+
+    // ---------- Por dato de la tarea ----------
+
+    // Tareas con una prioridad concreta
+    List<Tarea> findByPrioridad(PrioridadTarea prioridad);
+
+    // Tareas por título exacto, sin distinguir mayúsculas
+    List<Tarea> findByTituloIgnoreCase(String titulo);
+
+    // ---------- Por tablero ----------
+
+    // Todas las tareas de un tablero (vista del profesorado)
+    List<Tarea> findBySolucion(Solucion solucion);
+
+    // Buscador sobre todo el tablero (vista del profesorado)
+    List<Tarea> findBySolucionAndTituloContainingIgnoreCase(Solucion solucion, String titulo);
+
+    // Mis tareas en un tablero
+    List<Tarea> findBySolucionAndResponsable(Solucion solucion, Usuario responsable);
+
+    // Buscador: mis tareas de un tablero cuyo título contenga el texto
+    List<Tarea> findBySolucionAndResponsableAndTituloContainingIgnoreCase(
+            Solucion solucion, Usuario responsable, String titulo);
+
+    // Tareas de un tablero sin responsable (tareas libres)
+    List<Tarea> findBySolucionAndResponsableIsNull(Solucion solucion);
+
+    // Tareas de un tablero sin movimiento desde una fecha (riesgo de bloqueo)
+    @Query("""
+        SELECT t FROM Tarea t
+        WHERE t.solucion = :solucion
+          AND NOT EXISTS (
+              SELECT s FROM Seguimiento s
+              WHERE s.tarea = t AND s.fechaEntrada >= :limite
+          )
+        """)
+    List<Tarea> findSinMovimientoDesde(@Param("solucion") Solucion solucion,
+                                       @Param("limite") LocalDateTime limite);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\repository\UsuarioRepository.java
+================================================================================
+package com.gambaos.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.gambaos.domain.Equipo;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.RolUsuario;
+
+public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+
+    // ---------- Login con Google ----------
+
+    // Usuario por su correo
+    Optional<Usuario> findByEmailIgnoreCase(String email);
+
+    // Si ya existe un usuario con ese correo
+    boolean existsByEmailIgnoreCase(String email);
+    
+ // En UsuarioRepository
+    boolean existsByIdAndEquipo_Id(Long usuarioId, Long equipoId);
+
+    // ---------- Búsquedas ----------
+
+    // Usuarios por rol
+    List<Usuario> findByRol(RolUsuario rol);
+
+    // Buscar usuarios por parte del nombre
+    List<Usuario> findByNombreContainingIgnoreCase(String nombre);
+
+    // ---------- Por equipo ----------
+
+    // Miembros de un equipo
+    List<Usuario> findByEquipo(Equipo equipo);
+
+    // Miembros de un equipo, ordenados por nombre
+    List<Usuario> findByEquipoOrderByNombreAsc(Equipo equipo);
+
+    // Miembros de un equipo, pasando solo su id
+    List<Usuario> findByEquipo_Id(Long equipoId);
+
+    // Miembros de un equipo con un rol concreto
+    List<Usuario> findByEquipoAndRol(Equipo equipo, RolUsuario rol);
+
+    // Usuarios sin equipo con un rol (alumnos recién dados de alta)
+    List<Usuario> findByEquipoIsNullAndRol(RolUsuario rol);
+
+    // ---------- Reparto de tareas en un tablero ----------
+
+    // Miembros de un equipo que aún no tienen ninguna tarea asignada en un tablero
+    @Query("""
+        SELECT u FROM Usuario u
+        WHERE u.equipo = :equipo
+          AND NOT EXISTS (
+              SELECT t FROM Tarea t
+              WHERE t.responsable = u AND t.solucion = :solucion
+          )
+        """)
+    List<Usuario> findSinTareasEnSolucion(@Param("equipo") Equipo equipo,
+                                          @Param("solucion") Solucion solucion);
+
+    // Miembros del equipo ordenados por número de tareas asignadas en un tablero
+    @Query("""
+        SELECT u FROM Usuario u
+        LEFT JOIN Tarea t ON t.responsable = u AND t.solucion = :solucion
+        WHERE u.equipo = :equipo
+        GROUP BY u
+        ORDER BY COUNT(t) ASC, u.nombre ASC
+        """)
+    List<Usuario> findEquipoPorCargaDeTrabajo(@Param("equipo") Equipo equipo,
+                                              @Param("solucion") Solucion solucion);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\security\CustomOAuth2UserService.java
+================================================================================
+package com.gambaos.security;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Service;
+
+import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.RolUsuario;
+import com.gambaos.repository.UsuarioRepository;
+
+/**
+ * Servicio personalizado para gestionar la autenticación OAuth2 con Google.
+ * Intercepta el proceso de inicio de sesión para validar el dominio
+ * institucional, realizar el aprovisionamiento Just-In-Time (JIT) en la base de
+ * datos y asignar roles.
+ */
+@Service
+public class CustomOAuth2UserService extends DefaultOAuth2UserService {
+
+	private final UsuarioRepository usuarioRepository;
+	private final SecurityConfigProperties securityConfigProperties;
+
+	@Autowired
+	public CustomOAuth2UserService(UsuarioRepository usuarioRepository,
+			SecurityConfigProperties securityConfigProperties) {
+		this.usuarioRepository = usuarioRepository;
+		this.securityConfigProperties = securityConfigProperties;
+	}
+
+	@Override
+	public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
+		// TODO Auto-generated method stub
+
+		// 1. Delegamos en el servicio por defecto de Spring Security para conectar con Google y obtener el perfil
+		OAuth2User oAuthUser = super.loadUser(userRequest);
+
+		// 2. Extraemos los atributos clave devueltos por el proveedor (Google)
+		String email = oAuthUser.getAttribute("email");
+		String nombre = oAuthUser.getAttribute("name");
+		String avatarUrl = oAuthUser.getAttribute("picture");
+
+		// 3. Si el email es null o no termina en @zabalburu.org lanzamos una exception
+		if (email == null || !email.endsWith("@zabalburu.org")) {
+			throw new OAuth2AuthenticationException(new OAuth2Error("invalid_domain"),
+					"Acceso denegado. Debes utilizar una cuenta del colegio @zabalburu.org para continuar");
+		}
+
+		// 4. Verificamos si el correo del usuario figura en la lista de profesores cargada desde el YAML
+		List<String> profesores = securityConfigProperties.getProfesoresAutorizados();
+
+		RolUsuario rolAsignado = (profesores != null && profesores.contains(email)) ? RolUsuario.PROFESOR
+				: RolUsuario.ALUMNO;
+
+		// 5. Buscamos si el usuario ya existe en MySQL/H2 (ignorando mayúsculas)
+		Optional<Usuario> usuarioOpt = usuarioRepository.findByEmailIgnoreCase(email);
+		Usuario usuario;
+
+		if (usuarioOpt.isPresent()) {
+			// Si ya está registrado, actualizamos sus datos por si hubieran cambiado en Google
+			usuario = usuarioOpt.get();
+			usuario.setNombre(nombre);
+			usuario.setAvatarUrl(avatarUrl);
+			usuario.setRol(rolAsignado);
+			usuarioRepository.save(usuario);
+		} else {
+			// Si NO esta registrado, lo registramos automáticamente en la base de datos con su rol correspondiente
+			usuario = new Usuario();
+			usuario.setEmail(email);
+			usuario.setNombre(nombre);
+			usuario.setAvatarUrl(avatarUrl);
+			usuario.setRol(rolAsignado); 
+			usuarioRepository.save(usuario);
+		}
+
+		// 6. Mapeamos el rol de nuestra BBDD al sistema de autoridades que entiende Spring Security ("ROLE_...")
+		GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + usuario.getRol().name());
+
+		List<GrantedAuthority> authorities = Collections.singletonList(authority);
+
+		// 7. Retornamos el objeto unificado combinando los permisos de Spring con los atributos de Google
+		return new DefaultOAuth2User(authorities, oAuthUser.getAttributes(), "email");
+	}
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\security\SecurityConfig.java
+================================================================================
+package com.gambaos.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Clase principal de configuración de seguridad (Spring Security 6).
+ * Controlando quién puede entrar, a qué páginas puede acceder y cómo se realiza
+ * el inicio de sesión.
+ */
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    private final CustomOAuth2UserService customOAuth2UserService;
+
+    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService) {
+        this.customOAuth2UserService = customOAuth2UserService;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.authorizeHttpRequests(
+                auth -> auth
+                        // 1. Añadimos "/login" a las rutas públicas para que se pueda ver la página
+                        .requestMatchers("/", "/login", "/css/**", "/js/**", "/img/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/profesor/**").hasRole("PROFESOR")
+                        .requestMatchers("/tablero/**", "/tareas/**").hasAnyRole("ALUMNO", "PROFESOR")
+                        .anyRequest().authenticated()
+        )
+        
+        // 2. Vinculamos el formulario tradicional de tu nueva plantilla HTML
+        .formLogin(form -> form
+                .loginPage("/login") // Indica la ruta de tu controlador de login
+                .defaultSuccessUrl("/tablero", true)
+                .permitAll()
+        )
+
+        // 3. Mantenemos tu configuración de Google, pero le indicamos que la página de login es la nuestra
+        .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login") // Evita la redirección automática a Google; primero muestra tu web
+                .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
+                .defaultSuccessUrl("/tablero", true)
+        )
+        
+        .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+        
+        return http.build();
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\security\SecurityConfigProperties.java
+================================================================================
+package com.gambaos.security;
+
+import java.util.List;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Configuration;
+
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * Clase de configuración tipada (Type-safe Configuration Properties). Mapea
+ * automáticamente las propiedades definidas bajo el prefijo "gambaos.security"
+ * en los archivos YAML (application-dev.yml, application-prod.yml) directamente
+ * a un objeto Java, evitando el uso de @Value dispersos y manteniendo el código
+ * limpio, estructurado y desacoplado.
+ */
+@Configuration
+@ConfigurationProperties(prefix = "gambaos.security")
+@Data
+public class SecurityConfigProperties {
+
+	/**
+	 * Lista de correos institucionales de los profesores autorizados, cargada de
+	 * forma nativa desde la estructura de matriz del YAML. Se mantiene como
+	 * 'private' siguiendo el principio de encapsulamiento para que Spring Boot
+	 * inyecte los valores mediante los métodos generados por Lombok.
+	 */
+	private List<String> profesoresAutorizados;
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\service\AutorizacionService.java
+================================================================================
+package com.gambaos.service;
+
+import org.springframework.stereotype.Service;
+
+import com.gambaos.repository.UsuarioRepository;
+
+
+
+@Service
+public class AutorizacionService { 
+
+	 private final UsuarioRepository usuarioRepository;
+
+	    public AutorizacionService(UsuarioRepository usuarioRepository) {
+	        this.usuarioRepository = usuarioRepository;
+	    }
+
+	    public boolean puedeVerTablero(Long usuarioId, Long equipoId) {
+	        return usuarioRepository.existsByIdAndEquipo_Id(usuarioId, equipoId);
+	    }
+	}
+
+
+
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\service\TableroService.java
+================================================================================
+package com.gambaos.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.gambaos.domain.Fase;
+import com.gambaos.domain.Seguimiento;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.PrioridadTarea;
+import com.gambaos.domain.keys.SolucionId;
+import com.gambaos.dto.request.TareaCreacionDTO;
+import com.gambaos.dto.request.TareaMovimientoDTO;
+import com.gambaos.dto.response.TareaKanbanDTO;
+import com.gambaos.exception.OperacionNoPermitidaException;
+import com.gambaos.exception.RecursoNoEncontradoException;
+import com.gambaos.exception.ReglaNegocioException;
+import com.gambaos.mapper.TareaMapper;
+import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.SeguimientoRepository;
+import com.gambaos.repository.SolucionRepository;
+import com.gambaos.repository.TareaRepository;
+import com.gambaos.repository.UsuarioRepository;
+
+@Service
+public class TableroService {
+
+	private final SeguimientoRepository seguimientoRepository;
+	private final TareaRepository tareaRepository;
+	private final SolucionRepository solucionRepository;
+	private final FaseRepository faseRepository;
+	private final UsuarioRepository usuarioRepository;
+
+	@Autowired
+	public TableroService(SolucionRepository solucionRepository, SeguimientoRepository seguimientoRepository,
+			TareaRepository tareaRepository, FaseRepository faseRepository, UsuarioRepository usuarioRepository) {
+		
+		this.seguimientoRepository = seguimientoRepository;
+		this.tareaRepository = tareaRepository;
+		this.solucionRepository = solucionRepository;
+		this.faseRepository = faseRepository;
+		this.usuarioRepository = usuarioRepository;
+	}
+
+	@Transactional(readOnly = true)
+	public List<TareaKanbanDTO> obtenerTodasLasTareas() {
+		return tareaRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream().map(TareaMapper::toKanbanDTO)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<TareaKanbanDTO> filtrarTareaPorPrioridad(PrioridadTarea prioridad) {
+		return tareaRepository.findByPrioridad(prioridad).stream().map(TareaMapper::toKanbanDTO).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<TareaKanbanDTO> encontrarPorCreador(Usuario creador) {
+		return tareaRepository.findByCreador(creador).stream().map(TareaMapper::toKanbanDTO).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<TareaKanbanDTO> tareasAsignadasUsuario(Usuario creador) {
+		return tareaRepository.findByResponsable(creador).stream().map(TareaMapper::toKanbanDTO).toList();
+	}
+
+	@Transactional
+	public TareaKanbanDTO crearTarea(TareaCreacionDTO dto, String emailCreadorEnSesion) {
+		Usuario creador = usuarioRepository.findByEmailIgnoreCase(emailCreadorEnSesion)
+				.orElseThrow(() -> new RecursoNoEncontradoException("Creador no encontrado"));
+
+		Usuario responsable = usuarioRepository.findById(dto.responsableId())
+				.orElseThrow(() -> new RecursoNoEncontradoException("Responsable no encontrado"));
+
+		Solucion solucion = solucionRepository.findById(new SolucionId(dto.equipoId(), dto.retoId()))
+				.orElseThrow(() -> new RecursoNoEncontradoException("Tablero no encontrado para ese equipo y reto"));
+
+		Tarea nuevaTarea = TareaMapper.toEntity(dto, solucion, creador, responsable);
+		nuevaTarea = tareaRepository.save(nuevaTarea);
+
+		Fase faseInicial = faseRepository.findByNombreIgnoreCase("PENDIENTE")
+				.orElseThrow(() -> new RecursoNoEncontradoException("Fase inicial PENDIENTE no configurada en BD"));
+
+		Seguimiento primerPaso = new Seguimiento(nuevaTarea, faseInicial, null);
+		seguimientoRepository.save(primerPaso);
+
+		nuevaTarea.getSeguimientos().add(primerPaso);
+		return TareaMapper.toKanbanDTO(nuevaTarea);
+	}
+
+	@Transactional
+	public TareaKanbanDTO moverTarea(TareaMovimientoDTO dto, Usuario usuarioEnSesion) {
+		Tarea tarea = tareaRepository.findById(dto.tareaId())
+				.orElseThrow(() -> new RecursoNoEncontradoException("Tarea no encontrada"));
+
+		// Regla de Negocio: El alumnado solo mueve sus tareas; el profesorado, todas
+		boolean esProfesor = usuarioEnSesion.getRol().name().equals("PROFESOR");
+		if (!esProfesor && !usuarioEnSesion.getId().equals(tarea.getResponsable().getId())) {
+			throw new OperacionNoPermitidaException("No puedes mover una tarea de la que no eres responsable");
+		}
+
+		Fase nuevaFase = faseRepository.findById(dto.faseDestinoId())
+				.orElseThrow(() -> new RecursoNoEncontradoException("Fase destino no encontrada"));
+
+		Fase actual = tarea.getFaseActual();
+		if (actual != null && nuevaFase.getId().equals(actual.getId())) {
+			throw new ReglaNegocioException("La tarea ya se encuentra en esa fase");
+		}
+
+		// Regla de Negocio: Bloqueo requiere nota técnica
+		if ((nuevaFase.getNombre().equals("BLOQUEADO") || nuevaFase.getNombre().equals("FINALIZADO"))
+				&& (dto.notaBloqueo() == null || dto.notaBloqueo().isBlank())) {
+			throw new ReglaNegocioException("Debes escribir una reflexión técnica al bloquear o finalizar una tarea.");
+		}
+
+		Seguimiento nuevoMovimiento = new Seguimiento(tarea, nuevaFase, dto.notaBloqueo());
+		seguimientoRepository.save(nuevoMovimiento);
+		tarea.getSeguimientos().add(0, nuevoMovimiento);
+
+		return TareaMapper.toKanbanDTO(tarea);
+	}
+
+	@Transactional
+	public void eliminarTarea(Long idTarea, Usuario usuarioEnSesion) {
+		Tarea tarea = tareaRepository.findById(idTarea)
+				.orElseThrow(() -> new RecursoNoEncontradoException("Tarea no encontrada"));
+
+		if (!tarea.getCreador().getId().equals(usuarioEnSesion.getId())
+				&& !usuarioEnSesion.getRol().name().equals("PROFESOR")) {
+			throw new OperacionNoPermitidaException("No tienes permisos para borrar esta tarea. Solo el creador (" 
+					+ tarea.getCreador().getNombre() + ") o un docente pueden hacerlo.");
+		}
+
+		tareaRepository.delete(tarea);
+	}
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\java\com\gambaos\service\TareaSeguimientoService.java
+================================================================================
+package com.gambaos.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.gambaos.domain.Tarea;
+import com.gambaos.dto.response.SeguimientoDTO;
+import com.gambaos.exception.RecursoNoEncontradoException;
+import com.gambaos.mapper.SeguimientoMapper;
+import com.gambaos.repository.SeguimientoRepository;
+import com.gambaos.repository.TareaRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class TareaSeguimientoService {
+
+    private final TareaRepository tareaRepository;
+    private final SeguimientoRepository seguimientoRepository;
+
+    public TareaSeguimientoService(TareaRepository tareaRepository,
+                                   SeguimientoRepository seguimientoRepository) {
+        this.tareaRepository = tareaRepository;
+        this.seguimientoRepository = seguimientoRepository;
+    }
+
+    // Historial completo de una tarea, del más reciente al más antiguo
+    public List<SeguimientoDTO> historialDeTarea(Long idTarea) {
+        Tarea tarea = tareaRepository.findById(idTarea)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Tarea con ID " + idTarea + " no encontrada"));
+                
+        return seguimientoRepository.findByTareaOrderByFechaEntradaDesc(tarea)
+                .stream()
+                .map(SeguimientoMapper::toDto)
+                .toList();
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\application.yml
+================================================================================
+spring:
+  application:
+    name: Gambaos
+  profiles:
+    active: dev
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+server:
+  port: 8080
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\application-dev.yml
+================================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:gambaos_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
+
+gambaos:
+  security:
+    profesores-autorizados:
+      - marta.torre@zabalburu.org
+      - inigo.chueca@zabalburu.org
+      - javier.rico@zabalburu.org
+      - itziar.bilbao@zabalburu.org
+      - lorena.moya@zabalburu.org
+      - argeme.vila@zabalburu.org
+      - ana.ruiz@zabalburu.org
+      - ugutz.txarterina@zabalburu.org
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\application-prod.yml
+================================================================================
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gambaos_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:gambaos_admin}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+logging:
+  level:
+    com.gambaos: INFO
+    org.hibernate.SQL: ERROR
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\static\css\styles.css
+================================================================================
+/* ==========================================================================
+   ESTILOS ESPECÍFICOS DE LOGIN
+   ========================================================================== */
+.login-body {
+    background-color: var(--bs-gray-100);
+    overflow-x: hidden;
+}
+
+[data-bs-theme="dark"] .login-body {
+    background-color: var(--bs-gray-900);
+}
+
+/* Efectos visuales de fondo (Rombos/Diamantes) */
+.bg-diamonds {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.diamond {
+    position: absolute;
+    border: 3px solid;
+    border-radius: 30px;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    opacity: 0.6;
+}
+
+.diamond i {
+    transform: rotate(-45deg);
+    font-size: 4rem;
+    opacity: 0.8;
+}
+
+/* Posiciones y colores de los diamantes basados en la imagen */
+.diamond.d1 {
+    width: 280px; height: 280px;
+    border-color: #b5e4eb; color: #b5e4eb;
+    top: 15%; left: 8%;
+}
+.diamond.d2 {
+    width: 220px; height: 220px;
+    border-color: #f7d1b3; color: #f7d1b3;
+    top: 25%; right: 12%;
+}
+.diamond.d3 {
+    width: 260px; height: 260px;
+    border-color: #dfc7f3; color: #dfc7f3;
+    bottom: 8%; left: 15%;
+}
+.diamond.d4 {
+    width: 240px; height: 240px;
+    border-color: #bcc3e6; color: #bcc3e6;
+    bottom: 5%; right: 15%;
+}
+
+/* Inputs del formulario de login */
+.group-custom .input-group-text, 
+.group-custom .form-control {
+    border-color: var(--bs-border-color);
+}
+.group-custom .form-control:focus {
+    box-shadow: none;
+    border-color: var(--bs-border-color);
+}
+.group-custom:focus-within {
+    box-shadow: 0 0 0 0.25rem rgba(26, 64, 102, 0.15);
+    border-radius: var(--bs-border-radius);
+}
+.group-custom:focus-within .input-group-text,
+.group-custom:focus-within .form-control {
+    border-color: #1a4066;
+}
+
+.btn-login-main {
+    background-color: #1a4066;
+    border-color: #1a4066;
+}
+.btn-login-main:hover {
+    background-color: #12304f;
+    border-color: #12304f;
+}
+/* ESTRUCTURA PRINCIPAL (SIDEBAR Y CONTENIDO) */
+.app-layout {
+    height: 100vh;
+    display: flex; /* Esto es clave para que el menú se quede a la izquierda */
+    overflow: hidden;
+}
+
+.app-sidebar {
+    width: 70px;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.app-main {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.app-topbar {
+    height: 60px;
+    flex-shrink: 0;
+}
+
+.app-content {
+    height: calc(100vh - 60px);
+}
+
+.hover-bg:hover {
+    background-color: var(--bs-gray-200);
+}
+
+/* TABLERO KANBAN */
+.kanban-board {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.kanban-column {
+    width: 320px;
+    min-width: 320px;
+}
+
+.indicator-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.dot-pendiente { background-color: #adb5bd; }
+.dot-en-curso { background-color: #0d6efd; }
+.dot-en-revisión { background-color: #6f42c1; }
+.dot-finalizado { background-color: #198754; }
+
+.tarea-card {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+.tarea-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+}
+.tarea-card.selected {
+    border-color: #0d6efd !important;
+    border-width: 2px;
+}
+
+.text-prio-alta { color: #dc3545; }
+.text-prio-media { color: #fd7e14; }
+.text-prio-baja { color: #198754; }
+
+.border-dashed { border-style: dashed !important; }
+
+/* BARRA DE ACCIÓN INFERIOR */
+.action-bar {
+    transform: translateY(100%);
+    transition: transform 0.3s ease-in-out;
+}
+.action-bar.show {
+    transform: translateY(0);
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\static\js\script.js
+================================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    
+    /* --- Lógica de la vista de Login --- */
+    
+    // 1. Mostrar/Ocultar contraseña
+    const togglePasswordBtn = document.querySelector('.toggle-password');
+    if (togglePasswordBtn) {
+        togglePasswordBtn.addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        });
+    }
+
+    // 2. Alternar tema oscuro/claro en la página de Login
+    const btnTemaLogin = document.getElementById('btnTemaLogin');
+    if (btnTemaLogin) {
+        // Inicializar el icono según el tema guardado
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const icon = btnTemaLogin.querySelector('i');
+        if (currentTheme === 'dark') {
+            icon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+        }
+
+        btnTemaLogin.addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-bs-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('gambaos.tema', newTheme);
+            
+            if (newTheme === 'dark') {
+                icon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+            } else {
+                icon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+            }
+        });
+    }
+});
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\templates\fragments\modal-tarea.html
+================================================================================
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Definimos el fragmento llamado "modal" -->
+<div th:fragment="modal" class="modal fade" id="modalTarea" tabindex="-1" aria-labelledby="modalTareaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            
+            <form th:action="@{/tareas/guardar}" method="post" id="formTarea">
+                <!-- Header -->
+                <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                    <div>
+                        <h5 class="modal-title h6 fw-bold text-dark d-flex align-items-center gap-2" id="modalTareaLabel">
+                            <i class="bi bi-check2-square text-primary"></i> Nueva tarea - Mapeando el Caos / Reto ETHAZI 03
+                        </h5>
+                        <p class="text-secondary small mb-0 mt-1">El ID !DAW-24! se asignará al crear</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body px-4 py-4">
+                    <div class="row g-4">
+                        
+                        <!-- COLUMNA IZQUIERDA -->
+                        <div class="col-lg-8 d-flex flex-column gap-4">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-end mb-1">
+                                    <label for="titulo" class="form-label text-secondary fw-bold text-uppercase mb-0" style="font-size: 0.7rem;">Título de la tarea *</label>
+                                    <span class="text-secondary small" style="font-size: 0.7rem;">0/100</span>
+                                </div>
+                                <input type="text" class="form-control fw-medium" id="titulo" name="titulo" required placeholder="Ej: Configurar Docker para la base de datos">
+                            </div>
+
+                            <div>
+                                <label for="descripcion" class="form-label text-secondary fw-bold text-uppercase mb-1" style="font-size: 0.7rem;">Descripción</label>
+                                <div class="border rounded-3 overflow-hidden">
+                                    <div class="bg-light border-bottom px-2 py-1 d-flex gap-2 text-secondary">
+                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-type-bold"></i></button>
+                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-type-italic"></i></button>
+                                        <div class="vr mx-1"></div>
+                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-list-ul"></i></button>
+                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-list-ol"></i></button>
+                                    </div>
+                                    <textarea class="form-control border-0 shadow-none" id="descripcion" name="descripcion" rows="4" placeholder="Describe los detalles de la tarea..."></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Subtareas (Mock) -->
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label text-secondary fw-bold text-uppercase mb-0 d-flex align-items-center gap-2" style="font-size: 0.7rem;">
+                                        <i class="bi bi-check2-all fs-6"></i> Subtareas
+                                    </label>
+                                    <span class="badge bg-light text-secondary border">2 añadidas</span>
+                                </div>
+                                <div class="d-flex flex-column gap-2 mb-2">
+                                    <div class="d-flex align-items-center justify-content-between border rounded-3 p-2 px-3">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" value="" id="sub1">
+                                            <label class="form-check-label small text-dark" for="sub1">Crear docker-compose.yml con postgres:16-alpine</label>
+                                        </div>
+                                        <button type="button" class="btn-close" style="font-size: 0.5rem;"></button>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between border rounded-3 p-2 px-3">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" value="" id="sub2">
+                                            <label class="form-check-label small text-dark" for="sub2">Configurar variables de entorno y volumen persistente</label>
+                                        </div>
+                                        <button type="button" class="btn-close" style="font-size: 0.5rem;"></button>
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control form-control-sm text-secondary bg-light" placeholder="+ Añadir nueva subtarea (Pulsa Enter)...">
+                            </div>
+
+                            <!-- Archivos Adjuntos (Mock) -->
+                            <div>
+                                <label class="form-label text-secondary fw-bold text-uppercase mb-2 d-flex align-items-center gap-2" style="font-size: 0.7rem;">
+                                    <i class="bi bi-paperclip fs-6"></i> Archivos adjuntos
+                                </label>
+                                <div class="border border-2 border-dashed rounded-3 p-4 text-center bg-light text-secondary cursor-pointer hover-bg">
+                                    <i class="bi bi-cloud-arrow-up fs-3 text-primary mb-2 d-block"></i>
+                                    <span class="fw-medium text-dark d-block">Arrastra archivos aquí o explora en tu equipo</span>
+                                    <small style="font-size: 0.7rem;">PDF, imágenes o scripts SQL hasta 15 MB</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMNA DERECHA -->
+                        <div class="col-lg-4">
+                            <div class="mb-3">
+                                <label for="fase" class="form-label text-secondary fw-bold text-uppercase mb-1" style="font-size: 0.7rem;">Estado Inicial</label>
+                                <select class="form-select bg-light text-dark fw-bold border-secondary-subtle" id="fase" name="fase">
+                                    <option value="PENDIENTE">● PENDIENTE</option>
+                                    <option value="EN CURSO">● EN CURSO</option>
+                                    <option value="EN REVISIÓN">● EN REVISIÓN</option>
+                                </select>
+                            </div>
+
+                            <div class="card shadow-sm border-secondary-subtle">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                                    <span class="text-secondary fw-bold text-uppercase" style="font-size: 0.7rem;">Detalles</span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-4">
+                                    
+                                    <div>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="text-secondary fw-bold text-uppercase" style="font-size: 0.65rem;">Responsable</span>
+                                            <a href="#" class="text-primary text-decoration-none fw-medium" style="font-size: 0.7rem;">Asignarme a mí</a>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 24px; height: 24px; font-size: 0.7rem;">MA</div>
+                                            <span class="fw-medium text-dark small">Mikel Arana (Tú)</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <label for="prioridad" class="text-secondary fw-bold text-uppercase mb-0" style="font-size: 0.65rem;">Prioridad</label>
+                                        </div>
+                                        <select class="form-select form-select-sm text-danger fw-medium border-danger-subtle bg-danger-subtle bg-opacity-10" id="prioridad" name="prioridad">
+                                            <option value="ALTA">Alta (Impacto Sprint)</option>
+                                            <option value="MEDIA" selected>Media (Normal)</option>
+                                            <option value="BAJA">Baja (Opcional)</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Resto de detalles visuales (Fechas, Sprint, Etiquetas) -->
+                                    <div>
+                                        <span class="text-secondary fw-bold text-uppercase d-block mb-2" style="font-size: 0.65rem;">Fechas y Vencimiento</span>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <div>
+                                                <small class="text-secondary d-block" style="font-size: 0.65rem;">Fecha inicio</small>
+                                                <span class="fw-medium text-dark small">15 sep 2026</span>
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-secondary d-block" style="font-size: 0.65rem;">Fecha límite</small>
+                                                <span class="fw-medium text-dark small">20 sep 2026</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer border-top px-4 py-3 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-outline-secondary fw-medium rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary fw-medium rounded-pill px-4">Crear tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\templates\layout.html
+================================================================================
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light"
+      th:fragment="layout(titulo, contenido)"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titulo}">Gambaos</title>
+
+    <script>
+        try { var t = localStorage.getItem('gambaos.tema'); if (t) document.documentElement.setAttribute('data-bs-theme', t); } catch (e) {}
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+
+<body class="app-layout" th:with="usuarioActual=${#authorization.expression('isAuthenticated()') ? #authentication.principal.attributes['name'] : ''}">
+
+    <!-- Sidebar Izquierdo -->
+    <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3">
+        <!-- Logo en Sidebar (Icono) -->
+        <a href="/" class="mb-4 text-decoration-none">
+            <img th:src="@{/images/logoGambaos.png}" alt="Logo" width="32" height="32" style="object-fit: contain;">
+        </a>
+
+        <!-- Menú de navegación principal -->
+        <nav class="nav flex-column gap-3 w-100 align-items-center flex-grow-1">
+            <a href="/tablero" class="nav-link p-2 bg-primary text-white rounded-3 shadow-sm" title="Tablero"><i class="bi bi-kanban fs-5"></i></a>
+            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Informes"><i class="bi bi-printer fs-5"></i></a>
+            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Laboratorio"><i class="bi bi-flask fs-5"></i></a>
+            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Recursos"><i class="bi bi-mortarboard fs-5"></i></a>
+            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Estadísticas"><i class="bi bi-bar-chart fs-5"></i></a>
+        </nav>
+
+        <!-- Botón de Salida -->
+        <form th:action="@{/logout}" method="post" class="mt-auto w-100 text-center">
+            <button type="submit" class="btn nav-link p-2 text-secondary hover-bg rounded-3 mx-auto" title="Cerrar sesión">
+                <i class="bi bi-box-arrow-left fs-5"></i>
+            </button>
+        </form>
+    </aside>
+
+    <!-- Contenedor Principal (Derecha) -->
+    <div class="app-main d-flex flex-column h-100 bg-light">
+        
+        <!-- Navbar Superior -->
+        <header class="app-topbar bg-body border-bottom px-4 d-flex align-items-center justify-content-between z-2">
+            <div class="d-flex align-items-center gap-3">
+                <h1 class="h6 mb-0 fw-bold tracking-wide">ZABALBURU IKASTETXEA - S.COOP.</h1>
+                <span class="text-secondary" style="border-left: 2px solid var(--bs-border-color); height: 20px;"></span>
+                <span class="text-secondary small fw-medium">Desarrollo de Aplicaciones Web - 2º Curso</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-clock-history fs-5"></i></button>
+                <button class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral"><i class="bi bi-moon fs-5"></i></button>
+                
+                <div class="d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body">
+                    <img th:if="${#authentication.principal.attributes['picture'] != null}"
+                         th:src="${#authentication.principal.attributes['picture']}"
+                         alt="Avatar" class="rounded-circle" width="30" height="30" referrerpolicy="no-referrer">
+                    <div class="d-flex flex-column ms-1" style="line-height: 1.1;">
+                        <span class="fw-semibold text-dark" style="font-size: 0.8rem;" th:text="${usuarioActual}">Mikel</span>
+                        <span class="text-primary fw-bold" style="font-size: 0.65rem;">DAW 2º</span>
+                    </div>
+                    <i class="bi bi-chevron-down ms-1 text-secondary" style="font-size: 0.75rem;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mensajes Flash -->
+        <div class="px-4 mt-3" th:if="${mensaje != null or error != null}">
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" th:if="${mensaje != null}">
+                <i class="bi bi-check-circle me-2"></i> <span th:text="${mensaje}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" th:if="${error != null}">
+                <i class="bi bi-exclamation-triangle me-2"></i> <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        </div>
+
+        <!-- Contenido Específico (Tablero) -->
+        <th:block th:replace="${contenido}"></th:block>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\templates\login.html
+================================================================================
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gambaos · Login</title>
+    
+    <!-- Evita el parpadeo del tema -->
+    <script>
+        try { var t = localStorage.getItem('gambaos.tema'); if (t) document.documentElement.setAttribute('data-bs-theme', t); } catch (e) {}
+    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+</head>
+<!-- Agregamos vh-100 y overflow-hidden para bloquear completamente el scroll -->
+<body class="login-body vh-100 overflow-hidden d-flex flex-column position-relative">
+
+    <!-- Cabecera superior (Flotante a la derecha para no ocupar espacio vertical) -->
+    <header class="position-absolute top-0 end-0 p-3 p-md-4 z-3">
+        <div class="d-flex gap-2">
+            <div class="btn-group bg-body shadow-sm rounded-3" role="group">
+                <input type="radio" class="btn-check" name="lang" id="langEs" checked>
+                <label class="btn btn-outline-secondary border-0 fw-semibold px-3" for="langEs">ES</label>
+                
+                <input type="radio" class="btn-check" name="lang" id="langEu">
+                <label class="btn btn-outline-secondary border-0 fw-semibold px-3" for="langEu">EU</label>
+            </div>
+            <button class="btn btn-light bg-body shadow-sm border-0 rounded-3 px-3" id="btnTemaLogin" aria-label="Cambiar tema">
+                <i class="bi bi-moon-fill text-secondary"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Fondo de diamantes (CSS Shapes) -->
+    <div class="bg-diamonds">
+        <div class="diamond d1"><i class="bi bi-cup-hot"></i></div>
+        <div class="diamond d2"><i class="bi bi-lightbulb"></i></div>
+        <div class="diamond d3"><i class="bi bi-mortarboard"></i></div>
+        <div class="diamond d4"><i class="bi bi-diagram-3"></i></div>
+    </div>
+
+    <!-- Contenido principal centrado perfectamente en el espacio disponible -->
+    <main class="d-flex flex-column align-items-center justify-content-center flex-grow-1 z-1 px-3">
+        
+        <!-- Tarjeta de Login -->
+        <div class="card shadow-lg border-0 rounded-4" style="max-width: 400px; width: 100%;">
+            
+            <div class="card-header bg-body-tertiary text-center border-bottom-0 pt-4 pb-2 rounded-top-4">
+                <h3 class="h6 fw-bold mb-1 text-body">ZABALBURU IKASTETXEA - S.COOP.</h3>
+                <small class="text-secondary">Portal de Gestión de Retos ETHAZI</small>
+            </div>
+            
+            <div class="card-body p-4 bg-body rounded-bottom-4 text-center">
+                
+                <!-- Logo Gambaos (Reducido a 150px para evitar el scroll) -->
+                <div class="mb-4">
+                    <img th:src="@{/images/logoGambaos.png}" alt="Logo Gambaos" class="img-fluid" style="max-height: 200px; object-fit: contain;">
+                </div>
+
+                <p class="text-secondary mb-4 small fw-medium">Inicia sesión con tu cuenta institucional para acceder al tablero Kanban.</p>
+
+                <!-- Acceso Google Único -->
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-outline-secondary w-100 py-3 fw-semibold rounded-3 mb-3 d-flex align-items-center justify-content-center gap-2" style="border-width: 2px;">
+                    <i class="bi bi-google text-primary fs-5"></i> Acceder con Google
+                </a>
+
+                <div class="mt-3">
+                    <a href="#" class="small text-decoration-none fw-semibold text-primary">Solicitar acceso al administrador</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer (Flotante abajo) -->
+    <footer class="position-absolute bottom-0 w-100 text-center p-2 p-md-3 small text-secondary bg-body-tertiary bg-opacity-75 z-2">
+        Un reto de <strong>2º DAW</strong>, gestionado por <strong>IFlent</strong> - Licencia CC-BY - Zabalburu Ikastetxea
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
+
+================================================================================
+ARCHIVO: Gambaos\src\main\resources\templates\tablero.html
+================================================================================
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Gambaos · Tablero</title>
+</head>
+<body>
+
+<main class="app-content d-flex flex-column flex-grow-1 overflow-hidden position-relative"
+      th:with="fases=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }">
+
+    <!-- Cabecera del Tablero -->
+    <div class="px-4 py-3 d-flex align-items-center justify-content-between bg-white border-bottom">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="h4 mb-0 fw-bold text-dark">Mapeando el Caos - Sprint 1</h2>
+            <span class="badge rounded-pill text-primary bg-primary bg-opacity-10 border border-primary-subtle px-3 py-1">Activo</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div class="input-group input-group-sm rounded-pill border bg-light overflow-hidden shadow-sm" style="width: 250px;">
+                <span class="input-group-text bg-transparent border-0 text-secondary"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control bg-transparent border-0 shadow-none" placeholder="pruebas...">
+                <button class="btn border-0 text-secondary"><i class="bi bi-x"></i></button>
+            </div>
+            <button class="btn btn-sm btn-light border text-primary fw-medium rounded-pill shadow-sm px-3">+ 2 resultados</button>
+            <button class="btn btn-sm btn-white border bg-white text-secondary fw-medium rounded-pill shadow-sm px-3"><i class="bi bi-funnel me-1"></i> Filtrar</button>
+            <button class="btn btn-sm btn-primary rounded-pill shadow-sm px-3 ms-2 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Nueva tarea</button>
+        </div>
+    </div>
+
+    <!-- Zona Kanban (Scroll horizontal) -->
+    <div class="kanban-board flex-grow-1 overflow-auto p-4 bg-light">
+        <div class="d-flex gap-4 h-100 align-items-start">
+            
+            <!-- Columnas dinámicas -->
+            <div class="kanban-column bg-white rounded-4 p-3 d-flex flex-column gap-3 shadow-sm border border-light-subtle"
+                 style="min-width: 320px;"
+                 th:each="fase : ${fases}">
+                
+                <div class="d-flex justify-content-between align-items-center px-1">
+                    <h3 class="h6 mb-0 fw-bold text-secondary text-uppercase d-flex align-items-center gap-2" style="font-size: 0.8rem;">
+                        <span class="indicator-dot" th:classappend="'dot-' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}"></span>
+                        <span th:text="${fase}">Fase</span>
+                        <span class="badge bg-light text-secondary border rounded-circle ms-1">1</span>
+                    </h3>
+                    <button class="btn btn-sm btn-link text-secondary p-0"><i class="bi bi-plus"></i></button>
+                </div>
+
+                <div class="kanban-cards d-flex flex-column gap-3 flex-grow-1">
+                    
+                    <!-- Tarjeta -->
+                    <article class="tarea-card bg-white rounded-3 p-3 shadow-sm border border-light-subtle position-relative"
+                             th:each="tarea : ${tareas}" th:if="${tarea.fase == fase}"
+                             th:attr="data-id=${tarea.id}, data-titulo=${tarea.titulo}, data-desc=${tarea.descripcion}, data-prio=${tarea.prioridad}, data-fase=${tarea.fase}">
+                        
+                        <div class="mb-2 text-uppercase fw-bold" style="font-size: 0.65rem;">
+                            <span th:text="${tarea.prioridad} + ' |'" th:classappend="'text-prio-' + ${#strings.toLowerCase(tarea.prioridad)}">Media |</span>
+                        </div>
+                        
+                        <h4 class="h6 fw-bold mb-1 text-dark" th:text="${tarea.titulo}">Título de la Tarea</h4>
+                        
+                        <p class="text-secondary mb-3" style="font-size: 0.75rem;">
+                            Responsable: <span th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span> - Sprint 1
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-auto border-top pt-2">
+                            <span class="badge bg-light text-dark border d-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                <i class="bi bi-mortarboard-fill text-dark"></i> ASIR Tester
+                            </span>
+                            <span class="text-secondary d-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                                <i class="bi bi-chat-left-text"></i> 3
+                            </span>
+                        </div>
+                    </article>
+
+                    <!-- Zona Drop vacía (Mock visual) -->
+                    <div class="border border-dashed border-2 rounded-3 p-3 text-center text-secondary bg-transparent opacity-50" style="min-height: 80px;" th:if="${fase == 'EN CURSO'}">
+                        <i class="bi bi-arrow-down short d-block mb-1"></i>
+                        <small>Arrastra una tarjeta aquí</small>
+                    </div>
+
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Barra Inferior de Acción -->
+    <div id="actionBar" class="action-bar bg-white border-top p-3 d-flex justify-content-between align-items-center position-absolute bottom-0 w-100 z-3 shadow">
+        <div class="d-flex align-items-center gap-2">
+            <span class="indicator-dot bg-primary"></span>
+            <span class="text-secondary small">Seleccionada:</span>
+            <strong class="text-dark small" id="selectedTaskTitle">Ninguna</strong>
+            <span class="text-secondary small" id="selectedTaskId"></span>
+        </div>
+
+        <div class="d-none d-md-block text-secondary small" style="font-size: 0.75rem;">
+            Ciclo: DAW | Familia: Informática y Comunicaciones <span class="mx-2">•</span> Zabalburu Ikastetxea - Reto ETHAZI 2024-2025
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-primary rounded-pill px-3 fw-medium"><i class="bi bi-plus-lg me-1"></i> Añadir tarea</button>
+            <button class="btn btn-sm btn-light border bg-white rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal"><i class="bi bi-pencil me-1"></i> Editar</button>
+            <form id="formEliminarGlobal" method="post" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta tarea?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium"><i class="bi bi-trash me-1"></i> Eliminar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inyección del modal desde la carpeta fragments -->
+    <div th:replace="~{fragments/modal-tarea :: modal}"></div>
+
+</main>
+</body>
+</html>
+
+================================================================================
+ARCHIVO: Gambaos\src\test\java\com\gambaos\controller\GlobalExceptionHandlerTest.java
+================================================================================
+package com.gambaos.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+import com.gambaos.exception.GambaosException;
+
+class GlobalExceptionHandlerTest {
+
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    static class ExcepcionNoEncontrado extends GambaosException {
+        public ExcepcionNoEncontrado(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    static class ExcepcionSinStatus extends GambaosException {
+        public ExcepcionSinStatus(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    @Test
+    void manejarExcepcionesDeNegocio_ConResponseStatus_DevuelveCodigoDeAnotacion() {
+        ExcepcionNoEncontrado excepcion = new ExcepcionNoEncontrado("Elemento no encontrado");
+
+        ResponseEntity<String> respuesta = handler.manejarExcepcionesDeNegocio(excepcion);
+
+        assertEquals(404, respuesta.getStatusCode().value());
+        assertEquals("Elemento no encontrado", respuesta.getBody());
+    }
+
+    @Test
+    void manejarExcepcionesDeNegocio_SinResponseStatus_Devuelve400PorDefecto() {
+        ExcepcionSinStatus excepcion = new ExcepcionSinStatus("Error de validación");
+
+        ResponseEntity<String> respuesta = handler.manejarExcepcionesDeNegocio(excepcion);
+
+        assertEquals(400, respuesta.getStatusCode().value());
+        assertEquals("Error de validación", respuesta.getBody());
+    }
+}
+
+================================================================================
+ARCHIVO: Gambaos\src\test\java\com\gambaos\GambaosApplicationTests.java
+================================================================================
+package com.gambaos;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class GambaosApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\test\java\com\gambaos\repository\SeguimientoRepositoryTest.java
+================================================================================
+package com.gambaos.repository;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+
+import com.gambaos.domain.Seguimiento;
+import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
+import com.gambaos.domain.Usuario;
+
+@DataJpaTest
+@DisplayName("SeguimientoRepository")
+public class SeguimientoRepositoryTest {
+	@Autowired
+    private SeguimientoRepository seguimientoRepository;
+	
+	@Autowired
+    private TestEntityManager entityManager;
+	
+	@Test
+    @DisplayName("findByTareaOrderByFechaDesc() ordena los seguimientos de una tarea por fecha de manera descendente")
+    void shouldReturnSeguimientosOrderedByFechaDescForGivenTarea() {
+		Tarea tarea = new Tarea();
+		tarea = entityManager.persist(tarea);//guarda las entidades en la base de datos
+		
+		LocalDateTime ahora = LocalDateTime();
+		
+		Seguimiento sAntiguo = new Seguimiento();
+        sAntiguo.setTarea(tarea);
+        sAntiguo.setFecha(ahora.minusDays(2)); // 2 días
+        
+        Seguimiento sEnmedio = new Seguimiento();
+        sEnmedio.setTarea(tarea);
+        sEnmedio.setFecha(ahora.minusDays(1)); // 1 día
+        
+        Seguimiento sAhora = new Seguimiento();
+        sAhora.setTarea(tarea);
+        sAhora.setFecha(ahora); // ahora
+        
+        entityManager.persist(sAntiguo);
+        entityManager.persist(sEnmedio);
+        entityManager.persist(sAhora);
+        
+        List<Seguimiento> resultado = seguimientoRepository.findByTareaOrderByFechaDesc(tarea);
+
+        assertThat(resultado)
+                .hasSize(3) //porque hay tres ahora, del el medio, y el antiguo
+                .containsExactly(sAhora, sEnmedio, sAntiguo);
+		
+    }
+	
+	@Test
+    @DisplayName("findFirstByTareaOrderByFechaDesc() retorna únicamente el primer y más reciente seguimiento de una tarea")
+    void shouldReturnFirstSeguimientoOrderedByFechaDesc() {
+		Tarea tarea = new Tarea();
+		tarea = entityManager.persist(tarea);//guarda las entidades en la base de datos
+		
+		LocalDateTime ahora = LocalDateTime();
+		
+		Seguimiento sAntiguo = new Seguimiento();
+        sAntiguo.setTarea(tarea);
+        sAntiguo.setFecha(ahora.minusDays(4)); // 4 días
+        
+        Seguimiento sAhora = new Seguimiento();
+        sAhora.setTarea(tarea);
+        sAhora.setFecha(ahora); // ahora
+        
+        Seguimiento sEnmedio = new Seguimiento();
+        sEnmedio.setTarea(tarea);
+        sEnmedio.setFecha(ahora.minusDays(2)); // 2 día
+        
+        Seguimiento sAhora = new Seguimiento();
+        sAhora.setTarea(tarea);
+        sAhora.setFecha(ahora); // ahora
+        
+        entityManager.persist(sAntiguo);
+        entityManager.persist(sEnmedio);
+        entityManager.persist(sAhora);
+        
+        entityManager.flush();//fuerza el envio de las entidades
+        
+        Optional<Seguimiento> resultado = seguimientoRepository.findFirstByTareaOrderByFechaDesc(tarea);
+
+        assertThat(resultado)
+                .isPresent() //porque es el seguimiento mas reciente
+                .contains(sAhora);
+    }
+	
+	@Test
+    @DisplayName("findByAutor() retorna todos los seguimientos asociados a un usuario autor")
+    void shouldReturnSeguimientosByAutor() {
+		Usuario autorObjetivo = new Usuario(); //hay que poner autorObjeto en list
+        Usuario otroAutor = new Usuario();
+        
+        autorObjetivo = entityManager.persist(autorObjetivo);
+        otroAutor = entityManager.persist(otroAutor);
+        
+        Tarea tarea = new Tarea();
+		tarea = entityManager.persist(tarea);//guarda las entidades en la base de datos
+		
+		Seguimiento s1 = new Seguimiento();
+        s1.setTarea(tarea);
+        s1.setAutor(autorObjetivo);
+
+        Seguimiento s2 = new Seguimiento();
+        s2.setTarea(tarea);
+        s2.setAutor(autorObjetivo);
+        
+        Seguimiento sOtro = new Seguimiento();
+        sOtro.setTarea(tarea);
+        sOtro.setAutor(otroAutor);
+        
+        entityManager.persist(s1);
+        entityManager.persist(s2);
+        entityManager.persist(sOtro);
+        
+        List<Seguimiento> resultado = seguimientoRepository.findByAutor(autorObjetivo);
+
+        assertThat(resultado)
+                .hasSize(2)
+                .containsExactly(s1,s2) //son los que ya estan
+                .doesNotContain(sOtro); //para que no se vallan los demas usuarios
+
+    }
+	
+	@Test
+    @DisplayName("findByTareaAndEstadoOrderByFechaDesc() filtra por tarea y estado ordenando descendente por fecha")
+    void shouldReturnSeguimientosByTareaAndEstadoOrderedByFechaDesc() {
+		Tarea tareaObjetivo = entityManager.persist(new Tarea()); //lo ponemos en list
+        Tarea otraTarea = entityManager.persist(new Tarea());
+
+        String estadoFiltro = "EN_PROGRESO"; //lo ponemos en list
+        String otroEstado = "FINALIZADO";
+
+        LocalDateTime ahora = LocalDateTime.now();
+        
+        Seguimiento sAntiguo = new Seguimiento();
+        sAntiguo.setTarea(tareaObjetivo);
+        sAntiguo.setEstado(estadoFiltro);
+        sAntiguo.setFecha(ahora.minusDays(2)); //2 dias
+        
+        Seguimiento sReciente = new Seguimiento();
+        sReciente.setTarea(tareaObjetivo);
+        sReciente.setEstado(estadoFiltro);
+        sReciente.setFecha(ahora);
+        
+        Seguimiento sOtroEstado = new Seguimiento();
+        sOtroEstado.setTarea(tareaObjetivo);
+        sOtroEstado.setEstado(estadoFiltro);
+        sOtroEstado.setFecha(ahora.minusDays(1)); //1 dias
+        
+        Seguimiento sotraTarea = new Seguimiento();
+        sotraTarea.setTarea(tareaObjetivo);
+        sotraTarea.setEstado(estadoFiltro);
+        sotraTarea.setFecha(ahora);
+        
+        entityManager.persist(sAntiguo);
+        entityManager.persist(sReciente);
+        entityManager.persist(sOtroEstado);
+        entityManager.persist(sotraTarea);
+        entityManager.flush();
+        
+        List<Seguimiento> resultado = seguimientoRepository.findByTareaAndEstadoOrderByFechaDesc(tareaObjetivo, estadoFiltro);
+
+        assertThat(resultado)
+                .hasSize(2)
+                .containsExactly(sAntiguo,sReciente) //son los que ya estan
+                .doesNotContain(sOtroEstado, sotraTarea); //para que no se vallan los demas usuarios
+    }
+	
+	@Test
+    @DisplayName("countByTareaAndEstado() cuenta correctamente los seguimientos de una tarea con un estado específico")
+    void shouldCountByTareaAndEstado() {
+		Tarea tareaObjetivo = entityManager.persist(new Tarea());
+        Tarea otraTarea = entityManager.persist(new Tarea());
+
+        String estadoFiltro = "PENDIENTE";
+        String otroEstado = "COMPLETADO";
+        
+        Seguimiento s1 = new Seguimiento();
+        s1.setTarea(tareaObjetivo);
+        s1.setEstado(estadoFiltro);
+
+        Seguimiento s2 = new Seguimiento();
+        s2.setTarea(tareaObjetivo);
+        s2.setEstado(estadoFiltro);
+        
+        Seguimiento sOtroEstado = new Seguimiento();
+        sOtroEstado.setTarea(tareaObjetivo);
+        sOtroEstado.setEstado(otroEstado);
+        
+        Seguimiento sOtraTarea = new Seguimiento();
+        sOtraTarea.setTarea(otraTarea);
+        sOtraTarea.setEstado(estadoFiltro);
+
+        entityManager.persist(s1);
+        entityManager.persist(s2);
+        entityManager.persist(sOtroEstado);
+        entityManager.persist(sOtraTarea);
+        entityManager.flush();
+        
+        long totalCoincidencias = seguimientoRepository.countByTareaAndEstado(tareaObjetivo, estadoFiltro);
+        
+        assertThat(totalCoincidencias).isEqualTo(2L);//debe ser 2
+    }
+	
+	@Test
+    @DisplayName("findTop10ByTarea_SolucionOrderByFechaDesc() retorna como máximo los últimos 10 seguimientos de una solución")
+    void shouldReturnTop10SeguimientosBySolucionOrderedByFechaDesc() {
+		Solucion solucionObjetivo = entityManager.persist(new Solucion());
+        
+        Tarea tarea = new Tarea();
+        tarea.setSolucion(solucionObjetivo);
+        tarea = entityManager.persist(tarea);
+        
+        Solucion otraSolucion = entityManager.persist(new Solucion());
+        Tarea otraTarea = new Tarea();
+        otraTarea.setSolucion(otraSolucion);
+        otraTarea = entityManager.persist(otraTarea);
+
+        LocalDateTime ahora = LocalDateTime.now();
+        
+        List<Seguimiento> seguimientosObjetivo = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            Seguimiento s = new Seguimiento();
+            s.setTarea(tarea);
+            s.setFecha(ahora.minusDays(i)); // i=1 hace 1 día y i=12 el hace 12 días
+            entityManager.persist(s);
+            seguimientosObjetivo.add(s);
+        }
+        
+        Seguimiento sOtraSolucion = new Seguimiento();
+        sOtraSolucion.setTarea(otraTarea);
+        sOtraSolucion.setFecha(ahora);
+        entityManager.persist(sOtraSolucion);
+
+        entityManager.flush();
+        
+        List<Seguimiento> resultado = seguimientoRepository.findTop10ByTarea_SolucionOrderByFechaDesc(solucionObjetivo);
+
+        // hace 10 seguimientos
+        assertThat(resultado)
+                .hasSize(10)
+                .containsExactlyElementsOf(seguimientosObjetivo.subList(0, 10))
+                .doesNotContain(seguimientosObjetivo.get(10), seguimientosObjetivo.get(11)) // quita los 2 mas antiguos
+                .doesNotContain(sOtraSolucion);
+    }
+}
+
+
+================================================================================
+ARCHIVO: Gambaos\src\test\java\com\gambaos\service\AutorizacionServiceTest.java
+================================================================================
+package com.gambaos.service;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.gambaos.repository.UsuarioRepository;
+
+@ExtendWith(MockitoExtension.class)
+class AutorizacionServiceTest {
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
+
+    @InjectMocks
+    private AutorizacionService autorizacionService;
+
+    @Test
+    void puedeVerTablero_CuandoUsuarioPerteneceAlEquipo_DevuelveTrue() {
+        Long usuarioId = 1L;
+        Long equipoId = 10L;
+        when(usuarioRepository.existsByIdAndEquipo_Id(usuarioId, equipoId)).thenReturn(true);
+
+        boolean resultado = autorizacionService.puedeVerTablero(usuarioId, equipoId);
+
+        assertTrue(resultado);
+        verify(usuarioRepository).existsByIdAndEquipo_Id(usuarioId, equipoId);
+    }
+
+    @Test
+    void puedeVerTablero_CuandoUsuarioNoPerteneceAlEquipo_DevuelveFalse() {
+        Long usuarioId = 1L;
+        Long equipoId = 99L;
+        when(usuarioRepository.existsByIdAndEquipo_Id(usuarioId, equipoId)).thenReturn(false);
+
+        boolean resultado = autorizacionService.puedeVerTablero(usuarioId, equipoId);
+
+        assertFalse(resultado);
+        verify(usuarioRepository).existsByIdAndEquipo_Id(usuarioId, equipoId);
+    }
+}

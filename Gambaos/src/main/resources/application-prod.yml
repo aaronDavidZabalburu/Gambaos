@@ -1,23 +1,16 @@
 spring:
+  thymeleaf:
+    cache: true
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/gambaos_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${DB_USER:gambaos_admin}
-    password: ${DB_PASSWORD:root}
+    username: ${DB_USER:gambaos_user}
+    password: ${DB_PASSWORD:gambaos_pass_2026}
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: false
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
-            scope:
-              - email
-              - profile
+
 logging:
   level:
     com.gambaos: INFO

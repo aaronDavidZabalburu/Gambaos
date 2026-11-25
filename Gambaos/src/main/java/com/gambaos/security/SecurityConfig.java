@@ -7,11 +7,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Clase principal de configuración de seguridad (Spring Security 6).
- * Controlando quién puede entrar, a qué páginas puede acceder y cómo se realiza
- * el inicio de sesión.
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -25,32 +20,31 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(
-                auth -> auth
-                        // 1. Añadimos "/login" a las rutas públicas para que se pueda ver la página
-                        .requestMatchers("/", "/login", "/css/**", "/js/**", "/img/**", "/h2-console/**").permitAll()
-                        .requestMatchers("/profesor/**").hasRole("PROFESOR")
-                        .requestMatchers("/tablero/**", "/tareas/**").hasAnyRole("ALUMNO", "PROFESOR")
-                        .anyRequest().authenticated()
-        )
-        
-        // 2. Vinculamos el formulario tradicional de tu nueva plantilla HTML
-        .formLogin(form -> form
-                .loginPage("/login") // Indica la ruta de tu controlador de login
-                .defaultSuccessUrl("/tablero", true)
-                .permitAll()
-        )
-
-        // 3. Mantenemos tu configuración de Google, pero le indicamos que la página de login es la nuestra
-        .oauth2Login(oauth2 -> oauth2
-                .loginPage("/login") // Evita la redirección automática a Google; primero muestra tu web
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**", "/h2-console/**").permitAll()
+                .requestMatchers("/profesor/**").hasRole("PROFESOR")
+                .requestMatchers("/tablero/**", "/tareas/**").hasAnyRole("ALUMNO", "PROFESOR")
+                .anyRequest().authenticated()
+            )
+            
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
                 .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                 .defaultSuccessUrl("/tablero", true)
-        )
-        
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-        .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-        
+                .failureUrl("/login?error")
+            )
+            
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            )
+            
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+
         return http.build();
     }
 }
