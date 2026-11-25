@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Gambaos · Panel Docente</title>
+</head>
+<body>
+
+	<main
+		class="app-content d-flex flex-column flex-grow-1 overflow-auto bg-body-tertiary">
+
+		<!-- Cabecera del Panel Docente -->
+		<div
+			class="px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-body border-bottom">
+			<div class="d-flex align-items-center gap-3">
+				<h2 class="h4 mb-0 fw-semibold text-body">Panel de Supervisión
+					Docente</h2>
+				<span
+					class="badge rounded-pill text-primary bg-primary-subtle px-3 py-2 fw-medium"
+					th:text="${#lists.size(soluciones)} + ' tableros activos'">0
+					tableros activos</span>
+			</div>
+			<span class="text-body-secondary small">Selecciona un equipo
+				para auditar su tablero Kanban y bloqueos técnicos</span>
+		</div>
+
+		<!-- Contenido Principal -->
+		<div class="p-4 flex-grow-1">
+
+			<!-- Estado vacío -->
+			<div
+				class="alert alert-info border-0 rounded-4 p-4 d-flex align-items-center gap-3 bg-body"
+				th:if="${#lists.isEmpty(soluciones)}">
+				<i class="bi bi-info-circle-fill fs-4 text-primary"></i>
+				<div>
+					<h3 class="h6 fw-semibold mb-1 text-body">No hay tableros
+						activos todavía</h3>
+					<p class="mb-0 small text-body-secondary">Aún no se ha asignado
+						ningún reto a los equipos en la base de datos.</p>
+				</div>
+			</div>
+
+			<!-- Grid de Equipos / Soluciones -->
+			<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+				th:unless="${#lists.isEmpty(soluciones)}">
+
+				<div class="col" th:each="sol : ${soluciones}">
+					<article class="card h-100 border-0 rounded-4 bg-body p-2">
+						<div class="card-body d-flex flex-column gap-3 p-3">
+
+							<!-- Cabecera de la tarjeta -->
+							<div
+								class="d-flex align-items-start justify-content-between gap-2">
+								<span
+									class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold">
+									<i class="bi bi-people-fill me-1"></i> <span
+									th:text="${sol.equipo.nombre}">Equipo</span>
+								</span> <span
+									class="badge rounded-pill bg-body-tertiary text-body-secondary px-3 py-2 fw-medium">
+									Activo </span>
+							</div>
+
+							<!-- Información del Reto -->
+							<div>
+								<h3 class="h5 fw-semibold text-body mb-2"
+									th:text="${sol.reto.titulo}">Título del Reto</h3>
+								<p class="text-body-secondary small mb-0"
+									th:text="${sol.reto.descripcion}">Descripción del reto
+									asignado al equipo.</p>
+							</div>
+
+							<!-- Acciones -->
+							<div
+								class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+								<a
+									th:if="${sol.repositorioUrl != null and !sol.repositorioUrl.isBlank()}"
+									th:href="${sol.repositorioUrl}" target="_blank"
+									rel="noopener noreferrer"
+									class="btn btn-sm bg-body-tertiary text-body rounded-pill px-3 py-2 fw-medium text-decoration-none">
+									<i class="bi bi-github me-1"></i> Repositorio
+								</a> <span
+									th:if="${sol.repositorioUrl == null or sol.repositorioUrl.isBlank()}"
+									class="text-body-secondary small">Sin repositorio</span> <a
+									th:href="@{/tablero(equipoId=${sol.equipo.id})}"
+									class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-medium ms-auto">
+									<i class="bi bi-kanban me-1"></i> Abrir tablero
+								</a>
+							</div>
+
+						</div>
+					</article>
+				</div>
+
+			</div>
+		</div>
+
+	</main>
+
+</body>
+</html>
