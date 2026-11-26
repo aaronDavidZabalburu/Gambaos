@@ -6,85 +6,142 @@
 <body>
 
 <main class="app-content d-flex flex-column flex-grow-1 overflow-hidden position-relative"
-      th:with="fases=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }">
+      th:with="fasesLista=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }"
+      th:attr="data-equipo-id=${equipo != null ? equipo.id : ''}, data-reto-id=${solucionActiva != null ? solucionActiva.reto.id : ''}">
 
-    <!-- Cabecera del Tablero (cambiado bg-white por tablero-header) -->
+    <!-- Alertas flash de éxito / error -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show m-3 mb-0 py-2 small shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show m-3 mb-0 py-2 small shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+
+    <!-- Cabecera del Tablero -->
     <div class="px-4 py-3 d-flex align-items-center justify-content-between tablero-header border-bottom">
         <div class="d-flex align-items-center gap-3">
-            <h2 class="h4 mb-0 fw-bold text-dark">Mapeando el Caos - Sprint 1</h2>
+            <h2 class="h4 mb-0 fw-bold text-dark"
+                th:text="${solucionActiva != null ? solucionActiva.reto.titulo : 'Mapeando el Caos - Sprint 1'}">
+                Mapeando el Caos - Sprint 1
+            </h2>
             <span class="badge rounded-pill text-primary bg-primary bg-opacity-10 border border-primary-subtle px-3 py-1">Activo</span>
+            <span th:if="${equipo != null}" class="badge rounded-pill bg-light text-secondary border px-3 py-1"
+                  th:text="${equipo.nombre}">Equipo</span>
         </div>
+
         <div class="d-flex align-items-center gap-2">
+            <!-- Buscador en tiempo real -->
             <div class="input-group input-group-sm rounded-pill border overflow-hidden shadow-sm" style="width: 250px;">
                 <span class="input-group-text bg-transparent border-0 text-secondary"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control bg-transparent border-0 shadow-none" placeholder="pruebas...">
-                <button class="btn border-0 text-secondary"><i class="bi bi-x"></i></button>
+                <input type="text" id="searchInput" class="form-control bg-transparent border-0 shadow-none" placeholder="Buscar tarea...">
+                <button type="button" id="clearSearchBtn" class="btn border-0 text-secondary d-none"><i class="bi bi-x"></i></button>
             </div>
-            <button class="btn btn-sm border text-primary fw-medium rounded-pill shadow-sm px-3">+ 2 resultados</button>
-            <button class="btn btn-sm border text-secondary fw-medium rounded-pill shadow-sm px-3"><i class="bi bi-funnel me-1"></i> Filtrar</button>
-            <button class="btn btn-sm btn-primary rounded-pill shadow-sm px-3 ms-2 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Nueva tarea</button>
+
+            <span id="searchResultsBadge" class="btn btn-sm border text-primary fw-medium rounded-pill shadow-sm px-3 d-none">
+                0 resultados
+            </span>
+
+            <!-- Filtro rápido por prioridad -->
+            <div class="dropdown">
+                <button class="btn btn-sm border text-secondary fw-medium rounded-pill shadow-sm px-3 dropdown-toggle"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-funnel me-1"></i> <span id="filtroPrioridadLabel">Filtrar</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
+                    <li><button class="dropdown-item filtro-prio-btn active" type="button" data-prio="TODAS">Todas las prioridades</button></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><button class="dropdown-item filtro-prio-btn" type="button" data-prio="ALTA">Alta</button></li>
+                    <li><button class="dropdown-item filtro-prio-btn" type="button" data-prio="MEDIA">Media</button></li>
+                    <li><button class="dropdown-item filtro-prio-btn" type="button" data-prio="BAJA">Baja</button></li>
+                </ul>
+            </div>
+
+            <button type="button" id="btnNuevaTareaTop"
+                    class="btn btn-sm btn-primary rounded-pill shadow-sm px-3 ms-2 fw-medium">
+                <i class="bi bi-plus-lg me-1"></i> Nueva tarea
+            </button>
         </div>
     </div>
 
-    <!-- Zona Kanban (cambiado bg-light por tablero-bg) -->
-    <div class="kanban-board flex-grow-1 overflow-auto p-4 tablero-bg">
+    <!-- Zona Kanban -->
+    <div class="kanban-board flex-grow-1 overflow-auto p-4 tablero-bg" style="padding-bottom: 90px !important;">
         <div class="d-flex gap-4 h-100 align-items-start">
-            
-            <!-- Columnas dinámicas (cambiado bg-white por columna-kanban y añadido el color por fase) -->
+
+            <!-- Columnas dinámicas -->
             <div class="kanban-column columna-kanban rounded-4 p-3 d-flex flex-column gap-3 shadow-sm border border-light-subtle"
-                 style="min-width: 320px;"
-                 th:each="fase : ${fases}"
+                 style="min-width: 320px; min-height: 420px;"
+                 th:each="fase : ${fasesLista}"
+                 th:attr="data-fase=${fase}"
                  th:classappend="'col-' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}">
-                
+
                 <div class="d-flex justify-content-between align-items-center px-1">
                     <h3 class="h6 mb-0 fw-bold text-secondary text-uppercase d-flex align-items-center gap-2" style="font-size: 0.8rem;">
                         <span class="indicator-dot" th:classappend="'dot-' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}"></span>
                         <span th:text="${fase}">Fase</span>
-                        <span class="badge bg-light text-secondary border rounded-circle ms-1">1</span>
+                        <span class="badge bg-light text-secondary border rounded-circle ms-1 col-counter">0</span>
                     </h3>
-                    <button class="btn btn-sm btn-link text-secondary p-0"><i class="bi bi-plus"></i></button>
+                    <button type="button" class="btn btn-sm btn-link text-secondary p-0 btn-add-col"
+                            th:attr="data-fase=${fase}" title="Añadir tarea en esta fase">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
                 </div>
 
-                <div class="kanban-cards d-flex flex-column gap-3 flex-grow-1">
-                    
-                    <!-- Tarjeta (cambiado bg-white por tarjeta-kanban) -->
+                <div class="kanban-cards d-flex flex-column gap-3 flex-grow-1" th:attr="data-fase=${fase}">
+
+                    <!-- Tarjeta -->
                     <article class="tarea-card tarjeta-kanban rounded-3 p-3 shadow-sm border border-light-subtle position-relative"
-                             th:each="tarea : ${tareas}" th:if="${tarea.fase == fase}"
-                             th:attr="data-id=${tarea.id}, data-titulo=${tarea.titulo}, data-desc=${tarea.descripcion}, data-prio=${tarea.prioridad}, data-fase=${tarea.fase}">
-                        
-                        <div class="mb-2 text-uppercase fw-bold" style="font-size: 0.65rem;">
-                            <span th:text="${tarea.prioridad} + ' |'" th:classappend="'text-prio-' + ${#strings.toLowerCase(tarea.prioridad)}">Media |</span>
+                             draggable="true"
+                             style="cursor: grab;"
+                             th:each="tarea : ${tareas}"
+                             th:if="${tarea.fase != null and #strings.equalsIgnoreCase(tarea.fase, fase)}"
+                             th:attr="data-id=${tarea.id},
+                                      data-titulo=${tarea.titulo},
+                                      data-desc=${tarea.descripcion},
+                                      data-prio=${tarea.prioridad},
+                                      data-fase=${tarea.fase},
+                                      data-responsable-id=${tarea.responsable != null ? tarea.responsable.id : ''}">
+
+                        <div class="mb-2 text-uppercase fw-bold d-flex justify-content-between align-items-center" style="font-size: 0.65rem;">
+                            <span th:text="${tarea.prioridad} + ' |'"
+                                  th:classappend="'text-prio-' + ${#strings.toLowerCase(tarea.prioridad)}">Media |</span>
+                            <span class="text-muted fw-normal" th:text="'DAW-' + ${tarea.id}">DAW-1</span>
                         </div>
-                        
-                        <h4 class="h6 fw-bold mb-1 text-dark" th:text="${tarea.titulo}">Título de la Tarea</h4>
-                        
+
+                        <h4 class="h6 fw-bold mb-1 text-dark tarea-titulo" th:text="${tarea.titulo}">Título de la Tarea</h4>
+
                         <p class="text-secondary mb-3" style="font-size: 0.75rem;">
-                            Responsable: <span th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span> - Sprint 1
+                            Responsable: <span th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span>
                         </p>
 
                         <div class="d-flex justify-content-between align-items-center mt-auto border-top pt-2">
                             <span class="badge bg-light text-dark border d-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                                <i class="bi bi-mortarboard-fill text-dark"></i> ASIR Tester
+                                <i class="bi bi-mortarboard-fill text-dark"></i>
+                                <span th:text="${equipo != null ? equipo.nombre : 'Equipo'}">Equipo</span>
                             </span>
-                            <span class="text-secondary d-flex align-items-center gap-1" style="font-size: 0.75rem;">
-                                <i class="bi bi-chat-left-text"></i> 3
+                            <span class="text-secondary d-flex align-items-center gap-1" style="font-size: 0.72rem;"
+                                  th:if="${tarea.creador != null}" title="Creada por">
+                                <i class="bi bi-person-plus"></i>
+                                <span th:text="${tarea.creador.nombre}">Creador</span>
                             </span>
                         </div>
                     </article>
 
-                    <!-- Zona Drop vacía (Mock visual) -->
-                    <div class="border border-dashed border-2 rounded-3 p-3 text-center text-secondary bg-transparent opacity-50" style="min-height: 80px;" th:if="${fase == 'EN CURSO'}">
-                        <i class="bi bi-arrow-down short d-block mb-1"></i>
+                    <!-- Zona Drop visual -->
+                    <div class="drop-placeholder border border-dashed border-2 rounded-3 p-3 text-center text-secondary bg-transparent opacity-50 mt-auto"
+                         style="min-height: 75px;">
+                        <i class="bi bi-arrow-down d-block mb-1"></i>
                         <small>Arrastra una tarjeta aquí</small>
                     </div>
 
                 </div>
             </div>
-            
+
         </div>
     </div>
 
-    <!-- Barra Inferior de Acción (cambiado bg-white por action-bar-bg) -->
+    <!-- Barra Inferior de Acción -->
     <div id="actionBar" class="action-bar action-bar-bg border-top p-3 d-flex justify-content-between align-items-center position-absolute bottom-0 w-100 z-3 shadow">
         <div class="d-flex align-items-center gap-2">
             <span class="indicator-dot bg-primary"></span>
@@ -93,22 +150,355 @@
             <span class="text-secondary small" id="selectedTaskId"></span>
         </div>
 
-        <div class="d-none d-md-block text-secondary small" style="font-size: 0.75rem;">
-            Ciclo: DAW | Familia: Informática y Comunicaciones <span class="mx-2">•</span> Zabalburu Ikastetxea - Reto ETHAZI 2024-2025
+        <div class="d-none d-lg-flex align-items-center gap-3 text-secondary small" style="font-size: 0.75rem;">
+            <span>Ciclo: DAW | Familia: Informática y Comunicaciones • Zabalburu Ikastetxea</span>
+            <span id="syncStatus" class="d-inline-flex align-items-center gap-1 fw-medium text-success">
+                <span class="rounded-circle bg-success d-inline-block" style="width: 8px; height: 8px;"></span>
+                Servidor Sincronizado
+            </span>
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-primary rounded-pill px-3 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Añadir tarea</button>
-            <button class="btn btn-sm border rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal"><i class="bi bi-pencil me-1"></i> Editar</button>
-            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium" data-bs-toggle="modal" data-bs-target="#modalEliminar">
+            <button type="button" id="btnNuevaTareaBottom" class="btn btn-sm btn-primary rounded-pill px-3 fw-medium">
+                <i class="bi bi-plus-lg me-1"></i> Añadir tarea
+            </button>
+            <button type="button" class="btn btn-sm border rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal" disabled>
+                <i class="bi bi-pencil me-1"></i> Editar
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium" id="btnEliminarGlobal" disabled>
                 <i class="bi bi-trash me-1"></i> Eliminar
             </button>
         </div>
     </div>
 
-    <!-- Inyección de los modales desde la carpeta fragments -->
+    <!-- Modales -->
     <div th:replace="~{fragments/modal-tarea :: modal}"></div>
     <div th:replace="~{fragments/modal-eliminar :: modalEliminar}"></div>
+
+    <!-- Lógica del Tablero Kanban (Selección, Drag & Drop, Buscador y Modales) -->
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const mainEl = document.querySelector('main[data-equipo-id]');
+            const equipoId = mainEl?.dataset.equipoId || '';
+            const retoId = mainEl?.dataset.retoId || '';
+
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content
+                || document.querySelector('input[name="_csrf"]')?.value;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+
+            let selectedCard = null;
+            let draggedCard = null;
+            let filtroPrioridad = 'TODAS';
+
+            const selectedTitleEl = document.getElementById('selectedTaskTitle');
+            const selectedIdEl = document.getElementById('selectedTaskId');
+            const btnEditar = document.getElementById('btnEditarGlobal');
+            const btnEliminar = document.getElementById('btnEliminarGlobal');
+            const syncStatusEl = document.getElementById('syncStatus');
+
+            function setSyncStatus(estado, texto) {
+                if (!syncStatusEl) return;
+                if (estado === 'syncing') {
+                    syncStatusEl.className = 'd-inline-flex align-items-center gap-1 fw-medium text-warning';
+                    syncStatusEl.innerHTML = '<span class="rounded-circle bg-warning d-inline-block" style="width: 8px; height: 8px;"></span> ' + texto;
+                } else if (estado === 'error') {
+                    syncStatusEl.className = 'd-inline-flex align-items-center gap-1 fw-medium text-danger';
+                    syncStatusEl.innerHTML = '<span class="rounded-circle bg-danger d-inline-block" style="width: 8px; height: 8px;"></span> ' + texto;
+                } else {
+                    syncStatusEl.className = 'd-inline-flex align-items-center gap-1 fw-medium text-success';
+                    syncStatusEl.innerHTML = '<span class="rounded-circle bg-success d-inline-block" style="width: 8px; height: 8px;"></span> ' + texto;
+                }
+            }
+
+            // 1. Actualizar contadores de cada columna
+            function actualizarContadores() {
+                document.querySelectorAll('.kanban-column').forEach(col => {
+                    const visibles = Array.from(col.querySelectorAll('.tarea-card'))
+                        .filter(card => !card.classList.contains('d-none')).length;
+                    const badge = col.querySelector('.col-counter');
+                    if (badge) badge.textContent = visibles;
+                });
+            }
+
+            // 2. Selección de tarjeta y actualización de barra inferior
+            function seleccionarTarjeta(card) {
+                document.querySelectorAll('.tarea-card').forEach(c => {
+                    c.classList.remove('border-primary', 'border-2', 'shadow');
+                    c.classList.add('border-light-subtle');
+                });
+
+                if (!card || selectedCard === card) {
+                    selectedCard = null;
+                    selectedTitleEl.textContent = 'Ninguna';
+                    selectedIdEl.textContent = '';
+                    btnEditar.disabled = true;
+                    btnEliminar.disabled = true;
+                    return;
+                }
+
+                selectedCard = card;
+                card.classList.remove('border-light-subtle');
+                card.classList.add('border-primary', 'border-2', 'shadow');
+
+                selectedTitleEl.textContent = card.dataset.titulo;
+                selectedIdEl.textContent = `(DAW-${card.dataset.id})`;
+                btnEditar.disabled = false;
+                btnEliminar.disabled = false;
+            }
+
+            function bindCardEvents(card) {
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    seleccionarTarjeta(card);
+                });
+
+                card.addEventListener('dblclick', () => {
+                    seleccionarTarjeta(card);
+                    abrirModalEdicion(card);
+                });
+
+                card.addEventListener('dragstart', (e) => {
+                    draggedCard = card;
+                    card.style.opacity = '0.5';
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', card.dataset.id);
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.style.opacity = '1';
+                    draggedCard = null;
+                    document.querySelectorAll('.kanban-column').forEach(col => {
+                        col.classList.remove('border-primary', 'bg-primary', 'bg-opacity-10');
+                    });
+                });
+            }
+
+            document.querySelectorAll('.tarea-card').forEach(bindCardEvents);
+
+            // Deseleccionar al hacer clic en el fondo del tablero
+            document.querySelector('.kanban-board')?.addEventListener('click', () => seleccionarTarjeta(null));
+
+            // 3. Drag & Drop entre columnas
+            document.querySelectorAll('.kanban-column').forEach(col => {
+                col.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    col.classList.add('border-primary');
+                });
+
+                col.addEventListener('dragleave', () => {
+                    col.classList.remove('border-primary');
+                });
+
+                col.addEventListener('drop', async (e) => {
+                    e.preventDefault();
+                    col.classList.remove('border-primary');
+                    if (!draggedCard) return;
+
+                    const faseDestino = col.dataset.fase;
+                    const faseOrigen = draggedCard.dataset.fase;
+                    if (faseDestino === faseOrigen) return;
+
+                    let notaTecnica = null;
+                    if (faseDestino === 'FINALIZADO' || faseDestino === 'BLOQUEADO') {
+                        notaTecnica = prompt(`Escribe una reflexión técnica obligatoria para pasar la tarea a ${faseDestino}:`);
+                        if (!notaTecnica || !notaTecnica.trim()) {
+                            return;
+                        }
+                    }
+
+                    const tareaId = draggedCard.dataset.id;
+                    const contenedorCards = col.querySelector('.kanban-cards');
+                    const placeholder = contenedorCards.querySelector('.drop-placeholder');
+                    const columnaOrigenEl = draggedCard.closest('.kanban-cards');
+
+                    // Movimiento optimista en UI
+                    contenedorCards.insertBefore(draggedCard, placeholder);
+                    draggedCard.dataset.fase = faseDestino;
+                    actualizarContadores();
+                    setSyncStatus('syncing', 'Sincronizando...');
+
+                    try {
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (csrfToken) headers[csrfHeader] = csrfToken;
+
+                        const res = await fetch(`/tareas/${tareaId}/mover`, {
+                            method: 'POST',
+                            headers,
+                            body: JSON.stringify({ fase: faseDestino, notaTecnica })
+                        });
+                        const data = await res.json();
+
+                        if (!res.ok || !data.ok) {
+                            throw new Error(data.error || 'No se pudo mover la tarea');
+                        }
+
+                        setSyncStatus('ok', 'Servidor Sincronizado');
+                    } catch (err) {
+                        // Revertir tarjeta si falla la validación del servidor
+                        const origPlaceholder = columnaOrigenEl.querySelector('.drop-placeholder');
+                        columnaOrigenEl.insertBefore(draggedCard, origPlaceholder);
+                        draggedCard.dataset.fase = faseOrigen;
+                        actualizarContadores();
+                        setSyncStatus('error', 'Error de sincronización');
+                        alert(err.message);
+                    }
+                });
+            });
+
+            // 4. Buscador en tiempo real y filtro por prioridad
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const searchResultsBadge = document.getElementById('searchResultsBadge');
+
+            function aplicarFiltros() {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                if (clearSearchBtn) clearSearchBtn.classList.toggle('d-none', query.length === 0);
+
+                let coincidencias = 0;
+
+                document.querySelectorAll('.tarea-card').forEach(card => {
+                    const tituloOriginal = card.dataset.titulo || '';
+                    const desc = (card.dataset.desc || '').toLowerCase();
+                    const prio = (card.dataset.prio || '').toUpperCase();
+                    const tituloEl = card.querySelector('.tarea-titulo');
+
+                    const cumpleTexto = !query || tituloOriginal.toLowerCase().includes(query) || desc.includes(query);
+                    const cumplePrio = filtroPrioridad === 'TODAS' || prio === filtroPrioridad;
+
+                    if (cumpleTexto && cumplePrio) {
+                        card.classList.remove('d-none');
+                        coincidencias++;
+
+                        if (query && tituloEl) {
+                            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                            tituloEl.innerHTML = tituloOriginal.replace(regex, '<mark class="bg-warning-subtle text-primary px-1 rounded">$1</mark>');
+                        } else if (tituloEl) {
+                            tituloEl.textContent = tituloOriginal;
+                        }
+                    } else {
+                        card.classList.add('d-none');
+                        if (tituloEl) tituloEl.textContent = tituloOriginal;
+                    }
+                });
+
+                if (searchResultsBadge) {
+                    if (query.length > 0 || filtroPrioridad !== 'TODAS') {
+                        searchResultsBadge.textContent = `${coincidencias} resultado${coincidencias === 1 ? '' : 's'}`;
+                        searchResultsBadge.classList.remove('d-none');
+                    } else {
+                        searchResultsBadge.classList.add('d-none');
+                    }
+                }
+
+                actualizarContadores();
+            }
+
+            searchInput?.addEventListener('input', aplicarFiltros);
+            clearSearchBtn?.addEventListener('click', () => {
+                searchInput.value = '';
+                aplicarFiltros();
+                searchInput.focus();
+            });
+
+            document.querySelectorAll('.filtro-prio-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filtro-prio-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    filtroPrioridad = btn.dataset.prio;
+                    document.getElementById('filtroPrioridadLabel').textContent =
+                        filtroPrioridad === 'TODAS' ? 'Filtrar' : filtroPrioridad;
+                    aplicarFiltros();
+                });
+            });
+
+            // 5. Apertura y rellenado de Modales (Crear / Editar / Eliminar)
+            function prepararInputsContexto(form) {
+                if (!form) return;
+                ['equipoId', 'retoId'].forEach(name => {
+                    let input = form.querySelector(`input[name="${name}"]`);
+                    const val = name === 'equipoId' ? equipoId : retoId;
+                    if (val) {
+                        if (!input) {
+                            input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = name;
+                            form.appendChild(input);
+                        }
+                        input.value = val;
+                    }
+                });
+            }
+
+            function abrirModalCreacion(faseInicial = 'PENDIENTE') {
+                const modalEl = document.getElementById('modalTarea');
+                if (!modalEl) return;
+                const form = modalEl.querySelector('form');
+                prepararInputsContexto(form);
+                form?.reset();
+
+                const idInput = form?.querySelector('[name="id"]');
+                if (idInput) idInput.value = '';
+
+                const faseSelect = form?.querySelector('[name="fase"]');
+                if (faseSelect) faseSelect.value = faseInicial;
+
+                const modalTitle = modalEl.querySelector('#modalTareaTituloTexto');
+                if (modalTitle) modalTitle.textContent = 'Nueva tarea';
+
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
+            function abrirModalEdicion(card) {
+                const modalEl = document.getElementById('modalTarea');
+                if (!modalEl || !card) return;
+                const form = modalEl.querySelector('form');
+                prepararInputsContexto(form);
+
+                if (form) {
+                    if (form.querySelector('[name="id"]')) form.querySelector('[name="id"]').value = card.dataset.id;
+                    if (form.querySelector('[name="titulo"]')) form.querySelector('[name="titulo"]').value = card.dataset.titulo || '';
+                    if (form.querySelector('[name="descripcion"]')) form.querySelector('[name="descripcion"]').value = card.dataset.desc || '';
+                    if (form.querySelector('[name="prioridad"]')) form.querySelector('[name="prioridad"]').value = card.dataset.prio || 'MEDIA';
+                    if (form.querySelector('[name="fase"]')) form.querySelector('[name="fase"]').value = card.dataset.fase || 'PENDIENTE';
+                    if (form.querySelector('[name="responsableId"]')) form.querySelector('[name="responsableId"]').value = card.dataset.responsableId || '';
+                }
+
+                const modalTitle = modalEl.querySelector('#modalTareaTituloTexto');
+                if (modalTitle) modalTitle.textContent = `Editar tarea (DAW-${card.dataset.id})`;
+
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
+            document.getElementById('btnNuevaTareaTop')?.addEventListener('click', () => abrirModalCreacion('PENDIENTE'));
+            document.getElementById('btnNuevaTareaBottom')?.addEventListener('click', () => abrirModalCreacion('PENDIENTE'));
+            document.querySelectorAll('.btn-add-col').forEach(btn => {
+                btn.addEventListener('click', () => abrirModalCreacion(btn.dataset.fase));
+            });
+
+            btnEditar?.addEventListener('click', () => {
+                if (selectedCard) abrirModalEdicion(selectedCard);
+            });
+
+            btnEliminar?.addEventListener('click', () => {
+                if (!selectedCard) return;
+                const modalEl = document.getElementById('modalEliminar');
+                if (!modalEl) return;
+                const form = modalEl.querySelector('form');
+                if (form) {
+                    form.action = `/tareas/${selectedCard.dataset.id}/eliminar`;
+                    prepararInputsContexto(form);
+                }
+                const nombreSpan = modalEl.querySelector('#eliminarTareaTitulo, .tarea-eliminar-nombre');
+                if (nombreSpan) nombreSpan.textContent = selectedCard.dataset.titulo;
+
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            });
+
+            // Inicializar contadores al cargar
+            actualizarContadores();
+        });
+    </script>
 
 </main>
 </body>

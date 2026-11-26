@@ -19,17 +19,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Alternar tema oscuro/claro en la página de Login
-    const btnTemaLogin = document.getElementById('btnTemaLogin');
-    if (btnTemaLogin) {
-        // Inicializar el icono según el tema guardado
+    // 2. Alternar tema oscuro/claro (Login y Layout General)
+    function configurarBotonTema(botonId, iconoMoon, iconoSun) {
+        const btn = document.getElementById(botonId);
+        if (!btn) return;
+
         const currentTheme = document.documentElement.getAttribute('data-bs-theme');
-        const icon = btnTemaLogin.querySelector('i');
-        if (currentTheme === 'dark') {
-            icon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+        const icon = btn.querySelector('i');
+        if (currentTheme === 'dark' && icon) {
+            icon.classList.replace(iconoMoon, iconoSun);
         }
 
-        btnTemaLogin.addEventListener('click', () => {
+        btn.addEventListener('click', () => {
             const html = document.documentElement;
             const isDark = html.getAttribute('data-bs-theme') === 'dark';
             const newTheme = isDark ? 'light' : 'dark';
@@ -37,11 +38,16 @@ document.addEventListener('DOMContentLoaded', () => {
             html.setAttribute('data-bs-theme', newTheme);
             localStorage.setItem('gambaos.tema', newTheme);
             
-            if (newTheme === 'dark') {
-                icon.classList.replace('bi-moon-fill', 'bi-sun-fill');
-            } else {
-                icon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+            if (icon) {
+                if (newTheme === 'dark') {
+                    icon.classList.replace(iconoMoon, iconoSun);
+                } else {
+                    icon.classList.replace(iconoSun, iconoMoon);
+                }
             }
         });
     }
+
+    configurarBotonTema('btnTemaLogin', 'bi-moon-fill', 'bi-sun-fill');
+    configurarBotonTema('btnTemaGeneral', 'bi-moon', 'bi-sun');
 });

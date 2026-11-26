@@ -18,6 +18,7 @@ import com.gambaos.exception.OperacionNoPermitidaException;
 import com.gambaos.exception.RecursoNoEncontradoException;
 import com.gambaos.mapper.TareaMapper;
 import com.gambaos.repository.EquipoRepository;
+import com.gambaos.repository.FaseRepository;
 import com.gambaos.repository.SolucionRepository;
 import com.gambaos.repository.TareaRepository;
 import com.gambaos.repository.UsuarioRepository;
@@ -31,15 +32,17 @@ public class TableroController {
 	private final SolucionRepository solucionRepository;
 	private final AutorizacionService autorizacionService;
 	private final EquipoRepository equipoRepository;
+	private final FaseRepository faseRepository;
 
 	public TableroController(UsuarioRepository usuarioRepository, TareaRepository tareaRepository,
 			SolucionRepository solucionRepository, AutorizacionService autorizacionService,
-			EquipoRepository equipoRepository) {
+			EquipoRepository equipoRepository, FaseRepository faseRepository) {
 		this.usuarioRepository = usuarioRepository;
 		this.tareaRepository = tareaRepository;
 		this.solucionRepository = solucionRepository;
 		this.autorizacionService = autorizacionService;
 		this.equipoRepository = equipoRepository;
+		this.faseRepository = faseRepository;
 	}
 
 	@GetMapping("/")
@@ -49,12 +52,11 @@ public class TableroController {
 
 	@GetMapping("/tablero")
 	public String mostrarTablero(@AuthenticationPrincipal OAuth2User principal,
-			@RequestParam(required = false) Long equipoId, Model model) {
+			@RequestParam(required = false) Long equipoId,
+			@RequestParam(required = false) Long retoId,
+			Model model) {
 
-		String email = principal.getAttribute("email");
-		Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
-				.orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
-
+		Usuario usuario = obtenerUsuarioAutenticado(principal);
 		Equipo equipo;
 
 		if (usuario.getRol() == RolUsuario.PROFESOR) {
@@ -74,18 +76,30 @@ public class TableroController {
 			}
 			equipo = usuario.getEquipo();
 		}
+
 		List<Solucion> soluciones = solucionRepository.findByEquipo(equipo);
 		if (soluciones.isEmpty()) {
 			throw new RecursoNoEncontradoException("El equipo no tiene tableros (retos) activos.");
 		}
-		Solucion tableroActivo = soluciones.get(0);
+
+		// Permite seleccionar un reto concreto si viene retoId; si no, carga el primero activo
+		Solucion tableroActivo = (retoId != null)
+				? soluciones.stream()
+						.filter(s -> s.getReto().getId().equals(retoId))
+						.findFirst()
+						.orElseThrow(() -> new RecursoNoEncontradoException("Reto no encontrado para este equipo."))
+				: soluciones.get(0);
 
 		List<TareaKanbanDTO> tareas = tareaRepository.findBySolucion(tableroActivo).stream()
-				.map(TareaMapper::toKanbanDTO).toList();
+				.map(TareaMapper::toKanbanDTO)
+				.toList();
 
 		List<Usuario> miembros = usuarioRepository.findByEquipo(equipo);
 
 		model.addAttribute("tareas", tareas);
+		model.addAttribute("fases", faseRepository.findAllByOrderByOrdenAsc());
+		model.addAttribute("solucionActiva", tableroActivo);
+		model.addAttribute("soluciones", soluciones);
 		model.addAttribute("usuarios", miembros);
 		model.addAttribute("usuario", usuario);
 		model.addAttribute("equipo", equipo);
@@ -95,13 +109,21 @@ public class TableroController {
 
 	@GetMapping("/profesor/tableros")
 	public String listarTablerosProfesor(@AuthenticationPrincipal OAuth2User principal, Model model) {
-		String email = principal.getAttribute("email");
-		Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
-				.orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+		Usuario usuario = obtenerUsuarioAutenticado(principal);
+
+		if (usuario.getRol() != RolUsuario.PROFESOR) {
+			throw new OperacionNoPermitidaException("Acceso exclusivo para profesores.");
+		}
 
 		model.addAttribute("soluciones", solucionRepository.findAll());
 		model.addAttribute("usuario", usuario);
 
 		return "profesor-tableros";
+	}
+
+	private Usuario obtenerUsuarioAutenticado(OAuth2User principal) {
+		String email = principal.getAttribute("email");
+		return usuarioRepository.findByEmailIgnoreCase(email)
+				.orElseThrow(() -> new IllegalStateException("Usuario no encontrado en base de datos"));
 	}
 }

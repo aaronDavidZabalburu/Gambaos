@@ -6,6 +6,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}"/>
     <title th:replace="${titulo}">Gambaos</title>
 
     <script>
@@ -23,13 +25,13 @@
     <!-- Sidebar Izquierdo -->
     <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3">
         <!-- Logo en Sidebar (Icono) -->
-        <a href="/" class="mb-4 text-decoration-none">
+        <a th:href="@{/tablero}" class="mb-4 text-decoration-none">
             <img th:src="@{/images/logoGambaos.png}" alt="Logo" width="32" height="32" style="object-fit: contain;">
         </a>
 
         <!-- Menú de navegación principal -->
         <nav class="nav flex-column gap-3 w-100 align-items-center flex-grow-1">
-            <a href="/tablero" class="nav-link p-2 bg-primary text-white rounded-3 shadow-sm" title="Tablero"><i class="bi bi-kanban fs-5"></i></a>
+            <a th:href="@{/tablero}" class="nav-link p-2 bg-primary text-white rounded-3 shadow-sm" title="Tablero"><i class="bi bi-kanban fs-5"></i></a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Informes"><i class="bi bi-printer fs-5"></i></a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Laboratorio"><i class="bi bi-flask fs-5"></i></a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Recursos"><i class="bi bi-mortarboard fs-5"></i></a>
@@ -56,10 +58,10 @@
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-clock-history fs-5"></i></button>
-                <button class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral"><i class="bi bi-moon fs-5"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-clock-history fs-5"></i></button>
+                <button type="button" class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral"><i class="bi bi-moon fs-5"></i></button>
                 
-                <div class="d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body">
+                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body">
                     <img th:if="${#authentication.principal.attributes['picture'] != null}"
                          th:src="${#authentication.principal.attributes['picture']}"
                          alt="Avatar" class="rounded-circle" width="30" height="30" referrerpolicy="no-referrer">
@@ -74,13 +76,13 @@
 
         <!-- Mensajes Flash -->
         <div class="px-4 mt-3" th:if="${mensaje != null or error != null}">
-            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" th:if="${mensaje != null}">
+            <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 py-2 small" role="alert" th:if="${mensaje != null}">
                 <i class="bi bi-check-circle me-2"></i> <span th:text="${mensaje}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" th:if="${error != null}">
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 py-2 small" role="alert" th:if="${error != null}">
                 <i class="bi bi-exclamation-triangle me-2"></i> <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Cerrar"></button>
             </div>
         </div>
 
