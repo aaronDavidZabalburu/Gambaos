@@ -1,23 +1,3 @@
-package com.gambaos.controller;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
-import com.gambaos.exception.GambaosException;
-
-@ControllerAdvice
-public class GlobalExceptionHandler {
-
-    
-    @ExceptionHandler(GambaosException.class)
-    public ResponseEntity<String> manejarExcepcionesDeNegocio(GambaosException ex) {
-        
-        // Lee la anotación @ResponseStatus de la clase hija para saber qué código HTTP enviar
-        ResponseStatus status = ex.getClass().getAnnotation(ResponseStatus.class);
-        int statusCode = (status != null) ? status.value().value() : 400;
-
-        return ResponseEntity.status(statusCode).body(ex.getMessage());
-    }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:3a0330c7ffcd242b6e13647dc83c80aa881751e8358375c2fc0daeb2c47a2336
+size 860

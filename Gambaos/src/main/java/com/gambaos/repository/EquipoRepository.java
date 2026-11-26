@@ -1,16 +1,3 @@
-package com.gambaos.repository;
-
-import java.util.Optional;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.gambaos.domain.Equipo;
-
-public interface EquipoRepository extends JpaRepository<Equipo, Long> {
-
-	// Útil para evitar duplicados al crear equipos o para búsquedas exactas
-	Optional<Equipo> findByNombreIgnoreCase(String nombre);
-
-	boolean existsByNombreIgnoreCase(String nombre);
-
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:20b1dc59ad61276152323b44fec1feafbdb9717c38c0a67405aba7f720a00650
+size 419

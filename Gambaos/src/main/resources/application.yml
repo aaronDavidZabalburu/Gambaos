@@ -1,35 +1,3 @@
-spring:
-  application:
-    name: Gambaos
-  profiles:
-    active: dev
-  thymeleaf:
-    cache: false
-    prefix: classpath:/templates/
-    suffix: .html
-    encoding: UTF-8
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: ${GOOGLE_CLIENT_ID}
-            client-secret: ${GOOGLE_CLIENT_SECRET}
-            scope:
-              - email
-              - profile		
-server:
-  port: 8080
-  forward-headers-strategy: native
-gambaos:
-  security:
-    profesores-autorizados:
-      - marta.torre@zabalburu.org
-      - inigo.chueca@zabalburu.org
-      - javier.rico@zabalburu.org
-      - itziar.bilbao@zabalburu.org
-      - lorena.moya@zabalburu.org
-      - argeme.vila@zabalburu.org
-      - ana.ruiz@zabalburu.org
-      - ugutz.txarterina@zabalburu.org
-
+version https://git-lfs.github.com/spec/v1
+oid sha256:af89bb8f485073f1e39c23a967635703bfd540de95c923347dd0c37448ab9d71
+size 793

@@ -1,28 +1,3 @@
-package com.gambaos.domain.keys;
-
-import java.io.Serializable;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
-import lombok.AllArgsConstructor;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@Embeddable
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@EqualsAndHashCode
-public class SolucionId  implements Serializable{
- 
-	@Column(name = "id_equipo")
-    private Long idEquipo;
-
-    @Column(name = "id_reto")
-    private Long idReto;
-
-
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:7df274f634d0b985a3015cf4c4a7674cdf09ed7d5b3634cb94be4ac18c01696c
+size 537

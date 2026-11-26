@@ -1,26 +1,3 @@
-package com.gambaos.repository;
-
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.gambaos.domain.Fase;
-
-public interface FaseRepository extends JpaRepository<Fase, Long> {
-
-	/*
-	 * Fundamental para buscar la fase "BLOQUEADO" o "FINALIZADO" por su nombre
-	 * exacto
-	 */
-	Optional<Fase> findByNombreIgnoreCase(String nombre);
-
-	/*
-	 * Cuando el frontend te pida pintar las columnas del Kanban,
-	 * debes mandárselas siempre ordenadas por su campo 'orden' (1, 2, 3, 4). 
-	 */ 
-	List<Fase> findAllByOrderByOrdenAsc();
-	
-	Optional<Fase>findFirstByOrderByOrdenAsc();
-
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b6a63b2a34c6bdac6a898230d60095e69aa4a90efb0b66fd9d32b41e6c236f71
+size 642
