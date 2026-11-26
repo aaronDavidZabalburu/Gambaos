@@ -8,32 +8,33 @@
 <main class="app-content d-flex flex-column flex-grow-1 overflow-hidden position-relative"
       th:with="fases=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }">
 
-    <!-- Cabecera del Tablero -->
-    <div class="px-4 py-3 d-flex align-items-center justify-content-between bg-white border-bottom">
+    <!-- Cabecera del Tablero (cambiado bg-white por tablero-header) -->
+    <div class="px-4 py-3 d-flex align-items-center justify-content-between tablero-header border-bottom">
         <div class="d-flex align-items-center gap-3">
             <h2 class="h4 mb-0 fw-bold text-dark">Mapeando el Caos - Sprint 1</h2>
             <span class="badge rounded-pill text-primary bg-primary bg-opacity-10 border border-primary-subtle px-3 py-1">Activo</span>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <div class="input-group input-group-sm rounded-pill border bg-light overflow-hidden shadow-sm" style="width: 250px;">
+            <div class="input-group input-group-sm rounded-pill border overflow-hidden shadow-sm" style="width: 250px;">
                 <span class="input-group-text bg-transparent border-0 text-secondary"><i class="bi bi-search"></i></span>
                 <input type="text" class="form-control bg-transparent border-0 shadow-none" placeholder="pruebas...">
                 <button class="btn border-0 text-secondary"><i class="bi bi-x"></i></button>
             </div>
-            <button class="btn btn-sm btn-light border text-primary fw-medium rounded-pill shadow-sm px-3">+ 2 resultados</button>
-            <button class="btn btn-sm btn-white border bg-white text-secondary fw-medium rounded-pill shadow-sm px-3"><i class="bi bi-funnel me-1"></i> Filtrar</button>
+            <button class="btn btn-sm border text-primary fw-medium rounded-pill shadow-sm px-3">+ 2 resultados</button>
+            <button class="btn btn-sm border text-secondary fw-medium rounded-pill shadow-sm px-3"><i class="bi bi-funnel me-1"></i> Filtrar</button>
             <button class="btn btn-sm btn-primary rounded-pill shadow-sm px-3 ms-2 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Nueva tarea</button>
         </div>
     </div>
 
-    <!-- Zona Kanban (Scroll horizontal) -->
-    <div class="kanban-board flex-grow-1 overflow-auto p-4 bg-light">
+    <!-- Zona Kanban (cambiado bg-light por tablero-bg) -->
+    <div class="kanban-board flex-grow-1 overflow-auto p-4 tablero-bg">
         <div class="d-flex gap-4 h-100 align-items-start">
             
-            <!-- Columnas dinámicas -->
-            <div class="kanban-column bg-white rounded-4 p-3 d-flex flex-column gap-3 shadow-sm border border-light-subtle"
+            <!-- Columnas dinámicas (cambiado bg-white por columna-kanban y añadido el color por fase) -->
+            <div class="kanban-column columna-kanban rounded-4 p-3 d-flex flex-column gap-3 shadow-sm border border-light-subtle"
                  style="min-width: 320px;"
-                 th:each="fase : ${fases}">
+                 th:each="fase : ${fases}"
+                 th:classappend="'col-' + ${#strings.toLowerCase(#strings.replace(fase, ' ', '-'))}">
                 
                 <div class="d-flex justify-content-between align-items-center px-1">
                     <h3 class="h6 mb-0 fw-bold text-secondary text-uppercase d-flex align-items-center gap-2" style="font-size: 0.8rem;">
@@ -46,8 +47,8 @@
 
                 <div class="kanban-cards d-flex flex-column gap-3 flex-grow-1">
                     
-                    <!-- Tarjeta -->
-                    <article class="tarea-card bg-white rounded-3 p-3 shadow-sm border border-light-subtle position-relative"
+                    <!-- Tarjeta (cambiado bg-white por tarjeta-kanban) -->
+                    <article class="tarea-card tarjeta-kanban rounded-3 p-3 shadow-sm border border-light-subtle position-relative"
                              th:each="tarea : ${tareas}" th:if="${tarea.fase == fase}"
                              th:attr="data-id=${tarea.id}, data-titulo=${tarea.titulo}, data-desc=${tarea.descripcion}, data-prio=${tarea.prioridad}, data-fase=${tarea.fase}">
                         
@@ -83,8 +84,8 @@
         </div>
     </div>
 
-    <!-- Barra Inferior de Acción -->
-    <div id="actionBar" class="action-bar bg-white border-top p-3 d-flex justify-content-between align-items-center position-absolute bottom-0 w-100 z-3 shadow">
+    <!-- Barra Inferior de Acción (cambiado bg-white por action-bar-bg) -->
+    <div id="actionBar" class="action-bar action-bar-bg border-top p-3 d-flex justify-content-between align-items-center position-absolute bottom-0 w-100 z-3 shadow">
         <div class="d-flex align-items-center gap-2">
             <span class="indicator-dot bg-primary"></span>
             <span class="text-secondary small">Seleccionada:</span>
@@ -97,16 +98,17 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-primary rounded-pill px-3 fw-medium"><i class="bi bi-plus-lg me-1"></i> Añadir tarea</button>
-            <button class="btn btn-sm btn-light border bg-white rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal"><i class="bi bi-pencil me-1"></i> Editar</button>
-            <form id="formEliminarGlobal" method="post" class="m-0" onsubmit="return confirm('¿Seguro que deseas eliminar esta tarea?');">
-                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium"><i class="bi bi-trash me-1"></i> Eliminar</button>
-            </form>
+            <button class="btn btn-sm btn-primary rounded-pill px-3 fw-medium" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-lg me-1"></i> Añadir tarea</button>
+            <button class="btn btn-sm border rounded-pill px-3 fw-medium text-secondary" id="btnEditarGlobal"><i class="bi bi-pencil me-1"></i> Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium" data-bs-toggle="modal" data-bs-target="#modalEliminar">
+                <i class="bi bi-trash me-1"></i> Eliminar
+            </button>
         </div>
     </div>
 
-    <!-- Inyección del modal desde la carpeta fragments -->
+    <!-- Inyección de los modales desde la carpeta fragments -->
     <div th:replace="~{fragments/modal-tarea :: modal}"></div>
+    <div th:replace="~{fragments/modal-eliminar :: modalEliminar}"></div>
 
 </main>
 </body>
