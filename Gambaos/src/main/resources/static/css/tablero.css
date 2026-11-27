@@ -1,0 +1,220 @@
+/* =========================================================
+   GAMBAOS - TABLERO KANBAN (Modo Claro y Modo Oscuro)
+   Ubicación: src/main/resources/static/css/tablero.css
+   ========================================================= */
+
+/* --- 1. ESTRUCTURA BASE Y UTILIDADES --- */
+.app-content {
+    height: calc(100vh - 60px);
+}
+
+.kanban-board {
+    padding-bottom: 24px !important;
+    scrollbar-width: thin;
+}
+
+.kanban-column {
+    flex: 1 1 0;
+    min-width: 280px;
+    min-height: 200px;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Puntos indicadores de estado (Contrato Compartido) */
+.indicator-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.dot-pendiente { background-color: #64748b; }
+.dot-en-proceso { background-color: #3b82f6; }
+.dot-bloqueado { background-color: #ef4444; }
+.dot-finalizado { background-color: #10b981; }
+
+/* Colores de texto para prioridades */
+.text-prio-baja { color: #10b981; }
+.text-prio-media { color: #f59e0b; }
+.text-prio-alta { color: #ef4444; }
+.text-prio-muy-alta { color: #dc2626; }
+
+/* --- 2. TARJETAS KANBAN --- */
+.tarjeta-kanban {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.25s ease;
+}
+
+.tarjeta-kanban:hover {
+    transform: translateY(-2px);
+    border-color: #3b82f6 !important;
+}
+
+.tarjeta-kanban.selected {
+    border: 2px solid #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+/* --- 3. MODO CLARO (Por defecto) --- */
+.tablero-header,
+.action-bar-bg {
+    background-color: #ffffff;
+    border-color: #e2e8f0 !important;
+}
+
+.tablero-bg {
+    background-color: #f8fafc;
+}
+
+.columna-kanban {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+}
+
+.tarjeta-kanban {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+}
+
+/* --- 4. MODO OSCURO ([data-bs-theme="dark"]) --- */
+[data-bs-theme="dark"] .tablero-bg {
+    background-color: #131720;
+}
+
+[data-bs-theme="dark"] .tablero-header,
+[data-bs-theme="dark"] .action-bar-bg {
+    background-color: #181d27 !important;
+    border-color: #262d3d !important;
+}
+
+/* Columnas con tintes de color oscuros */
+[data-bs-theme="dark"] .col-pendiente {
+    background-color: #1a1f29;
+    border: 1px solid #2a3140 !important;
+}
+
+[data-bs-theme="dark"] .col-en-proceso {
+    background-color: #121c33;
+    border: 1px solid #1e325c !important;
+}
+
+[data-bs-theme="dark"] .col-bloqueado {
+    background-color: #2b1319;
+    border: 1px solid #5c1e2a !important;
+}
+
+[data-bs-theme="dark"] .col-finalizado {
+    background-color: #112622;
+    border: 1px solid #1c453d !important;
+}
+
+/* Tarjetas en modo oscuro */
+[data-bs-theme="dark"] .tarjeta-kanban {
+    background-color: #1e2430;
+    border: 1px solid #2f384a !important;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .tarjeta-kanban:hover,
+[data-bs-theme="dark"] .tarjeta-kanban.selected {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35) !important;
+}
+
+/* Adaptación de textos, bordes y badges en modo oscuro */
+[data-bs-theme="dark"] .text-dark {
+    color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+    color: #94a3b8 !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom {
+    border-color: #2d3748 !important;
+}
+
+[data-bs-theme="dark"] .badge.bg-light {
+    background-color: #283040 !important;
+    color: #cbd5e1 !important;
+    border-color: #384358 !important;
+}
+
+/* Barra de desplazamiento horizontal oscura */
+[data-bs-theme="dark"] .kanban-board::-webkit-scrollbar {
+    height: 8px;
+}
+
+[data-bs-theme="dark"] .kanban-board::-webkit-scrollbar-track {
+    background: #131720;
+}
+
+[data-bs-theme="dark"] .kanban-board::-webkit-scrollbar-thumb {
+    background: #2d3748;
+    border-radius: 4px;
+}
+
+[data-bs-theme="dark"] .kanban-board::-webkit-scrollbar-thumb:hover {
+    background: #4a5568;
+}
+
+/* ==========================================================================
+   ANIMACIONES Y EFECTOS DRAG & DROP KANBAN
+   ========================================================================== */
+.tarjeta-kanban {
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+                box-shadow 0.2s ease,
+                border-color 0.2s ease,
+                opacity 0.2s ease;
+    cursor: grab;
+}
+
+.tarjeta-kanban:active {
+    cursor: grabbing;
+}
+
+.tarjeta-kanban.is-dragging {
+    opacity: 0.45 !important;
+    transform: scale(0.97) rotate(1.5deg);
+    border: 2px dashed #3b82f6 !important;
+    box-shadow: none !important;
+}
+
+.columna-kanban {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.columna-kanban.drag-over {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35), 0 12px 28px rgba(37, 99, 235, 0.18) !important;
+    transform: translateY(-3px);
+}
+
+.columna-kanban.drag-over .drop-placeholder {
+    border-color: #3b82f6 !important;
+    background-color: rgba(59, 130, 246, 0.12) !important;
+    color: #60a5fa !important;
+    transform: scale(1.02);
+    transition: all 0.2s ease;
+}
+
+@keyframes tarjetaPop {
+    0% {
+        transform: scale(0.93) translateY(-6px);
+        opacity: 0.7;
+    }
+    60% {
+        transform: scale(1.02) translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) translateY(0);
+    }
+}
+
+.tarjeta-kanban.tarjeta-soltada {
+    animation: tarjetaPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
