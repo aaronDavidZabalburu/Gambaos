@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light"
       th:fragment="layout(titulo, contenido)"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,26 +10,28 @@
     <title th:replace="${titulo}">Gambaos</title>
 
     <script>
-        try { var t = localStorage.getItem('gambaos.tema'); if (t) document.documentElement.setAttribute('data-bs-theme', t); } catch (e) {}
+        try {
+            var t = localStorage.getItem('gambaos.tema');
+            if (t) document.documentElement.setAttribute('data-bs-theme', t);
+        } catch (e) {}
     </script>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link th:href="@{/css/styles.css}" rel="stylesheet">
-    <link th:href="@{/css/dark-mode.css}" rel="stylesheet">
+    <link th:href="@{/css/tablero.css}" rel="stylesheet">
+    <link th:href="@{/css/darkMode.css}" rel="stylesheet">
 </head>
 
 <body class="app-layout" th:with="usuarioActual=${#authorization.expression('isAuthenticated()') ? #authentication.principal.attributes['name'] : ''}">
 
     <!-- Sidebar Izquierdo -->
     <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3">
-        <!-- Logo en Sidebar (Icono) -->
         <a th:href="@{/tablero}" class="mb-4 text-decoration-none">
             <img th:src="@{/images/logoGambaos.png}" alt="Logo" width="32" height="32" style="object-fit: contain;">
         </a>
 
-        <!-- Menú de navegación principal -->
         <nav class="nav flex-column gap-3 w-100 align-items-center flex-grow-1">
             <a th:href="@{/tablero}" class="nav-link p-2 bg-primary text-white rounded-3 shadow-sm" title="Tablero"><i class="bi bi-kanban fs-5"></i></a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Informes"><i class="bi bi-printer fs-5"></i></a>
@@ -39,7 +40,6 @@
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Estadísticas"><i class="bi bi-bar-chart fs-5"></i></a>
         </nav>
 
-        <!-- Botón de Salida -->
         <form th:action="@{/logout}" method="post" class="mt-auto w-100 text-center">
             <button type="submit" class="btn nav-link p-2 text-secondary hover-bg rounded-3 mx-auto" title="Cerrar sesión">
                 <i class="bi bi-box-arrow-left fs-5"></i>
@@ -63,19 +63,43 @@
                         data-bs-toggle="modal" data-bs-target="#modalHistorial" title="Historial de actividad">
                     <i class="bi bi-clock-history fs-5"></i>
                 </button>
-                <button type="button" class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral" title="Cambiar tema">
+                <button type="button" class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral" title="Cambiar tema"
+                        onclick="const h=document.documentElement,d=h.getAttribute('data-bs-theme')==='dark'?'light':'dark';h.setAttribute('data-bs-theme',d);localStorage.setItem('gambaos.tema',d);this.querySelector('i').className=d==='dark'?'bi bi-sun fs-5':'bi bi-moon fs-5';">
                     <i class="bi bi-moon fs-5"></i>
                 </button>
                 
-                <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body">
-                    <img th:if="${#authentication.principal.attributes['picture'] != null}"
-                         th:src="${#authentication.principal.attributes['picture']}"
-                         alt="Avatar" class="rounded-circle" width="30" height="30" referrerpolicy="no-referrer">
-                    <div class="d-flex flex-column ms-1" style="line-height: 1.1;">
-                        <span class="fw-semibold text-dark" style="font-size: 0.8rem;" th:text="${usuarioActual}">Mikel</span>
-                        <span class="text-primary fw-bold" style="font-size: 0.65rem;">DAW 2º</span>
-                    </div>
-                    <i class="bi bi-chevron-down ms-1 text-secondary" style="font-size: 0.75rem;"></i>
+                <div th:if="${#authorization.expression('isAuthenticated()')}" class="dropdown">
+                    <button class="btn d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img th:if="${#authentication.principal.attributes['picture'] != null}"
+                             th:src="${#authentication.principal.attributes['picture']}"
+                             alt="Avatar" class="rounded-circle" width="30" height="30" referrerpolicy="no-referrer">
+                        <div class="d-flex flex-column ms-1 text-start" style="line-height: 1.1;">
+                            <span class="fw-semibold text-dark" style="font-size: 0.8rem;" th:text="${usuarioActual}">Mikel</span>
+                            <span class="text-primary fw-bold" style="font-size: 0.65rem;">DAW 2º</span>
+                        </div>
+                        <i class="bi bi-chevron-down ms-1 text-secondary" style="font-size: 0.75rem;"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 p-3 mt-2" style="min-width: 260px;">
+                        <li class="px-2 pb-2 border-bottom mb-2">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <strong class="small text-dark" th:text="${usuarioActual}">Mikel Arana</strong>
+                                <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;">Miembro · 2º DAW</span>
+                            </div>
+                            <small class="text-secondary d-block" th:text="${#authentication.principal.attributes['email']}">mikel@zabalburu.eus</small>
+                        </li>
+                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2 small" href="#" data-bs-toggle="modal" data-bs-target="#modalHistorial"><i class="bi bi-clock-history me-2 text-secondary"></i>Historial del reto</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="m-0">
+                                <button type="submit" class="dropdown-item rounded-3 py-2 small text-danger fw-medium">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </header>
@@ -92,15 +116,21 @@
             </div>
         </div>
 
-        <!-- Contenido Específico (Tablero / Sin equipo) -->
+        <!-- Contenido Específico -->
         <th:block th:replace="${contenido}"></th:block>
 
         <!-- Modal de Historial Global -->
-        <div th:replace="~{fragments/modal-historial :: modalHistorial}"></div>
+        <div th:replace="~{modal-historial :: modalHistorial}"></div>
 
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/script.js}"></script>
+    <script>
+        if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
+            var icon = document.querySelector('#btnTemaGeneral i');
+            if (icon) icon.className = 'bi bi-sun fs-5';
+        }
+    </script>
 </body>
 </html>
