@@ -1,0 +1,123 @@
+/* ==========================================================================
+   GAMBAOS - MODO OSCURO ([data-bs-theme="dark"])
+   ========================================================================== */
+
+[data-bs-theme="dark"] {
+    --gambaos-bg-main: #0b1120;        /* Fondo general del tablero */
+    --gambaos-bg-surface: #111827;     /* Sidebar, Topbar, Cabecera y Barra inferior */
+    --gambaos-bg-column: #1e293b;      /* Columnas Kanban */
+    --gambaos-bg-card: #0f172a;        /* Tarjetas de tarea */
+    --gambaos-bg-elevated: #1e293b;    /* Inputs, badges y modales */
+    --gambaos-border: #334155;         /* Bordes sutiles */
+    --gambaos-text-primary: #f8fafc;   /* Títulos y texto principal */
+    --gambaos-text-secondary: #94a3b8; /* Subtítulos y metadatos */
+}
+
+/* 1. Contenedores principales */
+[data-bs-theme="dark"] .app-main,
+[data-bs-theme="dark"] .tablero-bg {
+    background-color: var(--gambaos-bg-main) !important;
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .app-sidebar,
+[data-bs-theme="dark"] .app-topbar,
+[data-bs-theme="dark"] .tablero-header,
+[data-bs-theme="dark"] .action-bar-bg {
+    background-color: var(--gambaos-bg-surface) !important;
+    border-color: var(--gambaos-border) !important;
+    color: var(--gambaos-text-primary) !important;
+}
+
+/* 2. Columnas y tarjetas Kanban */
+[data-bs-theme="dark"] .columna-kanban {
+    background-color: var(--gambaos-bg-column) !important;
+    border-color: var(--gambaos-border) !important;
+}
+
+[data-bs-theme="dark"] .tarjeta-kanban {
+    background-color: var(--gambaos-bg-card) !important;
+    border-color: var(--gambaos-border) !important;
+    color: var(--gambaos-text-primary) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-bs-theme="dark"] .tarjeta-kanban:hover {
+    border-color: #3b82f6 !important;
+}
+
+[data-bs-theme="dark"] .tarjeta-kanban .border-top {
+    border-color: var(--gambaos-border) !important;
+}
+
+[data-bs-theme="dark"] .drop-placeholder {
+    border-color: var(--gambaos-border) !important;
+    color: var(--gambaos-text-secondary) !important;
+}
+
+/* 3. Sobrescritura de clases fijas de Bootstrap (.text-dark, .bg-light, .bg-white) */
+[data-bs-theme="dark"] .text-dark {
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+    color: var(--gambaos-text-secondary) !important;
+}
+
+[data-bs-theme="dark"] .bg-light,
+[data-bs-theme="dark"] .bg-white,
+[data-bs-theme="dark"] .bg-body {
+    background-color: var(--gambaos-bg-elevated) !important;
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-bottom,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-end,
+[data-bs-theme="dark"] .border-light-subtle,
+[data-bs-theme="dark"] .border-secondary-subtle {
+    border-color: var(--gambaos-border) !important;
+}
+
+/* 4. Buscador, botones y desplegables */
+[data-bs-theme="dark"] .input-group,
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: var(--gambaos-bg-card) !important;
+    border-color: var(--gambaos-border) !important;
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .form-control::placeholder {
+    color: var(--gambaos-text-secondary) !important;
+}
+
+[data-bs-theme="dark"] .dropdown-menu {
+    background-color: var(--gambaos-bg-surface) !important;
+    border-color: var(--gambaos-border) !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item {
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .dropdown-item:hover {
+    background-color: var(--gambaos-bg-elevated) !important;
+}
+
+/* 5. Modales (Nueva/Editar tarea y Eliminar) */
+[data-bs-theme="dark"] .modal-content {
+    background-color: var(--gambaos-bg-surface) !important;
+    border: 1px solid var(--gambaos-border) !important;
+    color: var(--gambaos-text-primary) !important;
+}
+
+[data-bs-theme="dark"] .modal-content .card {
+    background-color: var(--gambaos-bg-card) !important;
+    border-color: var(--gambaos-border) !important;
+}
+
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
