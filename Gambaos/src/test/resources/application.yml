@@ -1,25 +1,3 @@
-spring:
-  datasource:
-    url: jdbc:h2:mem:gambaos_test_db;DB_CLOSE_DELAY=-1;MODE=MySQL
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: ""
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: false
-  security:
-    oauth2:
-      client:
-        registration:
-          google:
-            client-id: test-client-id
-            client-secret: test-client-secret
-            scope:
-              - email
-              - profile
-
-gambaos:
-  security:
-    profesores-autorizados:
-      - inigo.chueca@zabalburu.org
+version https://git-lfs.github.com/spec/v1
+oid sha256:74e8431058d58594ef73736e4f87f0fdffc29b32de92cf25988081c5910231e5
+size 540

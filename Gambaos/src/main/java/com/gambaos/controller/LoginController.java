@@ -1,14 +1,3 @@
-package com.gambaos.controller;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-
-@Controller
-public class LoginController {
-
-    @GetMapping("/login")
-    public String mostrarLogin() {
-        // Devuelve el nombre del archivo login.html (sin la extensión)
-        return "login";
-    }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:0e124d3f996b7f59959e4151e95387890b7d8ca46622dbb468b915f8439da604
+size 352

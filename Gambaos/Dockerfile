@@ -1,14 +1,3 @@
-# Etapa 1: Compilación con Maven y JDK 21
-FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /app
-COPY pom.xml .
-RUN mvn dependency:go-offline -B
-COPY src ./src
-RUN mvn clean package -DskipTests -B
-
-# Etapa 2: Imagen ligera de ejecución (JRE 21)
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
-EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+version https://git-lfs.github.com/spec/v1
+oid sha256:d7cb892e4cb47c54db97076c85505ea5f9f36dd9babd9dac1ee3d73eba2a9741
+size 390

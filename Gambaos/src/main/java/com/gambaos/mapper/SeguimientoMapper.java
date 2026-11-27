@@ -1,19 +1,3 @@
-package com.gambaos.mapper;
-
-import com.gambaos.domain.Seguimiento;
-import com.gambaos.dto.response.SeguimientoDTO;
-
-public class SeguimientoMapper {
-
-    private SeguimientoMapper() {}
-
-    public static SeguimientoDTO toDto(Seguimiento s) {
-        if (s == null) {
-            return null;
-        }
-        return new SeguimientoDTO(
-                s.getId(),
-                s.getFase().getNombre(),
-                s.getFechaEntrada());
-    }
-}
+version https://git-lfs.github.com/spec/v1
+oid sha256:b5c774a82f21e95564149806dcdd7157feead0f71f5e34419fcb6caea75328e3
+size 451
