@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GAMBAOS - MODO OSCURO TOTAL (Sin excepciones)
+   GAMBAOS - MODO OSCURO TOTAL (4 FASES ALINEADAS)
    ========================================================================== */
 
 html[data-bs-theme="dark"],
@@ -8,7 +8,7 @@ html[data-bs-theme="dark"] body {
     color: #f8fafc !important;
 }
 
-/* 1. TODOS los contenedores principales del tablero y columnas en oscuro */
+/* 1. Contenedores principales */
 html[data-bs-theme="dark"] .app-layout,
 html[data-bs-theme="dark"] .app-main,
 html[data-bs-theme="dark"] .app-content,
@@ -35,7 +35,7 @@ html[data-bs-theme="dark"] .action-bar-bg {
     color: #f8fafc !important;
 }
 
-/* 3. Interior de las 4 columnas Kanban */
+/* 3. Columnas Kanban por fase */
 html[data-bs-theme="dark"] section.columna-kanban,
 html[data-bs-theme="dark"] .columna-kanban {
     background-color: #151d2e !important;
@@ -43,15 +43,14 @@ html[data-bs-theme="dark"] .columna-kanban {
     border: 1px solid #263245 !important;
 }
 
-html[data-bs-theme="dark"] .columna-kanban.col-en-curso {
+html[data-bs-theme="dark"] .columna-kanban.col-en-proceso {
     background: linear-gradient(180deg, #13254c 0%, #0f172a 100%) !important;
     border-color: #1e3a8a !important;
 }
 
-html[data-bs-theme="dark"] .columna-kanban.col-en-revisión,
-html[data-bs-theme="dark"] .columna-kanban.col-en-revision {
-    background: linear-gradient(180deg, #2d1649 0%, #0f172a 100%) !important;
-    border-color: #581c87 !important;
+html[data-bs-theme="dark"] .columna-kanban.col-bloqueado {
+    background: linear-gradient(180deg, #3b131e 0%, #0f172a 100%) !important;
+    border-color: #7f1d1d !important;
 }
 
 html[data-bs-theme="dark"] .columna-kanban.col-finalizado {
@@ -60,6 +59,7 @@ html[data-bs-theme="dark"] .columna-kanban.col-finalizado {
 }
 
 /* 4. Tarjetas de tarea */
+html[data-bs-theme="dark"] .tarea-card,
 html[data-bs-theme="dark"] .tarjeta-kanban,
 html[data-bs-theme="dark"] .card {
     background-color: #1b2436 !important;
@@ -68,7 +68,7 @@ html[data-bs-theme="dark"] .card {
     color: #f8fafc !important;
 }
 
-/* 5. FORZAR TODOS LOS TEXTOS A BLANCO / GRIS CLARO */
+/* 5. Textos y bordes en modo oscuro */
 html[data-bs-theme="dark"] * {
     border-color: #2b384e !important;
 }
@@ -96,25 +96,13 @@ html[data-bs-theme="dark"] .text-muted {
     color: #94a3b8 !important;
 }
 
-/* Mantener colores de estado y botones primarios */
-html[data-bs-theme="dark"] .text-primary {
-    color: #60a5fa !important;
-}
-
+html[data-bs-theme="dark"] .text-primary { color: #60a5fa !important; }
 html[data-bs-theme="dark"] .text-danger,
-html[data-bs-theme="dark"] .text-prio-alta {
-    color: #f87171 !important;
-}
-
+html[data-bs-theme="dark"] .text-prio-alta { color: #f87171 !important; }
 html[data-bs-theme="dark"] .text-warning,
-html[data-bs-theme="dark"] .text-prio-media {
-    color: #fbbf24 !important;
-}
-
+html[data-bs-theme="dark"] .text-prio-media { color: #fbbf24 !important; }
 html[data-bs-theme="dark"] .text-success,
-html[data-bs-theme="dark"] .text-prio-baja {
-    color: #34d399 !important;
-}
+html[data-bs-theme="dark"] .text-prio-baja { color: #34d399 !important; }
 
 html[data-bs-theme="dark"] .btn-primary {
     background-color: #2563eb !important;

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es" data-bs-theme="light"
       th:fragment="layout(titulo, contenido)"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +25,11 @@
     <link th:href="@{/css/darkMode.css}" rel="stylesheet">
 </head>
 
-<body class="app-layout" th:with="usuarioActual=${#authorization.expression('isAuthenticated()') ? #authentication.principal.attributes['name'] : ''}">
+<body class="app-layout"
+      th:attr="data-usuario-id=${usuario != null ? usuario.id : ''},
+               data-usuario-nombre=${usuario != null ? usuario.nombre : ''},
+               data-usuario-email=${usuario != null ? usuario.email : ''},
+               data-es-profesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
 
     <!-- Sidebar Izquierdo -->
     <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3">
@@ -34,10 +39,12 @@
 
         <nav class="nav flex-column gap-3 w-100 align-items-center flex-grow-1">
             <a th:href="@{/tablero}" class="nav-link p-2 bg-primary text-white rounded-3 shadow-sm" title="Tablero"><i class="bi bi-kanban fs-5"></i></a>
+            <a th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}"
+               th:href="@{/profesor/tableros}" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Tableros de Equipos">
+                <i class="bi bi-grid-1x2 fs-5"></i>
+            </a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Informes"><i class="bi bi-printer fs-5"></i></a>
-            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Laboratorio"><i class="bi bi-flask fs-5"></i></a>
             <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Recursos"><i class="bi bi-mortarboard fs-5"></i></a>
-            <a href="#" class="nav-link p-2 text-secondary hover-bg rounded-3" title="Estadísticas"><i class="bi bi-bar-chart fs-5"></i></a>
         </nav>
 
         <form th:action="@{/logout}" method="post" class="mt-auto w-100 text-center">
@@ -48,8 +55,8 @@
     </aside>
 
     <!-- Contenedor Principal (Derecha) -->
-    <div class="app-main d-flex flex-column h-100 bg-light">
-        
+    <div class="app-main d-flex flex-column h-100 bg-body-tertiary">
+
         <!-- Navbar Superior -->
         <header class="app-topbar bg-body border-bottom px-4 d-flex align-items-center justify-content-between z-2">
             <div class="d-flex align-items-center gap-3">
@@ -59,24 +66,23 @@
             </div>
 
             <div class="d-flex align-items-center gap-3">
-                <button type="button" class="btn btn-sm btn-link text-secondary p-1"
-                        data-bs-toggle="modal" data-bs-target="#modalHistorial" title="Historial de actividad">
-                    <i class="bi bi-clock-history fs-5"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral" title="Cambiar tema"
-                        onclick="const h=document.documentElement,d=h.getAttribute('data-bs-theme')==='dark'?'light':'dark';h.setAttribute('data-bs-theme',d);localStorage.setItem('gambaos.tema',d);this.querySelector('i').className=d==='dark'?'bi bi-sun fs-5':'bi bi-moon fs-5';">
+                <button type="button" class="btn btn-sm btn-link text-secondary p-1" id="btnTemaGeneral" title="Cambiar tema">
                     <i class="bi bi-moon fs-5"></i>
                 </button>
-                
-                <div th:if="${#authorization.expression('isAuthenticated()')}" class="dropdown">
+
+                <div sec:authorize="isAuthenticated()" class="dropdown"
+                     th:with="nombreMostrar=${usuario != null ? usuario.nombre : #authentication.name},
+                              emailMostrar=${usuario != null ? usuario.email : ''},
+                              fotoMostrar=${usuario != null and usuario.avatarUrl != null ? usuario.avatarUrl : (#authentication.principal != null and #maps.containsKey(#authentication.principal, 'attributes') ? #authentication.principal.attributes['picture'] : null)}">
                     <button class="btn d-flex align-items-center gap-2 border rounded-pill py-1 px-2 shadow-sm bg-body"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img th:if="${#authentication.principal.attributes['picture'] != null}"
-                             th:src="${#authentication.principal.attributes['picture']}"
+                        <img th:if="${fotoMostrar != null}"
+                             th:src="${fotoMostrar}"
                              alt="Avatar" class="rounded-circle" width="30" height="30" referrerpolicy="no-referrer">
                         <div class="d-flex flex-column ms-1 text-start" style="line-height: 1.1;">
-                            <span class="fw-semibold text-dark" style="font-size: 0.8rem;" th:text="${usuarioActual}">Mikel</span>
-                            <span class="text-primary fw-bold" style="font-size: 0.65rem;">DAW 2º</span>
+                            <span class="fw-semibold text-body-emphasis" style="font-size: 0.8rem;" th:text="${nombreMostrar}">Usuario</span>
+                            <span class="text-primary fw-bold" style="font-size: 0.65rem;"
+                                  th:text="${usuario != null and usuario.rol != null ? usuario.rol.name() : 'DAW 2º'}">ALUMNO</span>
                         </div>
                         <i class="bi bi-chevron-down ms-1 text-secondary" style="font-size: 0.75rem;"></i>
                     </button>
@@ -84,13 +90,16 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 p-3 mt-2" style="min-width: 260px;">
                         <li class="px-2 pb-2 border-bottom mb-2">
                             <div class="d-flex align-items-center justify-content-between gap-2">
-                                <strong class="small text-dark" th:text="${usuarioActual}">Mikel Arana</strong>
-                                <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;">Miembro · 2º DAW</span>
+                                <strong class="small text-body-emphasis" th:text="${nombreMostrar}">Usuario</strong>
+                                <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;"
+                                      th:text="${usuario != null and usuario.rol != null ? usuario.rol.name() : '2º DAW'}">ALUMNO</span>
                             </div>
-                            <small class="text-secondary d-block" th:text="${#authentication.principal.attributes['email']}">mikel@zabalburu.eus</small>
+                            <small class="text-secondary d-block" th:text="${emailMostrar}">usuario@zabalburu.org</small>
                         </li>
                         <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" href="#" data-bs-toggle="modal" data-bs-target="#modalHistorial"><i class="bi bi-clock-history me-2 text-secondary"></i>Historial del reto</a></li>
+                        <li th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
+                            <a class="dropdown-item rounded-3 py-2 small" th:href="@{/profesor/tableros}"><i class="bi bi-grid-1x2 me-2 text-secondary"></i>Tableros de equipos</a>
+                        </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0">
@@ -119,18 +128,9 @@
         <!-- Contenido Específico -->
         <th:block th:replace="${contenido}"></th:block>
 
-        <!-- Modal de Historial Global -->
-        <div th:replace="~{modal-historial :: modalHistorial}"></div>
-
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/script.js}"></script>
-    <script>
-        if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
-            var icon = document.querySelector('#btnTemaGeneral i');
-            if (icon) icon.className = 'bi bi-sun fs-5';
-        }
-    </script>
 </body>
 </html>

@@ -2,24 +2,22 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- Definimos el fragmento llamado "modal" -->
 <div th:fragment="modal" class="modal fade" id="modalTarea" tabindex="-1" aria-labelledby="modalTareaLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg rounded-4">
-            
+
             <form th:action="@{/tareas/guardar}" method="post" id="formTarea">
-                <!-- Campo oculto indispensable para distinguir Creación (vacío) vs Edición (con ID) -->
+                <!-- Campos ocultos para edición y contexto de profesor (equipoId / retoId) -->
                 <input type="hidden" id="tareaId" name="id" value="">
+                <input type="hidden" name="equipoId" th:value="${equipo != null ? equipo.id : param.equipoId}">
+                <input type="hidden" name="retoId" th:value="${reto != null ? reto.id : param.retoId}">
 
                 <!-- Header -->
                 <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
                     <div>
-                        <h5 class="modal-title h6 fw-bold text-dark d-flex align-items-center gap-2" id="modalTareaLabel">
+                        <h5 class="modal-title h6 fw-bold text-body-emphasis d-flex align-items-center gap-2" id="modalTareaLabel">
                             <i class="bi bi-check2-square text-primary"></i>
-                            <span id="modalTareaTituloTexto"
-                                  th:text="'Nueva tarea - ' + (${solucionActiva != null ? solucionActiva.reto.titulo : 'Mapeando el Caos'})">
-                                Nueva tarea - Mapeando el Caos
-                            </span>
+                            <span id="modalTareaTituloTexto">Nueva tarea</span>
                         </h5>
                         <p class="text-secondary small mb-0 mt-1" id="modalTareaSubtitulo">El identificador DAW se asignará al crear</p>
                     </div>
@@ -28,7 +26,7 @@
 
                 <div class="modal-body px-4 py-4">
                     <div class="row g-4">
-                        
+
                         <!-- COLUMNA IZQUIERDA -->
                         <div class="col-lg-8 d-flex flex-column gap-4">
                             <div>
@@ -42,51 +40,22 @@
 
                             <div>
                                 <label for="descripcion" class="form-label text-secondary fw-bold text-uppercase mb-1" style="font-size: 0.7rem;">Descripción</label>
-                                <div class="border rounded-3 overflow-hidden">
-                                    <div class="bg-light border-bottom px-2 py-1 d-flex gap-2 text-secondary">
-                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1" onclick="document.execCommand('bold')"><i class="bi bi-type-bold"></i></button>
-                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1" onclick="document.execCommand('italic')"><i class="bi bi-type-italic"></i></button>
-                                        <div class="vr mx-1"></div>
-                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-list-ul"></i></button>
-                                        <button type="button" class="btn btn-sm btn-link text-secondary p-1"><i class="bi bi-list-ol"></i></button>
-                                    </div>
-                                    <textarea class="form-control border-0 shadow-none" id="descripcion" name="descripcion" rows="4"
-                                              placeholder="Describe los detalles técnicos de la tarea..."></textarea>
-                                </div>
+                                <textarea class="form-control rounded-3" id="descripcion" name="descripcion" rows="4"
+                                          placeholder="Describe los detalles técnicos de la tarea..."></textarea>
                             </div>
 
-                            <!-- Reflexión técnica (visible cuando se elige FINALIZADO o BLOQUEADO) -->
-                            <div id="bloqueNotaTecnica" class="d-none border border-warning-subtle bg-warning-subtle bg-opacity-10 rounded-3 p-3">
-                                <label for="notaTecnica" class="form-label text-dark fw-bold text-uppercase mb-1 d-flex align-items-center gap-1" style="font-size: 0.7rem;">
-                                    <i class="bi bi-journal-code text-warning"></i> Reflexión técnica (obligatoria al finalizar) *
-                                </label>
-                                <textarea class="form-control form-control-sm" id="notaTecnica" name="notaTecnica" rows="2"
-                                          placeholder="Resume qué se ha implementado, pruebas realizadas o solución aplicada..."></textarea>
-                            </div>
-
-                            <!-- Subtareas interactivas -->
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label class="form-label text-secondary fw-bold text-uppercase mb-0 d-flex align-items-center gap-2" style="font-size: 0.7rem;">
-                                        <i class="bi bi-check2-all fs-6"></i> Checklist rápido
+                            <!-- Nota / Reflexión técnica (obligatoria en BLOQUEADO y FINALIZADO) -->
+                            <div id="bloqueNotaTecnica" class="border border-warning-subtle bg-warning-subtle bg-opacity-10 rounded-3 p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="notaTecnica" class="form-label text-body-emphasis fw-bold text-uppercase mb-0 d-flex align-items-center gap-1" style="font-size: 0.7rem;">
+                                        <i class="bi bi-journal-code text-warning"></i> Nota técnica / Motivo de bloqueo
                                     </label>
-                                    <span id="subtareasBadge" class="badge bg-light text-secondary border">0 ítems</span>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" style="font-size: 0.65rem;">
+                                        Obligatoria en BLOQUEADO y FINALIZADO
+                                    </span>
                                 </div>
-                                <div id="listaSubtareas" class="d-flex flex-column gap-2 mb-2"></div>
-                                <input type="text" id="inputNuevaSubtarea" class="form-control form-control-sm text-secondary bg-light"
-                                       placeholder="+ Añadir ítem de checklist (Pulsa Enter)...">
-                            </div>
-
-                            <!-- Archivos Adjuntos (Visual) -->
-                            <div>
-                                <label class="form-label text-secondary fw-bold text-uppercase mb-2 d-flex align-items-center gap-2" style="font-size: 0.7rem;">
-                                    <i class="bi bi-paperclip fs-6"></i> Archivos adjuntos
-                                </label>
-                                <div class="border border-2 border-dashed rounded-3 p-3 text-center bg-light text-secondary">
-                                    <i class="bi bi-cloud-arrow-up fs-4 text-primary mb-1 d-block"></i>
-                                    <span class="fw-medium text-dark small d-block">Arrastra archivos aquí o explora en tu equipo</span>
-                                    <small style="font-size: 0.7rem;">PDF, imágenes o scripts SQL hasta 15 MB</small>
-                                </div>
+                                <textarea class="form-control form-control-sm" id="notaTecnica" name="notaTecnica" rows="3" disabled
+                                          placeholder="Indica el impedimento (si está BLOQUEADO) o resume la solución implementada (si está FINALIZADO)..."></textarea>
                             </div>
                         </div>
 
@@ -94,20 +63,20 @@
                         <div class="col-lg-4">
                             <div class="mb-3">
                                 <label for="fase" class="form-label text-secondary fw-bold text-uppercase mb-1" style="font-size: 0.7rem;">Estado / Fase</label>
-                                <select class="form-select bg-light text-dark fw-bold border-secondary-subtle" id="fase" name="fase">
+                                <select class="form-select bg-body-tertiary text-body-emphasis fw-bold border-secondary-subtle" id="fase" name="fase">
                                     <option value="PENDIENTE">● PENDIENTE</option>
-                                    <option value="EN CURSO">● EN CURSO</option>
-                                    <option value="EN REVISIÓN">● EN REVISIÓN</option>
+                                    <option value="EN PROCESO">● EN PROCESO</option>
+                                    <option value="BLOQUEADO">● BLOQUEADO</option>
                                     <option value="FINALIZADO">● FINALIZADO</option>
                                 </select>
                             </div>
 
-                            <div class="card shadow-sm border-secondary-subtle">
-                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                            <div class="card shadow-sm border-secondary-subtle bg-body">
+                                <div class="card-header bg-transparent border-bottom-0 pt-3 pb-0">
                                     <span class="text-secondary fw-bold text-uppercase" style="font-size: 0.7rem;">Detalles</span>
                                 </div>
                                 <div class="card-body d-flex flex-column gap-4">
-                                    
+
                                     <div>
                                         <div class="d-flex justify-content-between mb-1">
                                             <label for="responsableId" class="text-secondary fw-bold text-uppercase mb-0" style="font-size: 0.65rem;">Responsable</label>
@@ -118,11 +87,11 @@
                                             </a>
                                         </div>
                                         <select class="form-select form-select-sm fw-medium" id="responsableId" name="responsableId">
-                                            <option th:each="miembro : ${usuarios}"
-                                                    th:value="${miembro.id}"
-                                                    th:text="${miembro.nombre + (usuario != null and miembro.id == usuario.id ? ' (Tú)' : '')}"
-                                                    th:selected="${usuario != null and miembro.id == usuario.id}">
-                                                Mikel Arana (Tú)
+                                            <option value="">-- Sin asignar --</option>
+                                            <option th:each="u : ${usuarios}"
+                                                    th:value="${u.id}"
+                                                    th:text="${u.nombre}">
+                                                Responsable
                                             </option>
                                         </select>
                                     </div>
@@ -144,11 +113,11 @@
                                         <div class="d-flex justify-content-between">
                                             <div>
                                                 <small class="text-secondary d-block" style="font-size: 0.65rem;">Equipo</small>
-                                                <span class="fw-medium text-dark small" th:text="${equipo != null ? equipo.nombre : 'Equipo'}">Equipo</span>
+                                                <span class="fw-medium text-body-emphasis small" th:text="${equipo != null ? equipo.nombre : 'Equipo'}">Equipo</span>
                                             </div>
                                             <div class="text-end">
                                                 <small class="text-secondary d-block" style="font-size: 0.65rem;">Ciclo</small>
-                                                <span class="fw-medium text-dark small">DAW 2º</span>
+                                                <span class="fw-medium text-body-emphasis small">DAW 2º</span>
                                             </div>
                                         </div>
                                     </div>
@@ -160,108 +129,13 @@
                     </div>
                 </div>
 
-                <div class="modal-footer border-top px-4 py-3 bg-light rounded-bottom-4">
+                <div class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
                     <button type="button" class="btn btn-outline-secondary fw-medium rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" id="btnSubmitModalTarea" class="btn btn-primary fw-medium rounded-pill px-4">Crear tarea</button>
+                    <button type="submit" id="btnSubmitModalTarea" class="btn btn-primary fw-medium rounded-pill px-4">Guardar tarea</button>
                 </div>
             </form>
         </div>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const modalEl = document.getElementById('modalTarea');
-            if (!modalEl) return;
-
-            const tituloInput = document.getElementById('titulo');
-            const tituloContador = document.getElementById('tituloContador');
-            const faseSelect = document.getElementById('fase');
-            const bloqueNota = document.getElementById('bloqueNotaTecnica');
-            const notaInput = document.getElementById('notaTecnica');
-            const btnAsignarme = document.getElementById('btnAsignarmeAMi');
-            const respSelect = document.getElementById('responsableId');
-            const idInput = document.getElementById('tareaId');
-            const btnSubmit = document.getElementById('btnSubmitModalTarea');
-            const subtituloEl = document.getElementById('modalTareaSubtitulo');
-
-            // 1. Contador de caracteres del título
-            function actualizarContadorTitulo() {
-                if (tituloInput && tituloContador) {
-                    tituloContador.textContent = `${tituloInput.value.length}/100`;
-                }
-            }
-            tituloInput?.addEventListener('input', actualizarContadorTitulo);
-
-            // 2. Mostrar/ocultar reflexión técnica si fase == FINALIZADO
-            function comprobarFaseNota() {
-                if (!faseSelect || !bloqueNota) return;
-                const requiereNota = faseSelect.value === 'FINALIZADO' || faseSelect.value === 'BLOQUEADO';
-                bloqueNota.classList.toggle('d-none', !requiereNota);
-                if (notaInput) notaInput.required = requiereNota;
-            }
-            faseSelect?.addEventListener('change', comprobarFaseNota);
-
-            // 3. Botón "Asignarme a mí"
-            btnAsignarme?.addEventListener('click', (e) => {
-                e.preventDefault();
-                const miId = btnAsignarme.dataset.miId;
-                if (miId && respSelect) {
-                    respSelect.value = miId;
-                }
-            });
-
-            // 4. Sincronizar textos del modal al abrirse (Creación vs Edición)
-            modalEl.addEventListener('show.bs.modal', () => {
-                actualizarContadorTitulo();
-                comprobarFaseNota();
-                const esEdicion = idInput && idInput.value && idInput.value !== '0';
-                if (btnSubmit) btnSubmit.textContent = esEdicion ? 'Guardar cambios' : 'Crear tarea';
-                if (subtituloEl) {
-                    subtituloEl.textContent = esEdicion
-                        ? `Editando tarea existente · DAW-${idInput.value}`
-                        : 'El identificador DAW se asignará al crear';
-                }
-            });
-
-            // 5. Checklist rápido (evita enviar el formulario al pulsar Enter)
-            const inputSub = document.getElementById('inputNuevaSubtarea');
-            const listaSub = document.getElementById('listaSubtareas');
-            const badgeSub = document.getElementById('subtareasBadge');
-
-            function actualizarBadgeSub() {
-                if (!listaSub || !badgeSub) return;
-                const total = listaSub.children.length;
-                badgeSub.textContent = `${total} ${total === 1 ? 'ítem' : 'ítems'}`;
-            }
-
-            inputSub?.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const texto = inputSub.value.trim();
-                    if (!texto) return;
-
-                    const item = document.createElement('div');
-                    item.className = 'd-flex align-items-center justify-content-between border rounded-3 p-2 px-3 bg-white';
-                    item.innerHTML = `
-                        <div class="form-check mb-0">
-                            <input class="form-check-input" type="checkbox">
-                            <label class="form-check-label small text-dark"></label>
-                        </div>
-                        <button type="button" class="btn-close" style="font-size: 0.5rem;" aria-label="Quitar"></button>
-                    `;
-                    item.querySelector('label').textContent = texto;
-                    item.querySelector('.btn-close').addEventListener('click', () => {
-                        item.remove();
-                        actualizarBadgeSub();
-                    });
-
-                    listaSub.appendChild(item);
-                    inputSub.value = '';
-                    actualizarBadgeSub();
-                }
-            });
-        });
-    </script>
 </div>
 
 </body>

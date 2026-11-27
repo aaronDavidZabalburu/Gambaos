@@ -13,7 +13,7 @@
                         <i class="bi bi-clock-history fs-5"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title h6 fw-bold text-dark mb-0" id="modalHistorialLabel">Historial y Seguimiento del Reto</h5>
+                        <h5 class="modal-title h6 fw-bold text-body-emphasis mb-0" id="modalHistorialLabel">Historial y Seguimiento del Reto</h5>
                         <small class="text-secondary">Registro de cambios de fase y reflexiones técnicas</small>
                     </div>
                 </div>
@@ -23,18 +23,25 @@
             <div class="modal-body px-4 py-4">
                 <!-- Lista dinámica si el controlador envía 'seguimientos' -->
                 <div th:if="${seguimientos != null and !#lists.isEmpty(seguimientos)}" class="d-flex flex-column gap-3">
-                    <div th:each="seg : ${seguimientos}" class="border rounded-3 p-3 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold text-dark small" th:text="${seg.tarea != null ? seg.tarea.titulo : 'Tarea'}">Título tarea</span>
-                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle"
+                    <div th:each="seg : ${seguimientos}" class="border border-secondary-subtle rounded-3 p-3 bg-body-tertiary">
+                        <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                            <span class="fw-bold text-body-emphasis small"
+                                  th:text="${seg.tarea != null ? ('DAW-' + seg.tarea.id + ' · ' + seg.tarea.titulo) : 'Tarea'}">
+                                DAW-1 · Título tarea
+                            </span>
+                            <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary-subtle flex-shrink-0"
                                   th:text="${seg.fase != null ? seg.fase.nombre : 'ACTUALIZACIÓN'}">FINALIZADO</span>
                         </div>
-                        <p class="text-secondary small mb-2" th:text="${seg.comentario != null ? seg.comentario : 'Cambio de estado registrado.'}">
+                        <p class="text-secondary small mb-2"
+                           th:text="${(seg.notaBloqueo != null and !#strings.isEmpty(seg.notaBloqueo)) ? seg.notaBloqueo : 'Cambio de fase registrado en el tablero.'}">
                             Reflexión técnica aplicada...
                         </p>
-                        <div class="d-flex justify-content-between text-muted" style="font-size: 0.72rem;">
-                            <span><i class="bi bi-person me-1"></i><span th:text="${seg.usuario != null ? seg.usuario.nombre : 'Usuario'}">Mikel</span></span>
-                            <span th:text="${seg.fecha != null ? #temporals.format(seg.fecha, 'dd/MM/yyyy HH:mm') : ''}">27/11/2026 08:00</span>
+                        <div class="d-flex justify-content-between text-secondary" style="font-size: 0.72rem;">
+                            <span>
+                                <i class="bi bi-person me-1"></i>
+                                <span th:text="${seg.tarea != null and seg.tarea.responsable != null ? seg.tarea.responsable.nombre : 'Equipo'}">Mikel</span>
+                            </span>
+                            <span th:text="${seg.fechaEntrada != null ? #temporals.format(seg.fechaEntrada, 'dd/MM/yyyy HH:mm') : ''}">27/11/2026 08:00</span>
                         </div>
                     </div>
                 </div>
@@ -42,12 +49,12 @@
                 <!-- Estado vacío por defecto -->
                 <div th:if="${seguimientos == null or #lists.isEmpty(seguimientos)}" class="text-center py-5 text-secondary">
                     <i class="bi bi-journal-text fs-1 d-block mb-2 opacity-50"></i>
-                    <p class="fw-medium text-dark mb-1">Aún no hay movimientos registrados</p>
+                    <p class="fw-medium text-body-emphasis mb-1">Aún no hay movimientos registrados</p>
                     <small>Los cambios de fase y las notas técnicas al finalizar tareas aparecerán aquí.</small>
                 </div>
             </div>
 
-            <div class="modal-footer border-top px-4 py-3 bg-light rounded-bottom-4">
+            <div class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
                 <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Cerrar</button>
             </div>
 

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Gambaos · Sin equipo asignado</title>
+</head>
+<body>
+
+<main class="app-content d-flex flex-column align-items-center justify-content-center p-4">
+    <div class="card border-secondary-subtle shadow-sm rounded-4 p-4 p-md-5 text-center bg-body" style="max-width: 520px;">
+        <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3"
+             style="width: 64px; height: 64px;">
+            <i class="bi bi-people fs-2"></i>
+        </div>
+
+        <h2 class="h5 fw-bold text-body-emphasis mb-2">Todavía no tienes equipo asignado</h2>
+        <p class="text-secondary small mb-4">
+            Tu cuenta <strong>@zabalburu.org</strong> está activa correctamente, pero aún no estás vinculado a ningún equipo del reto.
+            Contacta con tu profesor para que te asigne un grupo y recarga esta página.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a th:href="@{/tablero}" class="btn btn-primary btn-sm rounded-pill px-4 fw-medium">
+                <i class="bi bi-arrow-clockwise me-1"></i> Comprobar de nuevo
+            </a>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-4 fw-medium">
+                    <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

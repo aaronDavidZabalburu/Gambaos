@@ -5,82 +5,67 @@
 </head>
 <body>
 
-<main class="app-content d-flex flex-column flex-grow-1 overflow-hidden tablero-bg"
-      th:with="fases=${ {'PENDIENTE', 'EN CURSO', 'EN REVISIÓN', 'FINALIZADO'} }">
+<main class="app-content d-flex flex-column flex-grow-1 overflow-hidden tablero-bg">
 
     <!-- Cabecera del Reto / Tablero -->
     <div class="tablero-header px-4 pt-3 pb-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <h2 class="h4 mb-0 fw-bold text-dark"
+            <h2 class="h4 mb-0 fw-bold text-body-emphasis"
                 th:text="${reto != null ? reto.nombre : 'Reto 03: Mapeando el Caos'}">Reto 03: Mapeando el Caos</h2>
             <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-1 fw-semibold">
                 Activo
             </span>
-            <span class="badge rounded-pill bg-light text-dark border border-secondary-subtle px-3 py-1 fw-medium"
+            <span class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium"
                   th:if="${equipo != null}" th:text="${equipo.nombre}">DAW2-Gambaos</span>
         </div>
 
-        <!-- Buscador, Filtro y Nueva Tarea -->
+        <!-- Buscador, Filtro "Mis tareas" y Nueva Tarea -->
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <div class="input-group input-group-sm rounded-pill border border-secondary-subtle bg-body px-2" style="width: 230px;">
                 <span class="input-group-text bg-transparent border-0 text-secondary pe-1">
                     <i class="bi bi-search"></i>
                 </span>
-                <input type="text" id="inputBuscarTarea" class="form-control border-0 bg-transparent shadow-none"
+                <input type="text" id="inputBuscar" class="form-control border-0 bg-transparent shadow-none"
                        placeholder="Buscar tarea...">
-                <button type="button" id="btnLimpiarBusqueda" class="btn btn-sm border-0 text-secondary d-none p-0 pe-1" title="Limpiar">
-                    <i class="bi bi-x-lg"></i>
-                </button>
             </div>
 
-            <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 dropdown-toggle bg-body border-secondary-subtle text-dark"
-                        type="button" id="btnFiltroPrioridad" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-funnel me-1"></i> <span id="textoFiltroActivo">Filtrar</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3">
-                    <li><button class="dropdown-item small filtro-prio active" type="button" data-prioridad="TODAS">Todas las prioridades</button></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><button class="dropdown-item small filtro-prio" type="button" data-prioridad="ALTA"><span class="text-danger fw-bold">●</span> Prioridad Alta</button></li>
-                    <li><button class="dropdown-item small filtro-prio" type="button" data-prioridad="MEDIA"><span class="text-warning fw-bold">●</span> Prioridad Media</button></li>
-                    <li><button class="dropdown-item small filtro-prio" type="button" data-prioridad="BAJA"><span class="text-success fw-bold">●</span> Prioridad Baja</button></li>
-                </ul>
-            </div>
+            <button type="button" id="btnMisTareas"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-3 bg-body border-secondary-subtle text-body-emphasis fw-medium">
+                <i class="bi bi-person-check me-1"></i> Mis tareas
+            </button>
 
-            <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm"
-                    onclick="abrirModalNuevaTarea('PENDIENTE')">
+            <button type="button" id="btnNuevaTareaGlobal"
+                    class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm"
+                    data-bs-toggle="modal" data-bs-target="#modalTarea"
+                    data-fase-inicial="PENDIENTE">
                 <i class="bi bi-plus-lg me-1"></i> Nueva tarea
             </button>
         </div>
     </div>
 
-    <!-- Columnas Kanban (4 fases) -->
+    <!-- Columnas Kanban (4 fases del Contrato Compartido) -->
     <div class="kanban-board flex-grow-1 d-flex gap-3 p-4 overflow-x-auto align-items-stretch">
 
-        <section th:each="faseNombre : ${fases}"
+        <section th:each="faseNombre : ${ {'PENDIENTE', 'EN PROCESO', 'BLOQUEADO', 'FINALIZADO'} }"
                  th:with="faseSlug=${#strings.toLowerCase(#strings.replace(faseNombre, ' ', '-'))}"
-                 th:class="'columna-kanban rounded-4 border border-secondary-subtle p-3 d-flex flex-column col-' + ${faseSlug}"
-                 th:attr="data-fase=${faseNombre}"
-                 style="min-width: 295px; width: 25%; max-width: 360px;">
+                 th:class="'kanban-column columna-kanban rounded-4 border border-secondary-subtle p-3 d-flex flex-column col-' + ${faseSlug}"
+                 th:attr="data-fase=${faseNombre}">
 
             <!-- Cabecera de Columna -->
             <div class="d-flex align-items-center justify-content-between mb-3 px-1">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="rounded-circle d-inline-block" style="width: 8px; height: 8px;"
-                          th:styleappend="${faseNombre == 'PENDIENTE'} ? 'background-color: #94a3b8;' :
-                                          (${faseNombre == 'EN CURSO'} ? 'background-color: #2563eb;' :
-                                          (${faseNombre == 'EN REVISIÓN'} ? 'background-color: #7c3aed;' : 'background-color: #10b981;'))">
-                    </span>
+                    <span th:class="'indicator-dot dot-' + ${faseSlug}"></span>
                     <h3 class="h6 mb-0 fw-bold text-secondary tracking-wide" style="font-size: 0.78rem;"
                         th:text="${faseNombre}">PENDIENTE</h3>
-                    <span class="badge rounded-pill bg-light text-dark border border-secondary-subtle col-counter"
-                          style="font-size: 0.7rem;">0</span>
+                    <span class="badge bg-body text-body-emphasis border border-secondary-subtle rounded-pill ms-1"
+                          style="font-size: 0.7rem;"
+                          data-count>0</span>
                 </div>
 
-                <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none"
+                <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none btn-add-fase"
                         th:title="'Añadir en ' + ${faseNombre}"
-                        th:data-fase="${faseNombre}"
-                        onclick="abrirModalNuevaTarea(this.getAttribute('data-fase'))">
+                        data-bs-toggle="modal" data-bs-target="#modalTarea"
+                        th:attr="data-fase-inicial=${faseNombre}">
                     <i class="bi bi-plus-lg"></i>
                 </button>
             </div>
@@ -90,16 +75,16 @@
 
                 <article th:each="tarea : ${tareas}"
                          th:if="${tarea.fase != null and #strings.equalsIgnoreCase(tarea.fase, faseNombre)}"
-                         class="tarjeta-kanban card border border-secondary-subtle rounded-3 p-3 shadow-sm"
-                         draggable="true"
-                         style="cursor: pointer;"
+                         class="tarea-card tarjeta-kanban card border border-secondary-subtle rounded-3 p-3 shadow-sm"
                          th:attr="data-id=${tarea.id},
                                   data-titulo=${tarea.titulo},
                                   data-descripcion=${tarea.descripcion},
                                   data-prioridad=${tarea.prioridad},
                                   data-fase=${tarea.fase},
                                   data-responsable-id=${tarea.responsable != null ? tarea.responsable.id : ''},
-                                  data-responsable-nombre=${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">
+                                  data-responsable=${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'},
+                                  data-creador-id=${tarea.creador != null ? tarea.creador.id : ''},
+                                  data-creador-nombre=${tarea.creador != null ? tarea.creador.nombre : ''}">
 
                     <!-- Prioridad y Código -->
                     <div class="d-flex align-items-center justify-content-between mb-1">
@@ -112,7 +97,7 @@
                     </div>
 
                     <!-- Título -->
-                    <h4 class="h6 fw-bold mb-1 text-dark tarea-titulo" style="font-size: 0.9rem; line-height: 1.35;"
+                    <h4 class="h6 fw-bold mb-1 text-body-emphasis tarea-titulo" style="font-size: 0.9rem; line-height: 1.35;"
                         th:text="${tarea.titulo}">Título de la tarea</h4>
 
                     <!-- Responsable -->
@@ -121,309 +106,100 @@
                         Responsable: <span th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span>
                     </p>
 
-                    <!-- Pie de tarjeta (Equipo + Creador truncado) -->
-                    <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-light-subtle">
-                        <span class="badge bg-light text-dark border border-secondary-subtle fw-medium text-truncate"
-                              style="font-size: 0.68rem; max-width: 125px;"
+                    <!-- Pie de tarjeta (Equipo + Botón Historial) -->
+                    <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-secondary-subtle">
+                        <span class="badge bg-body-tertiary text-body-emphasis border border-secondary-subtle fw-medium text-truncate"
+                              style="font-size: 0.68rem; max-width: 140px;"
                               th:if="${equipo != null}" th:title="${equipo.nombre}">
                             <i class="bi bi-mortarboard me-1"></i><span th:text="${equipo.nombre}">DAW2-Gambaos</span>
                         </span>
 
-                        <span class="text-secondary d-flex align-items-center gap-1 text-truncate"
-                              style="font-size: 0.7rem; max-width: 130px;"
-                              th:if="${tarea.creador != null}" th:title="${tarea.creador.nombre}">
-                            <i class="bi bi-person-plus flex-shrink-0"></i>
-                            <span class="text-truncate" th:text="${tarea.creador.nombre}">Creador</span>
-                        </span>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1 ms-auto"
+                                style="font-size: 0.68rem;"
+                                title="Ver historial de cambios"
+                                th:attr="data-ver-historial=${tarea.id}"
+                                data-bs-toggle="modal" data-bs-target="#modalHistorial">
+                            <i class="bi bi-clock-history"></i> Historial
+                        </button>
                     </div>
                 </article>
 
-                <!-- Zona de soltado (Dropzone) -->
+                <!-- Zona visual de columna vacía / drop -->
                 <div class="drop-placeholder border border-2 border-dashed border-secondary-subtle rounded-3 p-3 text-center text-secondary mt-auto"
                      style="font-size: 0.78rem;">
                     <i class="bi bi-arrow-down d-block mb-1"></i>
-                    Arrastra una tarjeta aquí
+                    Zona de fase · <span th:text="${faseNombre}">PENDIENTE</span>
                 </div>
             </div>
         </section>
 
     </div>
 
-    <!-- Barra Inferior Reactiva -->
-    <footer class="action-bar-bg bg-body border-top px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <!-- Barra Inferior Reactiva (#actionBar) -->
+    <footer id="actionBar" class="action-bar-bg bg-body border-top px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div class="d-flex align-items-center gap-2 text-truncate" style="max-width: 60%;">
             <span class="rounded-circle bg-primary d-inline-block flex-shrink-0" style="width: 8px; height: 8px;"></span>
             <span class="text-secondary small">Seleccionada:</span>
-            <strong class="text-dark small text-truncate" id="selectedTaskTitle">Ninguna</strong>
-            <small class="text-secondary" id="selectedTaskCode"></small>
+            <strong class="text-body-emphasis small text-truncate" id="selectedTaskTitle">Ninguna</strong>
+            <small class="text-secondary" id="selectedTaskId"></small>
         </div>
 
         <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-medium"
-                    onclick="abrirModalNuevaTarea('PENDIENTE')">
+                    data-bs-toggle="modal" data-bs-target="#modalTarea"
+                    data-fase-inicial="PENDIENTE">
                 <i class="bi bi-plus-lg me-1"></i> Añadir tarea
             </button>
             <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-medium"
-                    id="btnEditarGlobal" disabled onclick="abrirModalEditarSeleccionada()">
+                    id="btnEditarGlobal" disabled>
                 <i class="bi bi-pencil me-1"></i> Editar
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium"
-                    id="btnEliminarGlobal" disabled onclick="abrirModalEliminarSeleccionada()">
-                <i class="bi bi-trash me-1"></i> Eliminar
-            </button>
+            <form id="formEliminarGlobal" th:action="@{/tareas/0/eliminar}" method="post" class="m-0 d-none">
+                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-medium"
+                        onclick="return confirm('¿Seguro que deseas eliminar esta tarea?');">
+                    <i class="bi bi-trash me-1"></i> Eliminar
+                </button>
+            </form>
         </div>
     </footer>
 
-    <!-- Modales -->
-    <div th:replace="~{fragments/modal-tarea :: modalTarea}"></div>
-    <div th:replace="~{fragments/modal-eliminar :: modalEliminar}"></div>
+    <!-- Modal Crear / Editar Tarea -->
+    <div th:replace="~{fragments/modal-tarea :: modal}"></div>
 
-    <!-- Modal rápido de Reflexión Técnica al mover a FINALIZADO -->
-    <div class="modal fade" id="modalReflexionFinalizado" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+    <!-- Modal de Bitácora / Historial por Tarea (#modalHistorial + #historialLista) -->
+    <div class="modal fade" id="modalHistorial" tabindex="-1" aria-labelledby="modalHistorialLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <div class="modal-header border-bottom px-4 pt-4 pb-3">
-                    <h5 class="modal-title h6 fw-bold text-dark mb-0">
-                        <i class="bi bi-check2-circle text-success me-2"></i>Finalizar tarea y registrar reflexión
-                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+                             style="width: 36px; height: 36px;">
+                            <i class="bi bi-clock-history fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title h6 fw-bold text-body-emphasis mb-0" id="modalHistorialLabel">Bitácora de Transiciones</h5>
+                            <small class="text-secondary">Historial de cambios de fase y notas técnicas de la tarea</small>
+                        </div>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body px-4 py-3">
-                    <p class="small text-secondary mb-2">
-                        Vas a mover <strong class="text-dark" id="reflexionTareaTitulo"></strong> a <strong>FINALIZADO</strong>.
-                        Añade una breve reflexión técnica sobre la solución aplicada:
-                    </p>
-                    <textarea id="inputReflexionTecnica" class="form-control rounded-3" rows="3"
-                              placeholder="Ej: Configurado filtro CSRF y validado el flujo completo en entorno local..."></textarea>
+
+                <div class="modal-body px-4 py-4">
+                    <div id="historialLista" class="d-flex flex-column gap-3">
+                        <div class="text-center py-4 text-secondary">
+                            <i class="bi bi-hourglass-split fs-3 d-block mb-2 opacity-50"></i>
+                            <small>Selecciona una tarea para consultar su historial.</small>
+                        </div>
+                    </div>
                 </div>
-                <div class="modal-footer border-top px-4 py-3 bg-light rounded-bottom-4">
-                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-success btn-sm rounded-pill px-4 fw-medium" id="btnConfirmarFinalizado">
-                        Guardar y finalizar
-                    </button>
+
+                <div class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <script th:inline="javascript">
-        let tareaSeleccionada = null;
-        let filtroPrioridadActual = 'TODAS';
-        let dragPendingMove = null;
-
-        document.addEventListener('DOMContentLoaded', () => {
-            actualizarContadores();
-            inicializarSeleccionTarjetas();
-            inicializarBuscadorYFiltros();
-            inicializarDragAndDrop();
-        });
-
-        function actualizarContadores() {
-            document.querySelectorAll('.columna-kanban').forEach(col => {
-                const visibles = Array.from(col.querySelectorAll('.tarjeta-kanban'))
-                    .filter(card => !card.classList.contains('d-none')).length;
-                const badge = col.querySelector('.col-counter');
-                if (badge) badge.textContent = visibles;
-            });
-        }
-
-        function inicializarSeleccionTarjetas() {
-            document.querySelectorAll('.tarjeta-kanban').forEach(card => {
-                card.addEventListener('click', () => {
-                    document.querySelectorAll('.tarjeta-kanban').forEach(c => c.classList.remove('border-primary', 'border-2'));
-                    card.classList.add('border-primary', 'border-2');
-
-                    tareaSeleccionada = {
-                        id: card.dataset.id,
-                        titulo: card.dataset.titulo,
-                        descripcion: card.dataset.descripcion || '',
-                        prioridad: card.dataset.prioridad || 'MEDIA',
-                        fase: card.dataset.fase || 'PENDIENTE',
-                        responsableId: card.dataset.responsableId || ''
-                    };
-
-                    document.getElementById('selectedTaskTitle').textContent = tareaSeleccionada.titulo;
-                    document.getElementById('selectedTaskCode').textContent = '[DAW-' + tareaSeleccionada.id + ']';
-                    document.getElementById('btnEditarGlobal').disabled = false;
-                    document.getElementById('btnEliminarGlobal').disabled = false;
-                });
-
-                card.addEventListener('dblclick', () => {
-                    card.click();
-                    abrirModalEditarSeleccionada();
-                });
-            });
-        }
-
-        function inicializarBuscadorYFiltros() {
-            const inputBuscar = document.getElementById('inputBuscarTarea');
-            const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
-
-            if (inputBuscar) {
-                inputBuscar.addEventListener('input', () => {
-                    btnLimpiar.classList.toggle('d-none', inputBuscar.value.trim() === '');
-                    aplicarFiltros();
-                });
-            }
-
-            if (btnLimpiar) {
-                btnLimpiar.addEventListener('click', () => {
-                    inputBuscar.value = '';
-                    btnLimpiar.classList.add('d-none');
-                    aplicarFiltros();
-                });
-            }
-
-            document.querySelectorAll('.filtro-prio').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.filtro-prio').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    filtroPrioridadActual = btn.dataset.prioridad;
-                    document.getElementById('textoFiltroActivo').textContent =
-                        filtroPrioridadActual === 'TODAS' ? 'Filtrar' : filtroPrioridadActual;
-                    aplicarFiltros();
-                });
-            });
-        }
-
-        function aplicarFiltros() {
-            const texto = (document.getElementById('inputBuscarTarea')?.value || '').toLowerCase().trim();
-            document.querySelectorAll('.tarjeta-kanban').forEach(card => {
-                const coincideTexto = !texto ||
-                    (card.dataset.titulo || '').toLowerCase().includes(texto) ||
-                    (card.dataset.responsableNombre || '').toLowerCase().includes(texto);
-                const coincidePrio = filtroPrioridadActual === 'TODAS' ||
-                    (card.dataset.prioridad || '').toUpperCase() === filtroPrioridadActual;
-
-                card.classList.toggle('d-none', !(coincideTexto && coincidePrio));
-            });
-            actualizarContadores();
-        }
-
-        function inicializarDragAndDrop() {
-            let tarjetaArrastrada = null;
-
-            document.querySelectorAll('.tarjeta-kanban').forEach(card => {
-                card.addEventListener('dragstart', (e) => {
-                    tarjetaArrastrada = card;
-                    card.classList.add('opacity-50');
-                    e.dataTransfer.effectAllowed = 'move';
-                });
-
-                card.addEventListener('dragend', () => {
-                    card.classList.remove('opacity-50');
-                    document.querySelectorAll('.columna-kanban').forEach(c => c.classList.remove('border-primary'));
-                });
-            });
-
-            document.querySelectorAll('.columna-kanban').forEach(col => {
-                col.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    col.classList.add('border-primary');
-                });
-
-                col.addEventListener('dragleave', () => {
-                    col.classList.remove('border-primary');
-                });
-
-                col.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    col.classList.remove('border-primary');
-                    if (!tarjetaArrastrada) return;
-
-                    const nuevaFase = col.dataset.fase;
-                    const faseAnterior = tarjetaArrastrada.dataset.fase;
-                    if (nuevaFase === faseAnterior) return;
-
-                    if (nuevaFase === 'FINALIZADO') {
-                        dragPendingMove = { card: tarjetaArrastrada, col, nuevaFase };
-                        document.getElementById('reflexionTareaTitulo').textContent = tarjetaArrastrada.dataset.titulo;
-                        document.getElementById('inputReflexionTecnica').value = '';
-                        new bootstrap.Modal(document.getElementById('modalReflexionFinalizado')).show();
-                    } else {
-                        ejecutarMovimientoTarea(tarjetaArrastrada, col, nuevaFase, '');
-                    }
-                });
-            });
-
-            document.getElementById('btnConfirmarFinalizado')?.addEventListener('click', () => {
-                if (!dragPendingMove) return;
-                const reflexion = document.getElementById('inputReflexionTecnica').value.trim();
-                const modalEl = document.getElementById('modalReflexionFinalizado');
-                bootstrap.Modal.getInstance(modalEl)?.hide();
-                ejecutarMovimientoTarea(dragPendingMove.card, dragPendingMove.col, dragPendingMove.nuevaFase, reflexion);
-                dragPendingMove = null;
-            });
-        }
-
-        function ejecutarMovimientoTarea(card, targetCol, nuevaFase, comentario) {
-            const lista = targetCol.querySelector('.columna-tareas');
-            const placeholder = lista.querySelector('.drop-placeholder');
-            lista.insertBefore(card, placeholder);
-            card.dataset.fase = nuevaFase;
-            actualizarContadores();
-
-            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-
-            const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
-            if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
-
-            const body = new URLSearchParams({ fase: nuevaFase, comentario: comentario });
-
-            fetch(`/tareas/${card.dataset.id}/mover`, {
-                method: 'POST',
-                headers: headers,
-                body: body
-            }).then(res => {
-                if (!res.ok) {
-                    console.error('Error al mover tarea:', res.status);
-                    window.location.reload();
-                }
-            }).catch(err => {
-                console.error('Error de red al mover tarea:', err);
-                window.location.reload();
-            });
-        }
-
-        function abrirModalNuevaTarea(faseInicial) {
-            const form = document.getElementById('formTarea');
-            if (!form) return;
-            form.reset();
-            form.action = '/tareas/guardar';
-            document.getElementById('modalTareaLabel').textContent = 'Nueva tarea';
-            const inputId = document.getElementById('tareaId');
-            if (inputId) inputId.value = '';
-            const selectFase = document.getElementById('tareaFase');
-            if (selectFase && faseInicial) selectFase.value = faseInicial;
-            new bootstrap.Modal(document.getElementById('modalTarea')).show();
-        }
-
-        function abrirModalEditarSeleccionada() {
-            if (!tareaSeleccionada) return;
-            const form = document.getElementById('formTarea');
-            if (!form) return;
-            form.action = '/tareas/guardar';
-            document.getElementById('modalTareaLabel').textContent = 'Editar tarea · DAW-' + tareaSeleccionada.id;
-            if (document.getElementById('tareaId')) document.getElementById('tareaId').value = tareaSeleccionada.id;
-            if (document.getElementById('tareaTitulo')) document.getElementById('tareaTitulo').value = tareaSeleccionada.titulo;
-            if (document.getElementById('tareaDescripcion')) document.getElementById('tareaDescripcion').value = tareaSeleccionada.descripcion;
-            if (document.getElementById('tareaPrioridad')) document.getElementById('tareaPrioridad').value = tareaSeleccionada.prioridad;
-            if (document.getElementById('tareaFase')) document.getElementById('tareaFase').value = tareaSeleccionada.fase;
-            if (document.getElementById('tareaResponsable')) document.getElementById('tareaResponsable').value = tareaSeleccionada.responsableId;
-            new bootstrap.Modal(document.getElementById('modalTarea')).show();
-        }
-
-        function abrirModalEliminarSeleccionada() {
-            if (!tareaSeleccionada) return;
-            const form = document.getElementById('formEliminarTarea');
-            if (!form) return;
-            form.action = `/tareas/${tareaSeleccionada.id}/eliminar`;
-            const spanTitulo = document.getElementById('eliminarTareaTitulo');
-            if (spanTitulo) spanTitulo.textContent = tareaSeleccionada.titulo;
-            new bootstrap.Modal(document.getElementById('modalEliminar')).show();
-        }
-    </script>
 
 </main>
 

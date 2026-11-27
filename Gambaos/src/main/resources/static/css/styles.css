@@ -37,7 +37,6 @@
     opacity: 0.8;
 }
 
-/* Posiciones y colores de los diamantes basados en la imagen */
 .diamond.d1 {
     width: 280px; height: 280px;
     border-color: #b5e4eb; color: #b5e4eb;
@@ -60,7 +59,7 @@
 }
 
 /* Inputs del formulario de login */
-.group-custom .input-group-text, 
+.group-custom .input-group-text,
 .group-custom .form-control {
     border-color: var(--bs-border-color);
 }
@@ -85,10 +84,13 @@
     background-color: #12304f;
     border-color: #12304f;
 }
-/* ESTRUCTURA PRINCIPAL (SIDEBAR Y CONTENIDO) */
+
+/* ==========================================================================
+   ESTRUCTURA PRINCIPAL (SIDEBAR Y CONTENIDO)
+   ========================================================================== */
 .app-layout {
     height: 100vh;
-    display: flex; /* Esto es clave para que el menú se quede a la izquierda */
+    display: flex;
     overflow: hidden;
 }
 
@@ -101,6 +103,7 @@
 .app-main {
     flex-grow: 1;
     min-width: 0;
+    height: 100vh;
     overflow: hidden;
 }
 
@@ -110,59 +113,74 @@
 }
 
 .app-content {
-    height: calc(100vh - 60px);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .hover-bg:hover {
-    background-color: var(--bs-gray-200);
+    background-color: var(--bs-tertiary-bg);
 }
 
-/* TABLERO KANBAN */
+/* ==========================================================================
+   TABLERO KANBAN (4 FASES DEL CONTRATO COMPARTIDO)
+   ========================================================================== */
 .kanban-board {
+    min-height: 0;
     overflow-x: auto;
     overflow-y: hidden;
 }
 
-.kanban-column {
-    width: 320px;
-    min-width: 320px;
+.kanban-column,
+.columna-kanban {
+    flex: 1 1 0;
+    min-width: 280px;
+    min-height: 0;
+    background-color: var(--bs-tertiary-bg);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.columna-tareas {
+    min-height: 0;
+}
+
+/* Puntos indicadores por fase */
 .indicator-dot {
     display: inline-block;
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    flex-shrink: 0;
 }
-.dot-pendiente { background-color: #adb5bd; }
-.dot-en-curso { background-color: #0d6efd; }
-.dot-en-revisión { background-color: #6f42c1; }
-.dot-finalizado { background-color: #198754; }
+.dot-pendiente { background-color: #94a3b8; }
+.dot-en-proceso { background-color: #2563eb; }
+.dot-bloqueado { background-color: #dc2626; }
+.dot-finalizado { background-color: #10b981; }
 
-.tarea-card {
+/* Tarjetas de tarea */
+.tarea-card,
+.tarjeta-kanban {
     cursor: pointer;
-    transition: all 0.2s ease-in-out;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
-.tarea-card:hover {
+
+.tarea-card:hover,
+.tarjeta-kanban:hover {
     transform: translateY(-2px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
 }
-.tarea-card.selected {
+
+.tarea-card.selected,
+.tarjeta-kanban.selected {
     border-color: #0d6efd !important;
     border-width: 2px;
 }
 
+/* Colores de prioridad */
 .text-prio-alta { color: #dc3545; }
 .text-prio-media { color: #fd7e14; }
 .text-prio-baja { color: #198754; }
 
-.border-dashed { border-style: dashed !important; }
-
-/* BARRA DE ACCIÓN INFERIOR */
-.action-bar {
-    transform: translateY(100%);
-    transition: transform 0.3s ease-in-out;
-}
-.action-bar.show {
-    transform: translateY(0);
+.border-dashed {
+    border-style: dashed !important;
 }
