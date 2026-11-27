@@ -51,3 +51,34 @@ document.addEventListener('DOMContentLoaded', () => {
     configurarBotonTema('btnTemaLogin', 'bi-moon-fill', 'bi-sun-fill');
     configurarBotonTema('btnTemaGeneral', 'bi-moon', 'bi-sun');
 });
+(() => {
+    const loader = document.getElementById('gambaosLoader');
+    const loaderText = document.getElementById('gambaosLoaderText');
+    if (!loader) return;
+
+    const MIN_VISIBLE_MS = 350;
+    const startTime = performance.now();
+
+    const hideLoader = () => {
+        const elapsed = performance.now() - startTime;
+        const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
+        setTimeout(() => loader.classList.add('is-hidden'), wait);
+    };
+
+    const showLoader = (mensaje = 'Cargando...') => {
+        if (loaderText) loaderText.textContent = mensaje;
+        loader.classList.remove('is-hidden');
+    };
+
+    window.addEventListener('load', hideLoader);
+    setTimeout(() => loader.classList.add('is-hidden'), 3500);
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) loader.classList.add('is-hidden');
+    });
+
+    window.GambaosLoader = {
+        show: showLoader,
+        hide: () => loader.classList.add('is-hidden')
+    };
+})();
