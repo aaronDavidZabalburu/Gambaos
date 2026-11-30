@@ -103,7 +103,7 @@ public class DataInitializer implements CommandLineRunner {
 		// Añade aquí los correos reales @zabalburu.org del equipo para entrar directos
 		// sin SQL manual
 		List<String> correosEquipo = List.of("inezm.wojciechowska@zabalburu.org", "david.duque.molina@zabalburu.org",
-				"irati.perez.ibarrola@zabalburu.org", "aarondavid.marrero.vargas@zabalburu.org");
+				"irati.perez.ibarrola@zabalburu.org");
 
 		Usuario principal = null;
 		for (String email : correosEquipo) {
