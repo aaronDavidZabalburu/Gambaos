@@ -25,11 +25,11 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**", "/api/soporte/acceso", "/h2-console/**").permitAll()
                 .requestMatchers("/profesor/**").hasRole("PROFESOR")
-                .requestMatchers("/equipos/**").hasRole("ALUMNO")
+                .requestMatchers("/equipos/**", "/perfil/**").hasRole("ALUMNO")
                 .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
                 .requestMatchers(HttpMethod.POST, "/tareas/**").hasRole("ALUMNO")
                 .requestMatchers("/tareas/**").hasRole("ALUMNO")
-                .requestMatchers("/tablero/**", "/resumen/**", "/perfil/**").hasAnyRole("ALUMNO", "PROFESOR")
+                .requestMatchers("/tablero/**").hasAnyRole("ALUMNO", "PROFESOR")
                 .anyRequest().authenticated()
             )
             .oauth2Login(oauth2 -> oauth2

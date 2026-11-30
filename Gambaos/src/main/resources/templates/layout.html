@@ -28,17 +28,20 @@
 </head>
 
 <body class="app-layout"
+      th:with="esProfesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}"
       th:attr="data-usuario-id=${usuario != null ? usuario.id : ''},
                data-usuario-nombre=${usuario != null ? usuario.nombre : ''},
                data-usuario-email=${usuario != null ? usuario.email : ''},
-               data-es-profesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
+               data-es-profesor=${esProfesor}">
 
     <!-- Pantalla de Carga (Gamba girando) -->
     <div th:replace="~{loader :: pantallaCarga}"></div>
 
     <!-- Sidebar Izquierdo -->
     <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3 flex-shrink-0">
-        <a th:href="@{/tablero}" class="mb-4 text-decoration-none d-inline-flex align-items-center justify-content-center" title="Gambaos · Ir al tablero">
+        <a th:href="${esProfesor} ? @{/profesor/tableros} : @{/tablero}"
+           class="mb-4 text-decoration-none d-inline-flex align-items-center justify-content-center"
+           th:title="${esProfesor} ? 'Gambaos · Panel docente' : 'Gambaos · Ir al tablero'">
             <svg xmlns="http://www.w3.org/2000/svg"
                  viewBox="96.5 100 310 310"
                  width="40" height="40"
@@ -263,31 +266,36 @@
                       esProfesorPanel=${currentUri != null and currentUri.startsWith('/profesor')},
                       esTablero=${!esResumen and !esPerfil and !esProfesorPanel and (currentUri == null or currentUri.startsWith('/tablero'))}">
 
-            <a th:href="@{/tablero}"
+            <!-- Navegación exclusiva ALUMNO -->
+            <a th:if="${!esProfesor}"
+               th:href="@{/tablero}"
                class="nav-link p-2 rounded-3"
                th:classappend="${esTablero} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tablero">
                 <i class="bi bi-kanban fs-5"></i>
             </a>
 
-            <a th:href="@{/tablero/resumen}"
+            <a th:if="${!esProfesor}"
+               th:href="@{/tablero/resumen}"
                class="nav-link p-2 rounded-3"
                th:classappend="${esResumen} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Resumen">
                 <i class="bi bi-bar-chart-line fs-5"></i>
             </a>
 
-            <a th:href="@{/perfil}"
+            <a th:if="${!esProfesor}"
+               th:href="@{/perfil}"
                class="nav-link p-2 rounded-3"
                th:classappend="${esPerfil} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Mi perfil">
                 <i class="bi bi-person fs-5"></i>
             </a>
 
-            <a th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}"
+            <!-- Navegación exclusiva PROFESOR -->
+            <a th:if="${esProfesor}"
                th:href="@{/profesor/tableros}"
                class="nav-link p-2 rounded-3"
-               th:classappend="${esProfesorPanel} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               th:classappend="${esProfesorPanel or esTablero} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tableros de Equipos">
                 <i class="bi bi-grid-1x2 fs-5"></i>
             </a>
@@ -335,7 +343,8 @@
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 p-3 mt-2" style="min-width: 260px;">
-                        <li class="pb-2 border-bottom mb-2">
+                        <!-- Cabecera ALUMNO (clicable a /perfil) -->
+                        <li class="pb-2 border-bottom mb-2" th:if="${!esProfesor}">
                             <a th:href="@{/perfil}" class="dropdown-item rounded-3 p-2 text-decoration-none" title="Ir a mi perfil">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
                                     <strong class="small text-body-emphasis" th:text="${nombreMostrar}">Usuario</strong>
@@ -345,13 +354,23 @@
                                 <small class="text-secondary d-block" th:text="${emailMostrar}">usuario@zabalburu.org</small>
                             </a>
                         </li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero/resumen}"><i class="bi bi-bar-chart-line me-2 text-secondary"></i>Resumen</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/perfil}"><i class="bi bi-person me-2 text-secondary"></i>Mi perfil</a></li>
-                        <li th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
-                            <a class="dropdown-item rounded-3 py-2 small" th:href="@{/profesor/tableros}"><i class="bi bi-grid-1x2 me-2 text-secondary"></i>Tableros de equipos</a>
+
+                        <!-- Cabecera PROFESOR (informativa sin enlaces) -->
+                        <li class="px-2 pb-2 border-bottom mb-2" th:if="${esProfesor}">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <strong class="small text-body-emphasis" th:text="${nombreMostrar}">Profesor</strong>
+                                <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;">PROFESOR</span>
+                            </div>
+                            <small class="text-secondary d-block" th:text="${emailMostrar}">profesor@zabalburu.org</small>
                         </li>
-                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Opciones exclusivas ALUMNO -->
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero/resumen}"><i class="bi bi-bar-chart-line me-2 text-secondary"></i>Resumen</a></li>
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/perfil}"><i class="bi bi-person me-2 text-secondary"></i>Mi perfil</a></li>
+                        <li th:if="${!esProfesor}"><hr class="dropdown-divider"></li>
+
+                        <!-- Cerrar sesión (común) -->
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0"
                                   onsubmit="window.GambaosLoader?.show('Cerrando sesión...')">
