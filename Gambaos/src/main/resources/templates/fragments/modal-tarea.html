@@ -1,3 +1,181 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:932de7cc01f94356f16ca4d28cc15082e4b7486405cc2edc36198eb6705d41f2
-size 7491
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+	<div th:fragment="modal" class="modal fade" id="modalTarea"
+		tabindex="-1" aria-labelledby="modalTareaLabel" aria-hidden="true">
+		<div
+			class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+			<div class="modal-content border-0 shadow-lg rounded-4">
+
+				<form th:action="@{/tareas/guardar}" method="post" id="formTarea">
+					<!-- Campos ocultos para edición y contexto de profesor (equipoId / retoId) -->
+					<input type="hidden" id="tareaId" name="id" value=""> <input
+						type="hidden" name="equipoId"
+						th:value="${equipo != null ? equipo.id : param.equipoId}">
+					<input type="hidden" name="retoId"
+						th:value="${solucionActiva != null and solucionActiva.reto != null ? solucionActiva.reto.id : param.retoId}">
+					<!-- Header -->
+					<div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+						<div>
+							<h5
+								class="modal-title h6 fw-bold text-body-emphasis d-flex align-items-center gap-2"
+								id="modalTareaLabel">
+								<i class="bi bi-check2-square text-primary"></i> <span
+									id="modalTareaTituloTexto">Nueva tarea</span>
+							</h5>
+							<p class="text-secondary small mb-0 mt-1"
+								id="modalTareaSubtitulo">El identificador DAW se asignará al
+								crear</p>
+						</div>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Cerrar"></button>
+					</div>
+
+					<div class="modal-body px-4 py-4">
+						<div class="row g-4">
+
+							<!-- COLUMNA IZQUIERDA -->
+							<div class="col-lg-8 d-flex flex-column gap-4">
+								<div>
+									<div
+										class="d-flex justify-content-between align-items-end mb-1">
+										<label for="titulo"
+											class="form-label text-secondary fw-bold text-uppercase mb-0"
+											style="font-size: 0.7rem;">Título de la tarea *</label> <span
+											id="tituloContador" class="text-secondary small"
+											style="font-size: 0.7rem;">0/100</span>
+									</div>
+									<input type="text" class="form-control fw-medium" id="titulo"
+										name="titulo" maxlength="100" required
+										placeholder="Ej: Configurar Docker para la base de datos">
+								</div>
+
+								<div>
+									<label for="descripcion"
+										class="form-label text-secondary fw-bold text-uppercase mb-1"
+										style="font-size: 0.7rem;">Descripción</label>
+									<textarea class="form-control rounded-3" id="descripcion"
+										name="descripcion" rows="4"
+										placeholder="Describe los detalles técnicos de la tarea..."></textarea>
+								</div>
+
+								<!-- Nota / Reflexión técnica (obligatoria en BLOQUEADO y FINALIZADO) -->
+								<div id="bloqueNotaTecnica"
+									class="border border-warning-subtle bg-warning-subtle bg-opacity-10 rounded-3 p-3">
+									<div
+										class="d-flex justify-content-between align-items-center mb-1">
+										<label for="notaTecnica"
+											class="form-label text-body-emphasis fw-bold text-uppercase mb-0 d-flex align-items-center gap-1"
+											style="font-size: 0.7rem;"> <i
+											class="bi bi-journal-code text-warning"></i> Nota técnica /
+											Motivo de bloqueo
+										</label> <span
+											class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+											style="font-size: 0.65rem;"> Obligatoria en BLOQUEADO
+											y FINALIZADO </span>
+									</div>
+									<textarea class="form-control form-control-sm" id="notaTecnica"
+										name="notaTecnica" rows="3" disabled
+										placeholder="Indica el impedimento (si está BLOQUEADO) o resume la solución implementada (si está FINALIZADO)..."></textarea>
+								</div>
+							</div>
+
+							<!-- COLUMNA DERECHA -->
+							<div class="col-lg-4">
+								<div class="mb-3">
+									<label for="fase"
+										class="form-label text-secondary fw-bold text-uppercase mb-1"
+										style="font-size: 0.7rem;">Estado / Fase</label> <select
+										class="form-select bg-body-tertiary text-body-emphasis fw-bold border-secondary-subtle"
+										id="fase" name="fase">
+										<option value="PENDIENTE">● PENDIENTE</option>
+										<option value="EN PROCESO">● EN PROCESO</option>
+										<option value="BLOQUEADO">● BLOQUEADO</option>
+										<option value="FINALIZADO">● FINALIZADO</option>
+									</select>
+								</div>
+
+								<div class="card shadow-sm border-secondary-subtle bg-body">
+									<div
+										class="card-header bg-transparent border-bottom-0 pt-3 pb-0">
+										<span class="text-secondary fw-bold text-uppercase"
+											style="font-size: 0.7rem;">Detalles</span>
+									</div>
+									<div class="card-body d-flex flex-column gap-4">
+
+										<div>
+											<div class="d-flex justify-content-between mb-1">
+												<label for="responsableId"
+													class="text-secondary fw-bold text-uppercase mb-0"
+													style="font-size: 0.65rem;">Responsable</label> <a href="#"
+													id="btnAsignarmeAMi"
+													th:attr="data-mi-id=${usuario != null ? usuario.id : ''}"
+													class="text-primary text-decoration-none fw-medium"
+													style="font-size: 0.7rem;"> Asignarme a mí </a>
+											</div>
+											<select class="form-select form-select-sm fw-medium"
+												id="responsableId" name="responsableId">
+												<option value="">-- Sin asignar --</option>
+												<option th:each="u : ${usuarios}" th:value="${u.id}"
+													th:text="${u.nombre}">Responsable</option>
+											</select>
+										</div>
+
+										<div>
+											<div class="d-flex justify-content-between mb-1">
+												<label for="prioridad"
+													class="text-secondary fw-bold text-uppercase mb-0"
+													style="font-size: 0.65rem;">Prioridad</label>
+											</div>
+											<select class="form-select form-select-sm fw-medium"
+												id="prioridad" name="prioridad">
+												<option value="ALTA">Alta (Impacto Sprint)</option>
+												<option value="MEDIA" selected>Media (Normal)</option>
+												<option value="BAJA">Baja (Opcional)</option>
+											</select>
+										</div>
+
+										<!-- Contexto del Reto -->
+										<div>
+											<span
+												class="text-secondary fw-bold text-uppercase d-block mb-2"
+												style="font-size: 0.65rem;">Contexto ETHAZI</span>
+											<div class="d-flex justify-content-between">
+												<div>
+													<small class="text-secondary d-block"
+														style="font-size: 0.65rem;">Equipo</small> <span
+														class="fw-medium text-body-emphasis small"
+														th:text="${equipo != null ? equipo.nombre : 'Equipo'}">Equipo</span>
+												</div>
+												<div class="text-end">
+													<small class="text-secondary d-block"
+														style="font-size: 0.65rem;">Ciclo</small> <span
+														class="fw-medium text-body-emphasis small">DAW 2º</span>
+												</div>
+											</div>
+										</div>
+
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<div
+						class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
+						<button type="button"
+							class="btn btn-outline-secondary fw-medium rounded-pill px-4"
+							data-bs-dismiss="modal">Cancelar</button>
+						<button type="submit" id="btnSubmitModalTarea"
+							class="btn btn-primary fw-medium rounded-pill px-4">Guardar
+							tarea</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

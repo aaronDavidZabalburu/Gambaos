@@ -1,3 +1,52 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:466bb672f8e89205318a181bfbde3f21b28b23adc5796f9b5015ce4acba77e24
-size 259
+package com.gambaos.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    private final CustomOAuth2UserService customOAuth2UserService;
+
+    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService) {
+        this.customOAuth2UserService = customOAuth2UserService;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**", "/api/soporte/acceso", "/h2-console/**").permitAll()
+                .requestMatchers("/profesor/**").hasRole("PROFESOR")
+                .requestMatchers("/equipos/**").hasRole("ALUMNO")
+                .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
+                .requestMatchers(HttpMethod.POST, "/tareas/**").hasRole("ALUMNO")
+                .requestMatchers("/tareas/**").hasRole("ALUMNO")
+                .requestMatchers("/tablero/**", "/resumen/**", "/perfil/**").hasAnyRole("ALUMNO", "PROFESOR")
+                .anyRequest().authenticated()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
+                .defaultSuccessUrl("/tablero", true)
+                .failureUrl("/login?error")
+            )
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            )
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+
+        return http.build();
+    }
+}

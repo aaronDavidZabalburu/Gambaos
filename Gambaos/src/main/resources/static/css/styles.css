@@ -1,3 +1,367 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:f9a381185441eedf7ce72463e398267820329d94fe7cfa95407cc4b5fab27812
-size 8614
+/* ==========================================================================
+   ESTILOS ESPECÍFICOS DE LOGIN
+   ========================================================================== */
+   :root {
+    --bs-body-font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.login-body {
+    background-color: var(--bs-gray-100);
+    overflow-x: hidden;
+}
+
+[data-bs-theme="dark"] .login-body {
+    background-color: var(--bs-gray-900);
+}
+
+/* Efectos visuales de fondo (Rombos/Diamantes) */
+.bg-diamonds {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.diamond {
+    position: absolute;
+    border: 3px solid;
+    border-radius: 30px;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    opacity: 0.6;
+}
+
+.diamond i {
+    transform: rotate(-45deg);
+    font-size: 4rem;
+    opacity: 0.8;
+}
+
+.diamond.d1 {
+    width: 280px; height: 280px;
+    border-color: #b5e4eb; color: #b5e4eb;
+    top: 15%; left: 8%;
+}
+.diamond.d2 {
+    width: 220px; height: 220px;
+    border-color: #f7d1b3; color: #f7d1b3;
+    top: 25%; right: 12%;
+}
+.diamond.d3 {
+    width: 260px; height: 260px;
+    border-color: #dfc7f3; color: #dfc7f3;
+    bottom: 8%; left: 15%;
+}
+.diamond.d4 {
+    width: 240px; height: 240px;
+    border-color: #bcc3e6; color: #bcc3e6;
+    bottom: 5%; right: 15%;
+}
+
+/* Inputs del formulario de login */
+.group-custom .input-group-text,
+.group-custom .form-control {
+    border-color: var(--bs-border-color);
+}
+.group-custom .form-control:focus {
+    box-shadow: none;
+    border-color: var(--bs-border-color);
+}
+.group-custom:focus-within {
+    box-shadow: 0 0 0 0.25rem rgba(26, 64, 102, 0.15);
+    border-radius: var(--bs-border-radius);
+}
+.group-custom:focus-within .input-group-text,
+.group-custom:focus-within .form-control {
+    border-color: #1a4066;
+}
+
+.btn-login-main {
+    background-color: #1a4066;
+    border-color: #1a4066;
+}
+.btn-login-main:hover {
+    background-color: #12304f;
+    border-color: #12304f;
+}
+
+/* ==========================================================================
+   ESTRUCTURA PRINCIPAL (SIDEBAR Y CONTENIDO)
+   ========================================================================== */
+.app-layout {
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+}
+
+.app-sidebar {
+    width: 70px;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.app-main {
+    flex-grow: 1;
+    min-width: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-topbar {
+    height: 60px;
+    flex-shrink: 0;
+}
+
+.app-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hover-bg:hover {
+    background-color: var(--bs-tertiary-bg);
+}
+
+/* ==========================================================================
+   TABLERO KANBAN (4 FASES DEL CONTRATO COMPARTIDO)
+   ========================================================================== */
+.kanban-board {
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.kanban-column,
+.columna-kanban {
+    flex: 1 1 0;
+    min-width: 280px;
+    min-height: 0;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.columna-tareas {
+    min-height: 0;
+}
+
+.kanban-column.drag-over {
+    outline: 2px dashed var(--bs-primary);
+    outline-offset: -4px;
+}
+
+/* Puntos indicadores por fase */
+.indicator-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.dot-pendiente  { background-color: #94a3b8; }
+.dot-en-proceso { background-color: #2563eb; }
+.dot-bloqueado  { background-color: #dc2626; }
+.dot-finalizado { background-color: #10b981; }
+
+/* Tarjetas: color de acento por fase, hover, selección y rebote */
+.tarea-card { --fase-color: #6c757d; }
+.tarea-card[data-fase-color="PENDIENTE"]  { --fase-color: #64748b; }
+.tarea-card[data-fase-color="EN PROCESO"] { --fase-color: #2563eb; }
+.tarea-card[data-fase-color="BLOQUEADO"]  { --fase-color: #dc2626; }
+.tarea-card[data-fase-color="FINALIZADO"] { --fase-color: #10b981; }
+
+.kanban-column .tarea-card {
+    cursor: grab;
+    border-left: 4px solid var(--fase-color) !important;
+    transition: transform .2s ease-in-out, box-shadow .2s ease-in-out, border-color .2s ease;
+}
+.tarea-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important;
+}
+.tarea-card:active {
+    cursor: grabbing;
+}
+.tarea-card.dragging {
+    opacity: 0.45;
+}
+.tarea-card.selected {
+    outline: 2px solid var(--fase-color);
+    outline-offset: 0;
+}
+
+@keyframes rebote {
+    0%   { transform: translateY(-14px) scale(1.03); }
+    45%  { transform: translateY(0) scale(.98); }
+    70%  { transform: translateY(-4px) scale(1.01); }
+    100% { transform: translateY(0) scale(1); }
+}
+.tarea-card.just-dropped {
+    animation: rebote .4s ease-out;
+}
+
+/* Prioridades y utilidades */
+.text-prio-alta  { color: #dc3545; }
+.text-prio-media { color: #fd7e14; }
+.text-prio-baja  { color: #198754; }
+
+.border-dashed {
+    border-style: dashed !important;
+}
+
+/* ==========================================================================
+   PANTALLA DE CARGA · GAMBAOS
+   ========================================================================== */
+.gambaos-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bs-body-bg);
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.gambaos-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gambaos-loader__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    user-select: none;
+}
+
+.gambaos-loader__icon-wrap {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 4.25rem;
+    --fa-animation-duration: 1.4s;
+}
+
+.gambaos-loader__brand {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.22em;
+    color: var(--bs-emphasis-color);
+    margin-bottom: 0.35rem;
+}
+
+.gambaos-loader__text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    margin-bottom: 1rem;
+}
+
+.gambaos-loader__bar {
+    width: 180px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--bs-border-color);
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.gambaos-loader__bar-fill {
+    display: block;
+    width: 45%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff0000, #224A70);
+    animation: gambaosSlide 1.2s ease-in-out infinite;
+}
+
+.gambaos-loader__sub {
+    font-size: 0.72rem;
+    color: var(--bs-secondary-color);
+    opacity: 0.75;
+}
+
+@keyframes gambaosSlide {
+    0%   { transform: translateX(-110%); }
+    100% { transform: translateX(260%); }
+}
+
+/* ==========================================================================
+   ONBOARDING DE EQUIPOS Y CHIP DE INVITACIÓN (MATERIAL 3 TONAL)
+   ========================================================================== */
+:root {
+    --m3-surface-bg: #f4f7fb;
+    --m3-surface-card: #ffffff;
+    --m3-surface-tonal: #e8f0fe;
+    --m3-on-tonal: #1d4ed8;
+    --m3-chip-bg: #e6f4ea;
+    --m3-chip-text: #137333;
+    --m3-border-subtle: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] {
+    --m3-surface-bg: #0b1120;
+    --m3-surface-card: #162033;
+    --m3-surface-tonal: #1e2d4a;
+    --m3-on-tonal: #93c5fd;
+    --m3-chip-bg: #122c24;
+    --m3-chip-text: #6ee7b7;
+    --m3-border-subtle: #263245;
+}
+
+.onboarding-surface {
+    background-color: var(--m3-surface-bg);
+}
+
+.onboarding-card {
+    background-color: var(--m3-surface-card);
+    border: 1px solid var(--m3-border-subtle);
+    border-radius: 22px !important;
+}
+
+.onboarding-chip {
+    background-color: var(--m3-surface-tonal) !important;
+    color: var(--m3-on-tonal) !important;
+    font-size: 0.78rem;
+}
+
+.onboarding-account-pill {
+    background-color: var(--m3-surface-card);
+    border: 1px solid var(--m3-border-subtle);
+}
+
+.onboarding-icon-box {
+    width: 48px;
+    height: 48px;
+}
+
+.onboarding-icon-primary {
+    background-color: var(--m3-surface-tonal);
+    color: var(--m3-on-tonal);
+}
+
+.onboarding-icon-tonal {
+    background-color: var(--m3-chip-bg);
+    color: var(--m3-chip-text);
+}
+
+.btn-copiar-codigo {
+    background-color: var(--m3-surface-tonal);
+    color: var(--m3-on-tonal);
+    border: 1px solid transparent;
+    font-size: 0.75rem;
+    transition: opacity 0.15s ease;
+}
+
+.btn-copiar-codigo:hover {
+    opacity: 0.88;
+}

@@ -1,3 +1,144 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6cc09df2a201438cceddf761f8d73d8d23d8e044f720e0002240d1798c375ab9
-size 4586
+/* ==========================================================================
+   GAMBAOS - MODO OSCURO TOTAL (4 FASES ALINEADAS)
+   ========================================================================== */
+
+html[data-bs-theme="dark"],
+html[data-bs-theme="dark"] body {
+    background-color: #0b1120 !important;
+    color: #f8fafc !important;
+}
+
+/* 1. Contenedores principales */
+html[data-bs-theme="dark"] .app-layout,
+html[data-bs-theme="dark"] .app-main,
+html[data-bs-theme="dark"] .app-content,
+html[data-bs-theme="dark"] main,
+html[data-bs-theme="dark"] .tablero-bg,
+html[data-bs-theme="dark"] .tablero-header,
+html[data-bs-theme="dark"] .kanban-board,
+html[data-bs-theme="dark"] .columna-tareas {
+    background-color: #0b1120 !important;
+    background: #0b1120 !important;
+    color: #f8fafc !important;
+}
+
+/* 2. Barra superior, Sidebar y Barra inferior */
+html[data-bs-theme="dark"] header,
+html[data-bs-theme="dark"] aside,
+html[data-bs-theme="dark"] footer,
+html[data-bs-theme="dark"] .app-topbar,
+html[data-bs-theme="dark"] .app-sidebar,
+html[data-bs-theme="dark"] .action-bar-bg {
+    background-color: #111827 !important;
+    background: #111827 !important;
+    border-color: #263245 !important;
+    color: #f8fafc !important;
+}
+
+/* 3. Columnas Kanban por fase */
+html[data-bs-theme="dark"] section.columna-kanban,
+html[data-bs-theme="dark"] .columna-kanban {
+    background-color: #151d2e !important;
+    background: #151d2e !important;
+    border: 1px solid #263245 !important;
+}
+
+html[data-bs-theme="dark"] .columna-kanban.col-en-proceso {
+    background: linear-gradient(180deg, #13254c 0%, #0f172a 100%) !important;
+    border-color: #1e3a8a !important;
+}
+
+html[data-bs-theme="dark"] .columna-kanban.col-bloqueado {
+    background: linear-gradient(180deg, #3b131e 0%, #0f172a 100%) !important;
+    border-color: #7f1d1d !important;
+}
+
+html[data-bs-theme="dark"] .columna-kanban.col-finalizado {
+    background: linear-gradient(180deg, #0c2e27 0%, #0f172a 100%) !important;
+    border-color: #065f46 !important;
+}
+
+/* 4. Tarjetas de tarea */
+html[data-bs-theme="dark"] .tarea-card,
+html[data-bs-theme="dark"] .tarjeta-kanban,
+html[data-bs-theme="dark"] .card {
+    background-color: #1b2436 !important;
+    background: #1b2436 !important;
+    border: 1px solid #2e3b52 !important;
+    color: #f8fafc !important;
+}
+
+/* 5. Textos y bordes en modo oscuro */
+html[data-bs-theme="dark"] * {
+    border-color: #2b384e !important;
+}
+
+html[data-bs-theme="dark"] h1,
+html[data-bs-theme="dark"] h2,
+html[data-bs-theme="dark"] h3,
+html[data-bs-theme="dark"] h4,
+html[data-bs-theme="dark"] h5,
+html[data-bs-theme="dark"] h6,
+html[data-bs-theme="dark"] span,
+html[data-bs-theme="dark"] strong,
+html[data-bs-theme="dark"] a,
+html[data-bs-theme="dark"] button,
+html[data-bs-theme="dark"] label,
+html[data-bs-theme="dark"] .text-dark,
+html[data-bs-theme="dark"] .tarea-titulo {
+    color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] p,
+html[data-bs-theme="dark"] small,
+html[data-bs-theme="dark"] .text-secondary,
+html[data-bs-theme="dark"] .text-muted {
+    color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .text-primary { color: #60a5fa !important; }
+html[data-bs-theme="dark"] .text-danger,
+html[data-bs-theme="dark"] .text-prio-alta { color: #f87171 !important; }
+html[data-bs-theme="dark"] .text-warning,
+html[data-bs-theme="dark"] .text-prio-media { color: #fbbf24 !important; }
+html[data-bs-theme="dark"] .text-success,
+html[data-bs-theme="dark"] .text-prio-baja { color: #34d399 !important; }
+
+html[data-bs-theme="dark"] .btn-primary {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-danger {
+    border-color: #ef4444 !important;
+    color: #f87171 !important;
+}
+
+/* 6. Badges, inputs y modales */
+html[data-bs-theme="dark"] .badge,
+html[data-bs-theme="dark"] .bg-light,
+html[data-bs-theme="dark"] .bg-white,
+html[data-bs-theme="dark"] .bg-body,
+html[data-bs-theme="dark"] .dropdown-toggle {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .input-group,
+html[data-bs-theme="dark"] input,
+html[data-bs-theme="dark"] textarea,
+html[data-bs-theme="dark"] select {
+    background-color: #0b1120 !important;
+    color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .dropdown-menu,
+html[data-bs-theme="dark"] .modal-content {
+    background-color: #182032 !important;
+    color: #f8fafc !important;
+}
+
+html[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}

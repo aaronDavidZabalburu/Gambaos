@@ -1,3 +1,39 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:eac45dc8ce44c4111f506d005cea49f2be80fa7cde2fa26f02ca9f1ca7534ead
-size 1175
+services:
+  gambaos-db:
+    image: mysql:8.0
+    container_name: gambaos_mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_gambaos_2026}
+      MYSQL_DATABASE: ${DB_NAME:-gambaos_db}
+      MYSQL_USER: ${DB_USER:-gambaos_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-gambaos_pass_2026}
+    volumes:
+      - gambaos_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gambaos-app:
+    build: .
+    container_name: gambaos_app
+    restart: unless-stopped
+    depends_on:
+      gambaos-db:
+         condition: service_healthy
+    ports:
+       - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://gambaos-db:3306/gambaos_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USER: ${DB_USER:-gambaos_user}
+      DB_PASSWORD: ${DB_PASSWORD:-gambaos_pass_2026}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+
+volumes:
+  gambaos_mysql_data:

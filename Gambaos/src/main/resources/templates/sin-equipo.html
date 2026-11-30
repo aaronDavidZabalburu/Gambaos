@@ -1,3 +1,148 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:fda296cf74a228ae5d8a19395003b8b5e3b5e7e7044bb11ee4a3217062fca35d
-size 5721
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Gambaos · Configura tu equipo</title>
+</head>
+<body>
+
+	<main
+		class="app-content onboarding-surface d-flex flex-column align-items-center overflow-y-auto px-3 px-md-4 py-4 py-md-5">
+
+		<div class="w-100 my-auto" style="max-width: 920px;">
+
+			<!-- Cabecera de bienvenida -->
+			<div class="text-center mb-4">
+				<span
+					class="badge rounded-pill onboarding-chip px-3 py-2 fw-medium mb-3 d-inline-flex align-items-center gap-2">
+					<i class="bi bi-stars"></i> Primer paso · Configuración de equipo
+				</span>
+				<h2 class="h3 fw-bold text-body-emphasis mb-2">Bienvenido a
+					Gambaos</h2>
+				<p class="text-secondary mb-3 mx-auto" style="max-width: 560px;">
+					Todavía no perteneces a ningún equipo del reto. Crea un nuevo
+					tablero para tu grupo o introduce el código de invitación que te
+					haya compartido un compañero.</p>
+				<div
+					class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill onboarding-account-pill"
+					th:if="${usuario != null and usuario.email != null}">
+					<i class="bi bi-envelope text-secondary small"></i> <span
+						class="small font-monospace text-body-emphasis"
+						th:text="${usuario.email}">alumno@zabalburu.org</span> <span
+						class="badge rounded-pill bg-primary bg-opacity-10 text-primary"
+						style="font-size: 0.65rem;">ALUMNO</span>
+				</div>
+			</div>
+
+			<!-- Dos tarjetas de acción en paralelo -->
+			<div class="row g-4 align-items-stretch">
+
+				<!-- Opción 1: Crear nuevo equipo -->
+				<div class="col-12 col-lg-6">
+					<section class="card onboarding-card h-100 rounded-4 p-4">
+						<div class="card-body p-0 d-flex flex-column">
+							<div class="d-flex align-items-center gap-3 mb-3">
+								<div
+									class="onboarding-icon-box onboarding-icon-primary rounded-4 d-flex align-items-center justify-content-center flex-shrink-0">
+									<i class="bi bi-kanban fs-4"></i>
+								</div>
+								<div>
+									<h3 class="h5 fw-semibold text-body-emphasis mb-0">Crear
+										nuevo equipo</h3>
+									<small class="text-secondary">Genera tu tablero Kanban
+										y un código para tu grupo</small>
+								</div>
+							</div>
+
+							<form th:action="@{/equipos/crear}" method="post"
+								class="d-flex flex-column gap-3 flex-grow-1 mt-2"
+								onsubmit="window.GambaosLoader?.show('Creando equipo y tablero...')">
+								<div>
+									<label for="nombreEquipo"
+										class="form-label small fw-semibold text-body-emphasis mb-1">
+										Nombre del equipo * </label> <input type="text" id="nombreEquipo"
+										name="nombre" required maxlength="100"
+										th:value="${nombrePrevio}"
+										class="form-control rounded-pill px-3 py-2"
+										placeholder="Ej: DAW2-EquipoAlfa">
+								</div>
+
+								<div>
+									<label for="repositorioUrl"
+										class="form-label small fw-semibold text-body-emphasis mb-1">
+										URL del repositorio GitHub * </label> <input type="url"
+										id="repositorioUrl" name="repositorioUrl" required
+										maxlength="255" th:value="${repoPrevio}"
+										class="form-control rounded-pill px-3 py-2"
+										placeholder="https://github.com/usuario/repositorio">
+									<div class="form-text small text-secondary ps-2">Será el
+										enlace visible para el profesorado desde el panel docente.</div>
+								</div>
+
+								<div class="mt-auto pt-2">
+									<button type="submit"
+										class="btn btn-primary w-100 rounded-pill py-2 fw-semibold">
+										<i class="bi bi-plus-circle me-1"></i> Crear equipo y abrir
+										tablero
+									</button>
+								</div>
+							</form>
+						</div>
+					</section>
+				</div>
+
+				<!-- Opción 2: Unirse con código -->
+				<div class="col-12 col-lg-6">
+					<section class="card onboarding-card h-100 rounded-4 p-4">
+						<div class="card-body p-0 d-flex flex-column">
+							<div class="d-flex align-items-center gap-3 mb-3">
+								<div
+									class="onboarding-icon-box onboarding-icon-tonal rounded-4 d-flex align-items-center justify-content-center flex-shrink-0">
+									<i class="bi bi-key fs-4"></i>
+								</div>
+								<div>
+									<h3 class="h5 fw-semibold text-body-emphasis mb-0">Unirme
+										con código</h3>
+									<small class="text-secondary">Accede directamente al
+										tablero de tu equipo</small>
+								</div>
+							</div>
+
+							<p class="text-secondary small mb-3 mt-1">
+								Pide a cualquier integrante de tu grupo el código de invitación
+								de 8 caracteres (formato <span
+									class="font-monospace fw-semibold">GMB-XXXX</span>) e
+								introdúcelo aquí.
+							</p>
+
+							<form th:action="@{/equipos/unirse}" method="post"
+								class="d-flex flex-column gap-3 flex-grow-1"
+								onsubmit="window.GambaosLoader?.show('Uniéndote al equipo...')">
+								<div>
+									<label for="codigoInvitacion"
+										class="form-label small fw-semibold text-body-emphasis mb-1">
+										Código de invitación * </label> <input type="text"
+										id="codigoInvitacion" name="codigoInvitacion" required
+										maxlength="20" th:value="${codigoPrevio}"
+										class="form-control rounded-pill px-3 py-2 font-monospace text-uppercase"
+										placeholder="GMB-4829" autocomplete="off">
+								</div>
+
+								<div class="mt-auto pt-2">
+									<button type="submit"
+										class="btn btn-outline-primary w-100 rounded-pill py-2 fw-semibold">
+										<i class="bi bi-box-arrow-in-right me-1"></i> Unirme al equipo
+									</button>
+								</div>
+							</form>
+						</div>
+					</section>
+				</div>
+
+			</div>
+		</div>
+
+	</main>
+
+</body>
+</html>

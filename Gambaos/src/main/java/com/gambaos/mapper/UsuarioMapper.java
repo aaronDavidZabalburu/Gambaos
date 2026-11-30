@@ -1,3 +1,20 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:f62a9b644b5900827a185b952148cf6de967ca05a59d8dc70e8963e378774a90
-size 461
+package com.gambaos.mapper;
+
+import com.gambaos.domain.Usuario;
+import com.gambaos.dto.response.UsuarioPublicoDTO;
+
+public class UsuarioMapper {
+	
+	private UsuarioMapper() {}
+
+	public static UsuarioPublicoDTO toPublicoDTO(Usuario usuario) {
+        if (usuario == null) {
+            return null;
+        }
+        return new UsuarioPublicoDTO(
+            usuario.getId(),
+            usuario.getNombre(),
+            usuario.getAvatarUrl()
+        );
+    }
+}

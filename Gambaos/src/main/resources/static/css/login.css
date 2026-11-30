@@ -1,3 +1,259 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:66fc6862153596236ec4fd0eb5fc18f8a9dadd1d5cdd5292f10054931de1fc54
-size 6104
+/* =========================================================
+   GAMBAOS - LOGIN INSTITUCIONAL ZABALBURU IKASTETXEA
+   Ubicación: src/main/resources/static/css/login.css
+   ========================================================= */
+
+:root {
+    --bg-login: #f8fafc;
+    --card-bg: #ffffff;
+    --card-header-bg: #f1f5f9;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --btn-zabalburu: #1d4e78;
+    --btn-zabalburu-hover: #153b5c;
+    --link-teal: #0d9488;
+}
+
+[data-bs-theme="dark"] {
+    --bg-login: #0f172a;
+    --card-bg: #1e293b;
+    --card-header-bg: #162032;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+}
+
+body {
+    background-color: var(--bg-login);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    position: relative;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* --- FONDO GEOMÉTRICO (Rombos suaves estilo Zabalburu) --- */
+.bg-shapes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.diamond {
+    position: absolute;
+    border-radius: 28px;
+    transform: rotate(45deg);
+    border: 6px solid;
+    opacity: 0.22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.diamond i {
+    transform: rotate(-45deg);
+    font-size: 3.5rem;
+}
+
+/* Posiciones de los rombos de fondo */
+.d-top    { width: 220px; height: 220px; top: 11%; left: 50%; margin-left: -110px; border-color: #94a3b8; color: #94a3b8; }
+.d-left   { width: 200px; height: 200px; top: 26%; left: 8%; border-color: #38bdf8; color: #38bdf8; }
+.d-right  { width: 210px; height: 210px; top: 36%; right: 8%; border-color: #fb923c; color: #fb923c; }
+.d-bleft1 { width: 170px; height: 170px; bottom: 13%; left: 9%; border-color: #f59e0b; color: #f59e0b; }
+.d-bleft2 { width: 190px; height: 190px; bottom: 20%; left: 20%; border-color: #a855f7; color: #a855f7; }
+.d-bcenter{ width: 220px; height: 220px; bottom: 14%; left: 50%; margin-left: -110px; border-color: #10b981; color: #10b981; }
+.d-bright { width: 190px; height: 190px; bottom: 20%; right: 10%; border-color: #6366f1; color: #6366f1; }
+
+/* --- BARRA SUPERIOR --- */
+.top-bar {
+    position: relative;
+    z-index: 2;
+}
+
+.badge-ethazi {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+[data-bs-theme="dark"] .badge-ethazi {
+    background-color: rgba(22, 101, 52, 0.3);
+    color: #4ade80;
+    border-color: #166534;
+}
+
+.lang-switch {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 2px;
+    display: inline-flex;
+}
+
+.lang-btn {
+    border: none;
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.lang-btn.active {
+    background-color: #f1f5f9;
+    color: #1d4e78;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+
+[data-bs-theme="dark"] .lang-btn.active {
+    background-color: #334155;
+    color: #ffffff;
+}
+
+.btn-theme-toggle {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* --- TARJETA CENTRAL DE LOGIN --- */
+.login-wrapper {
+    position: relative;
+    z-index: 2;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.zabalburu-title {
+    color: #1d4e78;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+[data-bs-theme="dark"] .zabalburu-title {
+    color: #60a5fa;
+}
+
+.reto-subtitle {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #475569;
+}
+
+[data-bs-theme="dark"] .reto-subtitle {
+    color: #94a3b8;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 390px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px -5px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+}
+
+.login-card-header {
+    background-color: var(--card-header-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1.1rem 1.5rem;
+    text-align: center;
+}
+
+.login-card-body {
+    padding: 1.75rem 2rem 2rem;
+}
+
+.form-label-inst {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.35rem;
+}
+
+.input-group-inst .input-group-text {
+    background-color: transparent;
+    border-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.input-group-inst .form-control {
+    background-color: transparent;
+    border-color: var(--border-color);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+}
+
+.input-group-inst .form-control:focus {
+    box-shadow: none;
+    border-color: var(--btn-zabalburu);
+}
+
+.btn-login-submit {
+    background-color: var(--btn-zabalburu);
+    border-color: var(--btn-zabalburu);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.6rem;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-login-submit:hover {
+    background-color: var(--btn-zabalburu-hover);
+    border-color: var(--btn-zabalburu-hover);
+    color: #ffffff;
+}
+
+.link-inst {
+    color: var(--link-teal);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.link-inst:hover {
+    text-decoration: underline;
+    color: #0f766e;
+}
+
+/* --- PIE DE PÁGINA --- */
+.login-footer {
+    position: relative;
+    z-index: 2;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+[data-bs-theme="dark"] .login-footer {
+    background-color: rgba(15, 23, 42, 0.6);
+}

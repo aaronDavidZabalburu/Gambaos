@@ -1,3 +1,12 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:f6f03ac09f10b0afdc9bfabe7d25f708a9989e08690ec92cece9d7425bf6bbcf
-size 306
+package com.gambaos.dto.response;
+
+import com.gambaos.domain.enums.PrioridadTarea;
+
+public record TareaKanbanDTO(Long id,
+        String titulo,
+        String descripcion,
+        PrioridadTarea prioridad,
+        String fase,
+        UsuarioPublicoDTO responsable,
+        UsuarioPublicoDTO creador) {
+}

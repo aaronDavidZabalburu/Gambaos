@@ -1,3 +1,17 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:b196ce4c073afd99093849e72777299a113d5392e9e6b0483b79b183ad80182a
-size 406
+spring:
+  thymeleaf:
+    cache: true
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gambaos_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+logging:
+  level:
+    com.gambaos: INFO
+    org.hibernate.SQL: ERROR
