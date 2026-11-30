@@ -1,252 +1,554 @@
-/* =====================================================================
-   GAMBAOS · script.js  (Vanilla JS orientado a objetos)
-   Ruta: src/main/resources/static/js/script.js
-   ===================================================================== */
-'use strict';
+document.addEventListener('DOMContentLoaded', () => {
 
-const STORAGE = Object.freeze({ TEMA: 'gambaos.tema', MIS_TAREAS: 'gambaos.misTareas' });
-const FASES_CON_NOTA = new Set(['BLOQUEADO', 'FINALIZADO']);
+    /* =========================================================
+     * 1. TEMA OSCURO/CLARO UNIFICADO (login + layout)
+     * ========================================================= */
+    const html = document.documentElement;
+    const configBotonesTema = [
+        { id: 'btnTemaLogin', moon: 'bi-moon-fill', sun: 'bi-sun-fill' },
+        { id: 'btnTemaGeneral', moon: 'bi-moon', sun: 'bi-sun' }
+    ];
 
-/** localStorage tolerante a fallos (modo privado, cookies bloqueadas...). */
-class Almacen {
-    static leer(clave) { try { return localStorage.getItem(clave); } catch { return null; } }
-    static guardar(clave, valor) { try { localStorage.setItem(clave, valor); } catch { /* ignorar */ } }
-}
-
-/** Modo oscuro / claro (Bootstrap 5.3 usa data-bs-theme en <html>). */
-class GestorTema {
-    constructor(boton) {
-        if (!boton) return;
-        this.boton = boton;
-        this.icono = boton.querySelector('[data-tema-icono]');
-        this.html = document.documentElement;
-        this.pintar(this.actual);
-        boton.addEventListener('click', () => this.alternar());
-    }
-    get actual() { return this.html.getAttribute('data-bs-theme') || 'dark'; }
-    alternar() {
-        const siguiente = this.actual === 'dark' ? 'light' : 'dark';
-        Almacen.guardar(STORAGE.TEMA, siguiente);
-        this.pintar(siguiente);
-    }
-    pintar(tema) {
-        this.html.setAttribute('data-bs-theme', tema);
-        if (this.icono) this.icono.className = tema === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-        this.boton.setAttribute('aria-label', tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-    }
-}
-
-/** Avatares: imagen del responsable o, si falla/no existe, sus iniciales. */
-class Avatar {
-    static iniciales(nombre = '') {
-        const partes = nombre.trim().split(/\s+/).filter(Boolean);
-        if (!partes.length) return '?';
-        return (partes[0][0] + (partes[1]?.[0] ?? '')).toUpperCase();
-    }
-    static hidratar(raiz = document) {
-        raiz.querySelectorAll('.avatar').forEach(el => {
-            const nombre = el.dataset.nombre ?? '';
-            const img = el.querySelector('img');
-            const mostrarIniciales = () => { el.textContent = Avatar.iniciales(nombre); };
-            if (!img) return mostrarIniciales();
-            img.addEventListener('error', mostrarIniciales, { once: true });
-            if (img.complete && img.naturalWidth === 0) mostrarIniciales();
+    function pintarIconosTema(tema) {
+        configBotonesTema.forEach(({ id, moon, sun }) => {
+            const icon = document.getElementById(id)?.querySelector('i');
+            if (!icon) return;
+            icon.classList.remove(moon, sun);
+            icon.classList.add(tema === 'dark' ? sun : moon);
         });
     }
-}
 
-/** Lee los data-* de una tarjeta. */
-class TareaDatos {
-    static desdeCard(card) {
-        const d = card.dataset;
-        return {
-            id: d.id ?? '',
-            titulo: d.titulo ?? '',
-            descripcion: d.descripcion ?? '',
-            prioridad: d.prioridad ?? 'MEDIA',
-            fase: d.fase ?? 'PENDIENTE',
-            responsableId: d.responsableId ?? ''
-        };
+    function aplicarTema(tema) {
+        html.setAttribute('data-bs-theme', tema);
+        localStorage.setItem('gambaos.tema', tema);
+        pintarIconosTema(tema);
     }
-}
 
-/** Botón "Mis tareas": oculta las tarjetas cuyo responsable no es el usuario actual. */
-class FiltroMisTareas {
-    constructor(boton, usuario, alCambiar) {
-        this.boton = boton;
-        this.usuario = usuario;
-        this.alCambiar = alCambiar;
-        this.activo = Almacen.leer(STORAGE.MIS_TAREAS) === '1';
-        if (!boton) return;
-        boton.addEventListener('click', () => this.alternar());
-        this.aplicar();
-    }
-    alternar() {
-        this.activo = !this.activo;
-        Almacen.guardar(STORAGE.MIS_TAREAS, this.activo ? '1' : '0');
-        this.aplicar();
-    }
-    aplicar() {
-        this.boton.setAttribute('aria-pressed', String(this.activo));
-        document.querySelectorAll('.tarea-card').forEach(card => {
-            const ocultar = this.activo && card.dataset.responsable !== this.usuario;
-            card.classList.toggle('is-filtered', ocultar);
+    pintarIconosTema(html.getAttribute('data-bs-theme') || 'light');
+    configBotonesTema.forEach(({ id }) => {
+        document.getElementById(id)?.addEventListener('click', () => {
+            const esOscuro = html.getAttribute('data-bs-theme') === 'dark';
+            aplicarTema(esOscuro ? 'light' : 'dark');
         });
-        this.alCambiar?.();
-    }
-}
+    });
 
-/** Formulario de tarea: selector de fase + nota técnica condicional. */
-class FormularioTarea {
-    constructor(form) {
-        this.form = form;
-        this.nota = form.elements.namedItem('notaTecnica');
-        this.notaWrap = form.querySelector('[data-nota-wrap]');
-        this.botonGuardar = form.querySelector('[data-guardar]');
-        this.etiquetaGuardar = form.querySelector('[data-guardar-label]');
+    /* =========================================================
+     * Referencias del tablero (si no existe, salimos)
+     * ========================================================= */
+    const modalEl = document.getElementById('modalTarea');
+    if (!modalEl && document.querySelectorAll('.kanban-column').length === 0) return;
 
-        form.querySelectorAll('input[name="fase"]').forEach(radio =>
-            radio.addEventListener('change', () => this.sincronizarNota()));
-        this.nota.addEventListener('input', () => this.nota.setCustomValidity(''));
-        form.addEventListener('submit', ev => this.alEnviar(ev));
-        this.sincronizarNota();
-    }
+    const body = document.body;
+    const esProfesor = body.dataset.esProfesor === 'true';
+    const tablero = document.querySelector('.kanban-board');
+    const selectedTaskTitle = document.getElementById('selectedTaskTitle');
+    const selectedTaskId = document.getElementById('selectedTaskId');
+    const btnEditarGlobal = document.getElementById('btnEditarGlobal');
+    const formEliminarGlobal = document.getElementById('formEliminarGlobal');
 
-    get fase() { return this.form.elements.namedItem('fase').value; }
-    set fase(valor) { this.form.elements.namedItem('fase').value = valor; this.sincronizarNota(); }
-    get requiereNota() { return FASES_CON_NOTA.has(this.fase); }
+    const formTarea = document.getElementById('formTarea');
+    const tareaId = document.getElementById('tareaId');
+    const titulo = document.getElementById('titulo');
+    const tituloContador = document.getElementById('tituloContador');
+    const descripcion = document.getElementById('descripcion');
+    const prioridad = document.getElementById('prioridad');
+    const responsableId = document.getElementById('responsableId');
+    const btnAsignarmeAMi = document.getElementById('btnAsignarmeAMi');
+    const fase = document.getElementById('fase');
+    const notaTecnica = document.getElementById('notaTecnica');
+    const bloqueNotaTecnica = document.getElementById('bloqueNotaTecnica');
+    const modalTituloTexto = document.getElementById('modalTareaTituloTexto');
+    const modalSubtitulo = document.getElementById('modalTareaSubtitulo');
 
-    /** BLOQUEADO / FINALIZADO => textarea habilitado y obligatorio. */
-    sincronizarNota() {
-        const requiere = this.requiereNota;
-        this.nota.disabled = !requiere;      // un campo disabled no se envía
-        this.nota.required = requiere;
-        this.notaWrap.classList.toggle('is-required', requiere);
-        if (!requiere) {
-            this.nota.value = '';
-            this.nota.setCustomValidity('');
+    const FASES_CON_NOTA = ['BLOQUEADO', 'FINALIZADO'];
+    let movimientoPendiente = null;
+
+    function actualizarContadorTitulo() {
+        if (titulo && tituloContador) {
+            tituloContador.textContent = `${titulo.value.length}/100`;
         }
     }
 
-    alEnviar(ev) {
-        // Evita que cuente una nota formada solo por espacios.
-        const vacia = this.requiereNota && !this.nota.value.trim();
-        this.nota.setCustomValidity(vacia ? 'La nota técnica es obligatoria en esta fase.' : '');
-        if (!this.form.checkValidity()) {
-            ev.preventDefault();
-            ev.stopPropagation();
-        } else {
-            this.botonGuardar.disabled = true;   // evita doble envío
+    if (titulo) titulo.addEventListener('input', actualizarContadorTitulo);
+
+    if (btnAsignarmeAMi && responsableId) {
+        btnAsignarmeAMi.addEventListener('click', (e) => {
+            e.preventDefault();
+            const miId = btnAsignarmeAMi.dataset.miId;
+            if (miId) responsableId.value = miId;
+        });
+    }
+
+    /* =========================================================
+     * 2. SELECCIÓN DE TARJETAS Y #actionBar
+     * ========================================================= */
+    function seleccionarTarjeta(card) {
+        document.querySelectorAll('.tarea-card.selected')
+            .forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        if (selectedTaskTitle) selectedTaskTitle.textContent = card.dataset.titulo || '';
+        if (selectedTaskId) selectedTaskId.textContent = 'DAW-' + card.dataset.id;
+
+        if (esProfesor) return;
+
+        const miId = body.dataset.usuarioId || '';
+        const esCreador = miId !== '' && card.dataset.creadorId === miId;
+        const esResponsable = miId !== '' && card.dataset.responsableId === miId;
+
+        if (btnEditarGlobal) {
+            btnEditarGlobal.disabled = !(esCreador || esResponsable);
         }
-        this.form.classList.add('was-validated');
-    }
 
-    restablecer() {
-        this.form.reset();
-        this.form.elements.namedItem('id').value = '';   // reset() no limpia hidden modificados por JS
-        this.form.classList.remove('was-validated');
-        this.botonGuardar.disabled = false;
-        this.sincronizarNota();
-    }
-
-    rellenar(d) {
-        this.restablecer();
-        const f = this.form.elements;
-        f.namedItem('id').value = d.id;
-        f.namedItem('titulo').value = d.titulo;
-        f.namedItem('descripcion').value = d.descripcion;
-        f.namedItem('prioridad').value = d.prioridad;
-        f.namedItem('responsableId').value = d.responsableId;
-        this.fase = d.fase;
-    }
-
-    preseleccionarResponsable(nombre) {
-        const select = this.form.elements.namedItem('responsableId');
-        const opcion = [...select.options].find(o => o.dataset.nombre === nombre);
-        if (opcion) select.value = opcion.value;
-    }
-
-    enfocarTitulo() { this.form.elements.namedItem('titulo').focus(); }
-    etiquetar(texto) { this.etiquetaGuardar.textContent = texto; }
-}
-
-/** Modal único para crear y editar (el modo lo decide el botón que lo abre). */
-class ModalTarea {
-    constructor(elemento, formulario, usuario) {
-        this.el = elemento;
-        this.formulario = formulario;
-        this.usuario = usuario;
-        this.titulo = elemento.querySelector('[data-modal-titulo]');
-
-        elemento.addEventListener('show.bs.modal', ev => this.alAbrir(ev));
-        elemento.addEventListener('shown.bs.modal', () => formulario.enfocarTitulo());
-        elemento.addEventListener('hidden.bs.modal', () => formulario.restablecer());
-    }
-
-    alAbrir(ev) {
-        const disparador = ev.relatedTarget;
-        const editar = disparador?.dataset.modo === 'editar';
-        this.titulo.textContent = editar ? 'Editar tarea' : 'Nueva tarea';
-        this.formulario.etiquetar(editar ? 'Guardar cambios' : 'Crear tarea');
-
-        if (editar) {
-            const card = disparador.closest('.tarea-card');
-            this.formulario.rellenar(TareaDatos.desdeCard(card));
-        } else {
-            this.formulario.restablecer();
-            if (disparador?.dataset.fase) this.formulario.fase = disparador.dataset.fase;
-            this.formulario.preseleccionarResponsable(this.usuario);
+        if (formEliminarGlobal) {
+            formEliminarGlobal.action = '/tareas/' + card.dataset.id + '/eliminar';
+            formEliminarGlobal.classList.toggle('d-none', !esCreador);
         }
     }
-}
 
-/** Orquestador de la vista del tablero. */
-class TableroKanban {
-    constructor() {
-        this.usuario = document.body.dataset.usuario ?? '';
-        this.carriles = [...document.querySelectorAll('.lane')];
+    /* =========================================================
+     * 3. MODAL ÚNICO CREAR / EDITAR (desactivado en solo lectura)
+     * ========================================================= */
+    function prepararModalNueva(faseInicial) {
+        if (!formTarea || esProfesor) return;
+        movimientoPendiente = null;
+        formTarea.reset();
+        tareaId.value = '';
+        if (modalTituloTexto) modalTituloTexto.textContent = 'Nueva tarea';
+        if (modalSubtitulo) modalSubtitulo.textContent = 'El identificador DAW se asignará al crear';
+        if (fase) fase.value = faseInicial || 'PENDIENTE';
+        if (prioridad) prioridad.value = 'MEDIA';
+        actualizarContadorTitulo();
+        aplicarReglaNota();
+    }
 
-        const modal = document.getElementById('modalTarea');
-        if (modal) new ModalTarea(modal, new FormularioTarea(modal.querySelector('form')), this.usuario);
+    function abrirModalEditar(cardParam, faseForzada) {
+        if (esProfesor || !formTarea || !modalEl) return;
+        const card = cardParam || document.querySelector('.tarea-card.selected');
+        if (!card) return;
 
-        this.filtro = new FiltroMisTareas(
-            document.getElementById('btnMisTareas'), this.usuario, () => this.actualizarContadores());
+        formTarea.reset();
+        tareaId.value = card.dataset.id || '';
+        titulo.value = card.dataset.titulo || '';
+        descripcion.value = card.dataset.descripcion || '';
+        prioridad.value = card.dataset.prioridad || 'MEDIA';
+        responsableId.value = card.dataset.responsableId || '';
+        fase.value = faseForzada || card.dataset.fase || 'PENDIENTE';
+        if (notaTecnica) {
+            notaTecnica.value = card.dataset.notaTecnica || '';
+        }
+        if (modalTituloTexto) modalTituloTexto.textContent = 'Editar tarea';
+        if (modalSubtitulo) modalSubtitulo.textContent = 'Identificador: DAW-' + card.dataset.id;
 
-        // Confirmación antes de eliminar
-        document.addEventListener('submit', ev => {
-            const form = ev.target;
-            if (form instanceof HTMLFormElement && form.dataset.confirmar && !window.confirm(form.dataset.confirmar)) {
-                ev.preventDefault();
+        actualizarContadorTitulo();
+        aplicarReglaNota();
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+    if (modalEl && !esProfesor) {
+        modalEl.addEventListener('show.bs.modal', (e) => {
+            const trigger = e.relatedTarget;
+            if (trigger && trigger.dataset.nuevaTarea === 'true') {
+                prepararModalNueva(trigger.dataset.faseInicial || 'PENDIENTE');
             }
         });
 
-        this.actualizarContadores();
-    }
-
-    actualizarContadores() {
-        this.carriles.forEach(carril => {
-            const total = carril.querySelectorAll('.tarea-card:not(.is-filtered)').length;
-            carril.querySelector('[data-count]').textContent = total;
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            const m = movimientoPendiente;
+            movimientoPendiente = null;
+            if (!m || m.guardado) return;
+            revertirMovimientoVisual(m);
         });
     }
-}
 
-/** Efecto de foco: la luz de la tarjeta sigue al cursor (variables CSS --mx / --my). */
-class Foco {
-    static activar() {
-        document.addEventListener('pointermove', ev => {
-            const card = ev.target instanceof Element ? ev.target.closest('.tarea-card') : null;
-            if (!card) return;
-            const caja = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${ev.clientX - caja.left}px`);
-            card.style.setProperty('--my', `${ev.clientY - caja.top}px`);
-        }, { passive: true });
+    /* =========================================================
+     * 4. REGLA DE NOTA TÉCNICA (BLOQUEADO / FINALIZADO)
+     * ========================================================= */
+    function exigeNota() {
+        return fase && FASES_CON_NOTA.includes(fase.value);
     }
-}
 
-document.addEventListener('DOMContentLoaded', () => {
-    new GestorTema(document.getElementById('btnTema'));
-    Avatar.hidratar();
-    Foco.activar();
-    new TableroKanban();
+    function aplicarReglaNota() {
+        if (!fase || !notaTecnica) return;
+        const requiere = exigeNota();
+        notaTecnica.disabled = !requiere;
+        notaTecnica.required = requiere;
+        if (!requiere) {
+            notaTecnica.value = '';
+            notaTecnica.classList.remove('is-invalid');
+        }
+        if (bloqueNotaTecnica) {
+            bloqueNotaTecnica.classList.toggle('border-warning', requiere);
+        }
+    }
+
+    if (fase) fase.addEventListener('change', aplicarReglaNota);
+
+    if (formTarea && !esProfesor) {
+        formTarea.addEventListener('submit', (e) => {
+            if (exigeNota() && notaTecnica.value.trim() === '') {
+                e.preventDefault();
+                notaTecnica.classList.add('is-invalid');
+                notaTecnica.focus();
+                return;
+            }
+            if (movimientoPendiente) {
+                movimientoPendiente.guardado = true;
+            }
+        });
+    }
+
+    /* =========================================================
+     * 5. CONTADORES, BUSCADOR Y FILTRO "MIS TAREAS"
+     * ========================================================= */
+    const inputBuscar = document.getElementById('inputBuscar');
+    const btnMisTareas = document.getElementById('btnMisTareas');
+    let soloMisTareas = false;
+
+    function actualizarContadores() {
+        document.querySelectorAll('.kanban-column').forEach(col => {
+            const contador = col.querySelector('[data-count]');
+            if (contador) {
+                contador.textContent = col.querySelectorAll('.tarea-card:not(.d-none)').length;
+            }
+        });
+    }
+
+    function aplicarFiltros() {
+        const texto = inputBuscar ? inputBuscar.value.trim().toLowerCase() : '';
+        const miId = body.dataset.usuarioId || '';
+
+        document.querySelectorAll('.tarea-card').forEach(card => {
+            const contenido = ((card.dataset.titulo || '') + ' ' + (card.dataset.descripcion || '') + ' ' + (card.dataset.responsable || '')).toLowerCase();
+            const coincideTexto = contenido.includes(texto);
+            const coincideUsuario = !soloMisTareas || (miId !== '' && card.dataset.responsableId === miId);
+            card.classList.toggle('d-none', !(coincideTexto && coincideUsuario));
+        });
+        actualizarContadores();
+    }
+
+    if (inputBuscar) inputBuscar.addEventListener('input', aplicarFiltros);
+
+    if (btnMisTareas) {
+        btnMisTareas.addEventListener('click', () => {
+            soloMisTareas = !soloMisTareas;
+            btnMisTareas.classList.toggle('active', soloMisTareas);
+            aplicarFiltros();
+        });
+    }
+
+    /* =========================================================
+     * 6. BITÁCORA ASÍNCRONA (fetch)
+     * ========================================================= */
+    const historialLista = document.getElementById('historialLista');
+
+    async function cargarHistorial(id) {
+        if (!historialLista) return;
+        historialLista.innerHTML = '<div class="text-center py-4 text-secondary"><small>Cargando historial...</small></div>';
+
+        try {
+            const resp = await fetch('/tareas/' + id + '/historial');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const registros = await resp.json();
+
+            historialLista.replaceChildren();
+
+            if (!Array.isArray(registros) || !registros.length) {
+                const vacio = document.createElement('div');
+                vacio.className = 'text-center py-4 text-secondary small';
+                vacio.textContent = 'Sin movimientos registrados.';
+                historialLista.appendChild(vacio);
+                return;
+            }
+
+            registros.forEach(r => {
+                const item = document.createElement('div');
+                item.className = 'border border-secondary-subtle rounded-3 p-3 bg-body-tertiary';
+
+                const cab = document.createElement('div');
+                cab.className = 'd-flex justify-content-between align-items-center mb-1 gap-2';
+
+                const badgeFase = document.createElement('span');
+                badgeFase.className = 'badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary-subtle';
+                badgeFase.textContent = r.fase;
+
+                const fechaEl = document.createElement('small');
+                fechaEl.className = 'text-secondary';
+                const fechaRaw = r.fechaEntrada || r.fecha;
+                fechaEl.textContent = fechaRaw ? new Date(fechaRaw).toLocaleString('es-ES') : '';
+
+                cab.append(badgeFase, fechaEl);
+                item.appendChild(cab);
+
+                const nota = document.createElement('p');
+                nota.className = 'text-secondary small mb-0 mt-1';
+                nota.textContent = (r.notaBloqueo && r.notaBloqueo.trim() !== '')
+                    ? r.notaBloqueo
+                    : 'Cambio de fase registrado en el tablero.';
+                item.appendChild(nota);
+
+                historialLista.appendChild(item);
+            });
+        } catch (err) {
+            historialLista.replaceChildren();
+            const error = document.createElement('div');
+            error.className = 'alert alert-danger small mb-0';
+            error.textContent = 'No se pudo cargar el historial de la tarea.';
+            historialLista.appendChild(error);
+            console.error(err);
+        }
+    }
+
+    /* =========================================================
+     * 7. COLUMNAS, COLOR POR FASE Y HUECOS
+     * ========================================================= */
+    function faseDeColumna(col) {
+        return (col.dataset.fase || '').trim().toUpperCase();
+    }
+
+    function pintarFases() {
+        document.querySelectorAll('.kanban-column').forEach(col => {
+            const clave = faseDeColumna(col);
+            col.querySelectorAll('.tarea-card').forEach(card => {
+                card.dataset.faseColor = clave;
+            });
+        });
+    }
+
+    function contenedorDe(col) {
+        return col.querySelector('.columna-tareas') || col;
+    }
+
+    function actualizarVacios() {
+        document.querySelectorAll('.kanban-column').forEach(col => {
+            const hueco = col.querySelector('.drop-placeholder');
+            if (hueco) {
+                hueco.classList.toggle('d-none', col.querySelectorAll('.tarea-card').length > 0);
+            }
+        });
+    }
+
+    function revertirMovimientoVisual(m) {
+        if (m.siguiente && m.siguiente.parentNode === m.padre) {
+            m.padre.insertBefore(m.card, m.siguiente);
+        } else {
+            const hueco = m.padre.querySelector('.drop-placeholder');
+            m.padre.insertBefore(m.card, hueco || null);
+        }
+        m.card.dataset.fase = m.faseAnterior;
+        m.card.dataset.faseColor = m.colorAnterior;
+        actualizarContadores();
+        actualizarVacios();
+    }
+
+    /* =========================================================
+     * 8. DRAG & DROP ENTRE COLUMNAS (solo activo para ALUMNO)
+     * ========================================================= */
+    if (!esProfesor) {
+        let arrastrada = null;
+
+        document.querySelectorAll('.tarea-card').forEach(c => c.setAttribute('draggable', 'true'));
+
+        function columnaEn(x) {
+            const cols = Array.from(document.querySelectorAll('.kanban-column'));
+            let mejor = null;
+            let distMin = Infinity;
+            cols.forEach(col => {
+                const r = col.getBoundingClientRect();
+                if (x >= r.left && x <= r.right) { mejor = col; distMin = -1; return; }
+                if (distMin === -1) return;
+                const d = Math.min(Math.abs(x - r.left), Math.abs(x - r.right));
+                if (d < distMin) { distMin = d; mejor = col; }
+            });
+            return mejor;
+        }
+
+        function tokenCsrf() {
+            const meta = document.querySelector('meta[name="_csrf"]');
+            const metaH = document.querySelector('meta[name="_csrf_header"]');
+            if (meta && metaH) return { header: metaH.content, token: meta.content };
+            const input = document.querySelector('input[name="_csrf"]');
+            if (input) return { header: 'X-CSRF-TOKEN', token: input.value };
+            return null;
+        }
+
+        async function guardarFase(id, nuevaFase) {
+            const headers = { 'Content-Type': 'application/json' };
+            const csrf = tokenCsrf();
+            if (csrf) headers[csrf.header] = csrf.token;
+
+            const resp = await fetch('/tareas/' + id + '/mover', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ fase: nuevaFase })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || data.ok === false) {
+                throw new Error(data.error || ('Error HTTP ' + resp.status));
+            }
+        }
+
+        function limpiarResaltado() {
+            document.querySelectorAll('.kanban-column.drag-over')
+                .forEach(c => c.classList.remove('drag-over'));
+        }
+
+        function moverVisual(card, col, faseDestino) {
+            const contenedor = contenedorDe(col);
+            const hueco = contenedor.querySelector('.drop-placeholder');
+            contenedor.insertBefore(card, hueco || null);
+            card.dataset.fase = faseDestino;
+            card.dataset.faseColor = faseDestino;
+            actualizarContadores();
+            actualizarVacios();
+
+            card.classList.remove('just-dropped');
+            void card.offsetWidth;
+            card.classList.add('just-dropped');
+            card.addEventListener('animationend', () => card.classList.remove('just-dropped'), { once: true });
+        }
+
+        document.addEventListener('dragstart', (e) => {
+            const card = e.target.closest && e.target.closest('.tarea-card');
+            if (!card) return;
+            arrastrada = card;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', card.dataset.id || '');
+            card.classList.add('dragging');
+        });
+
+        document.addEventListener('dragend', () => {
+            if (arrastrada) arrastrada.classList.remove('dragging');
+            limpiarResaltado();
+            arrastrada = null;
+        });
+
+        document.addEventListener('dragover', (e) => {
+            if (!arrastrada) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const col = columnaEn(e.clientX);
+            limpiarResaltado();
+            if (col) col.classList.add('drag-over');
+
+            if (tablero) {
+                const r = tablero.getBoundingClientRect();
+                if (e.clientX > r.right - 90) tablero.scrollLeft += 18;
+                else if (e.clientX < r.left + 90) tablero.scrollLeft -= 18;
+            }
+        });
+
+        document.addEventListener('drop', (e) => {
+            if (!arrastrada) return;
+            e.preventDefault();
+
+            const card = arrastrada;
+            const col = columnaEn(e.clientX);
+            limpiarResaltado();
+            if (!col || col.contains(card)) return;
+
+            const faseDestino = faseDeColumna(col);
+            const snapshot = {
+                card,
+                padre: card.parentNode,
+                siguiente: card.nextSibling,
+                faseAnterior: card.dataset.fase,
+                colorAnterior: card.dataset.faseColor,
+                guardado: false
+            };
+
+            if (FASES_CON_NOTA.includes(faseDestino)) {
+                movimientoPendiente = snapshot;
+                moverVisual(card, col, faseDestino);
+                seleccionarTarjeta(card);
+                abrirModalEditar(card, faseDestino);
+                return;
+            }
+
+            moverVisual(card, col, faseDestino);
+            guardarFase(card.dataset.id, faseDestino).catch(err => {
+                revertirMovimientoVisual(snapshot);
+                alert(err.message);
+            });
+        });
+    } else {
+        document.querySelectorAll('.tarea-card').forEach(c => c.setAttribute('draggable', 'false'));
+    }
+
+    /* =========================================================
+     * EVENTOS DELEGADOS DE CLIC
+     * ========================================================= */
+    document.addEventListener('click', (e) => {
+        const btnCopiarCodigo = e.target.closest('[data-copiar-codigo]');
+        if (btnCopiarCodigo) {
+            const codigo = btnCopiarCodigo.dataset.copiarCodigo;
+            if (codigo && navigator.clipboard) {
+                navigator.clipboard.writeText(codigo).then(() => {
+                    const textoOriginal = btnCopiarCodigo.innerHTML;
+                    btnCopiarCodigo.innerHTML = '<i class="bi bi-check2"></i> <span>Copiado</span>';
+                    setTimeout(() => { btnCopiarCodigo.innerHTML = textoOriginal; }, 1600);
+                });
+            }
+            return;
+        }
+
+
+        const btnHistorial = e.target.closest('[data-ver-historial]');
+        if (btnHistorial) {
+            const card = btnHistorial.closest('.tarea-card');
+            const id = btnHistorial.dataset.verHistorial || (card && card.dataset.id);
+            if (id) cargarHistorial(id);
+            return;
+        }
+
+        if (!esProfesor && e.target.closest('#btnEditarGlobal')) {
+            movimientoPendiente = null;
+            abrirModalEditar();
+            return;
+        }
+
+        const card = e.target.closest('.tarea-card');
+        if (card) seleccionarTarjeta(card);
+    });
+
+    /* =========================================================
+     * INICIO
+     * ========================================================= */
+    pintarFases();
+    actualizarVacios();
+    actualizarContadores();
 });
+
+/* =========================================================
+ * PANTALLA DE CARGA · GAMBAOS
+ * ========================================================= */
+(() => {
+    const loader = document.getElementById('gambaosLoader');
+    const loaderText = document.getElementById('gambaosLoaderText');
+    if (!loader) return;
+
+    const MIN_VISIBLE_MS = 350;
+    const startTime = performance.now();
+
+    const hideLoader = () => {
+        const elapsed = performance.now() - startTime;
+        const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
+        setTimeout(() => loader.classList.add('is-hidden'), wait);
+    };
+
+    const showLoader = (mensaje = 'Cargando...') => {
+        if (loaderText) loaderText.textContent = mensaje;
+        loader.classList.remove('is-hidden');
+    };
+
+    window.addEventListener('load', hideLoader);
+    setTimeout(() => loader.classList.add('is-hidden'), 3500);
+
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) loader.classList.add('is-hidden');
+    });
+
+    window.GambaosLoader = {
+        show: showLoader,
+        hide: () => loader.classList.add('is-hidden')
+    };
+})();

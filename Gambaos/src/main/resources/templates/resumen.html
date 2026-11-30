@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" th:replace="~{layout :: layout(~{::title}, ~{::main})}"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<title>Gambaos · Resumen</title>
+</head>
+<body>
+
+	<main class="app-content d-flex flex-column flex-grow-1 overflow-auto bg-body-tertiary">
+
+		<link th:href="@{/css/resumen.css}" rel="stylesheet">
+
+		<!-- Cabecera -->
+		<div class="tablero-header px-4 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+			<div class="d-flex align-items-center gap-2 flex-wrap">
+				<h2 class="h4 mb-0 fw-bold text-body-emphasis"
+					th:text="${solucionActiva.reto.titulo}">Reto</h2>
+				<span class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium"
+					th:text="${equipo.nombre}">Equipo</span>
+			</div>
+
+			<div class="d-flex align-items-center gap-2 flex-wrap">
+				<!-- Selector de periodo -->
+				<div class="btn-group btn-group-sm" role="group" aria-label="Periodo">
+					<a th:each="d : ${ {7, 14, 30} }"
+						th:href="@{/tablero/resumen(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id}, dias=${d})}"
+						th:text="${d} + ' días'"
+						th:classappend="${resumen.dias == d} ? 'active'"
+						class="btn btn-outline-secondary rounded-pill px-3">7 días</a>
+				</div>
+				<a th:href="@{/tablero(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id})}"
+					class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm">
+					<i class="bi bi-kanban me-1"></i> Ir al tablero
+				</a>
+			</div>
+		</div>
+
+		<div class="p-4 d-flex flex-column gap-4">
+
+			<!-- Tarjetas de resumen: rejilla Bootstrap (1 col móvil, 2 tablet, 4 escritorio) -->
+			<div class="row g-3">
+				<div class="col-12 col-sm-6 col-xl-3">
+					<div class="resumen-card resumen-stat h-100">
+						<span class="stat-icon text-success"><i class="bi bi-check-circle"></i></span>
+						<div>
+							<strong th:text="${resumen.finalizadas} + ' finalizadas'">1 finalizadas</strong>
+							<small th:text="'en los últimos ' + ${resumen.dias} + ' días'">en los últimos 7 días</small>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-sm-6 col-xl-3">
+					<div class="resumen-card resumen-stat h-100">
+						<span class="stat-icon text-primary"><i class="bi bi-pencil-square"></i></span>
+						<div>
+							<strong th:text="${resumen.actualizadas} + ' actualizadas'">10 actualizadas</strong>
+							<small th:text="'en los últimos ' + ${resumen.dias} + ' días'">en los últimos 7 días</small>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-sm-6 col-xl-3">
+					<div class="resumen-card resumen-stat h-100">
+						<span class="stat-icon text-info"><i class="bi bi-plus-square"></i></span>
+						<div>
+							<strong th:text="${resumen.creadas} + ' creadas'">0 creadas</strong>
+							<small th:text="'en los últimos ' + ${resumen.dias} + ' días'">en los últimos 7 días</small>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-sm-6 col-xl-3">
+					<div class="resumen-card resumen-stat h-100">
+						<span class="stat-icon text-warning"><i class="bi bi-hourglass-split"></i></span>
+						<div>
+							<strong th:text="${resumen.sinMovimiento} + ' sin movimiento'">0 sin movimiento</strong>
+							<small th:text="'abiertas, sin tocar en ' + ${resumen.dias} + ' días'">abiertas</small>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Paneles: rejilla Bootstrap (1 col hasta lg, 2 en escritorio) -->
+			<div class="row g-3">
+
+				<!-- Resumen de estado (donut) -->
+				<div class="col-12 col-lg-6">
+					<section class="resumen-card h-100">
+						<h3 class="h6 fw-bold mb-1">Resumen de estado</h3>
+						<p class="text-body-secondary small mb-3">Instantánea del estado de las tareas del tablero.</p>
+
+						<div class="donut-wrap">
+							<div class="donut" id="donutEstado" th:attr="data-total=${resumen.total}">
+								<span>
+									<b th:text="${resumen.total}">0</b>
+									<small>tareas</small>
+								</span>
+							</div>
+
+							<ul class="leyenda list-unstyled mb-0" id="leyendaEstado">
+								<li th:each="e : ${resumen.porEstado}"
+									th:attr="data-estado=${#strings.toLowerCase(#strings.replace(e.key, ' ', '-'))}, data-valor=${e.value}">
+									<i class="punto"></i>
+									<span th:text="${e.key} + ': ' + ${e.value}">PENDIENTE: 0</span>
+								</li>
+							</ul>
+						</div>
+					</section>
+				</div>
+
+				<!-- Actividad reciente -->
+				<div class="col-12 col-lg-6">
+					<section class="resumen-card h-100">
+						<h3 class="h6 fw-bold mb-1">Actividad reciente</h3>
+						<p class="text-body-secondary small mb-3">Últimos movimientos en el tablero.</p>
+
+						<p class="text-body-secondary small mb-0" th:if="${#lists.isEmpty(resumen.actividad)}">
+							Todavía no hay actividad.
+						</p>
+
+						<ul class="actividad list-unstyled mb-0">
+							<li th:each="a : ${resumen.actividad}">
+								<span class="avatar-mini">
+									<img th:if="${a.avatarUrl != null}" th:src="${a.avatarUrl}" alt=""
+										referrerpolicy="no-referrer">
+									<span th:unless="${a.avatarUrl != null}"
+										th:text="${#strings.isEmpty(a.responsable) ? '?' : #strings.substring(a.responsable, 0, 1)}">I</span>
+								</span>
+								<div class="flex-grow-1">
+									<div class="small">
+										<a th:href="@{/tablero(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id})}"
+											class="fw-semibold text-decoration-none" th:text="${a.titulo}">Tarea</a>
+										pasó a
+										<span class="badge-fase"
+											th:classappend="'fase-' + ${#strings.toLowerCase(#strings.replace(a.fase, ' ', '-'))}"
+											th:text="${a.fase}">EN PROCESO</span>
+									</div>
+									<div class="small text-body-secondary fst-italic" th:if="${a.nota != null and !a.nota.isBlank()}"
+										th:text="${#strings.abbreviate(a.nota, 90)}">nota</div>
+									<small class="text-body-secondary">
+										<span th:text="${a.responsable}">Responsable</span> ·
+										<time class="tiempo-relativo" th:attr="datetime=${a.fecha}"
+											th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm')}">fecha</time>
+									</small>
+								</div>
+							</li>
+						</ul>
+					</section>
+				</div>
+
+				<!-- Carga por miembro -->
+				<div class="col-12 col-lg-6">
+					<section class="resumen-card h-100">
+						<h3 class="h6 fw-bold mb-1">Carga del equipo</h3>
+						<p class="text-body-secondary small mb-3">Tareas asignadas y finalizadas por persona.</p>
+
+						<ul class="carga list-unstyled mb-0">
+							<li th:each="m : ${resumen.carga}">
+								<div class="d-flex justify-content-between small mb-1">
+									<span class="fw-medium" th:text="${m.nombre}">Nombre</span>
+									<span class="text-body-secondary"
+										th:text="${m.finalizadas} + ' / ' + ${m.asignadas}">1 / 3</span>
+								</div>
+								<div class="progress" style="height: 8px;">
+									<div class="progress-bar bg-success" role="progressbar"
+										th:style="'width:' + ${m.asignadas > 0 ? (m.finalizadas * 100 / m.asignadas) : 0} + '%'"></div>
+								</div>
+							</li>
+						</ul>
+					</section>
+				</div>
+
+				<!-- Prioridad -->
+				<div class="col-12 col-lg-6">
+					<section class="resumen-card h-100">
+						<h3 class="h6 fw-bold mb-1">Prioridad</h3>
+						<p class="text-body-secondary small mb-3">Reparto de tareas por prioridad.</p>
+
+						<ul class="prioridad list-unstyled mb-0">
+							<li th:each="p : ${resumen.porPrioridad}">
+								<span class="small fw-medium w-25"
+									th:text="${#strings.capitalize(#strings.toLowerCase(p.key))}">Alta</span>
+								<div class="progress flex-grow-1" style="height: 8px;">
+									<div class="progress-bar" role="progressbar"
+										th:classappend="'prio-' + ${#strings.toLowerCase(p.key)}"
+										th:style="'width:' + ${resumen.total > 0 ? (p.value * 100 / resumen.total) : 0} + '%'"></div>
+								</div>
+								<span class="small text-body-secondary ms-2" th:text="${p.value}">0</span>
+							</li>
+						</ul>
+					</section>
+				</div>
+
+			</div>
+		</div>
+
+		<script th:src="@{/js/resumen.js}"></script>
+	</main>
+
+</body>
+</html>

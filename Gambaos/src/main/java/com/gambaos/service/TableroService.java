@@ -13,6 +13,7 @@ import com.gambaos.domain.Solucion;
 import com.gambaos.domain.Tarea;
 import com.gambaos.domain.Usuario;
 import com.gambaos.domain.enums.PrioridadTarea;
+import com.gambaos.domain.enums.RolUsuario;
 import com.gambaos.domain.keys.SolucionId;
 import com.gambaos.dto.request.TareaCreacionDTO;
 import com.gambaos.dto.request.TareaMovimientoDTO;
@@ -39,7 +40,6 @@ public class TableroService {
 	@Autowired
 	public TableroService(SolucionRepository solucionRepository, SeguimientoRepository seguimientoRepository,
 			TareaRepository tareaRepository, FaseRepository faseRepository, UsuarioRepository usuarioRepository) {
-		
 		this.seguimientoRepository = seguimientoRepository;
 		this.tareaRepository = tareaRepository;
 		this.solucionRepository = solucionRepository;
@@ -70,8 +70,16 @@ public class TableroService {
 
 	@Transactional
 	public TareaKanbanDTO crearTarea(TareaCreacionDTO dto, String emailCreadorEnSesion) {
+		return crearTarea(dto, emailCreadorEnSesion, null, null);
+	}
+
+	@Transactional
+	public TareaKanbanDTO crearTarea(TareaCreacionDTO dto, String emailCreadorEnSesion, Long faseInicialId,
+			String notaBloqueo) {
 		Usuario creador = usuarioRepository.findByEmailIgnoreCase(emailCreadorEnSesion)
 				.orElseThrow(() -> new RecursoNoEncontradoException("Creador no encontrado"));
+
+		validarRolEscritura(creador);
 
 		Usuario responsable = usuarioRepository.findById(dto.responsableId())
 				.orElseThrow(() -> new RecursoNoEncontradoException("Responsable no encontrado"));
@@ -79,27 +87,84 @@ public class TableroService {
 		Solucion solucion = solucionRepository.findById(new SolucionId(dto.equipoId(), dto.retoId()))
 				.orElseThrow(() -> new RecursoNoEncontradoException("Tablero no encontrado para ese equipo y reto"));
 
+		validarPertenenciaEquipo(creador, dto.equipoId(), "No tienes permiso para crear tareas en otro equipo.");
+		validarPertenenciaEquipo(responsable, dto.equipoId(),
+				"El responsable seleccionado no pertenece a este equipo.");
+
+		Fase faseInicial = (faseInicialId != null)
+				? faseRepository.findById(faseInicialId)
+						.orElseThrow(() -> new RecursoNoEncontradoException("Fase inicial no encontrada"))
+				: faseRepository.findByNombreIgnoreCase("PENDIENTE").orElseThrow(
+						() -> new RecursoNoEncontradoException("Fase inicial PENDIENTE no configurada en BD"));
+
+		validarNotaSiExigeFase(faseInicial, notaBloqueo);
+
 		Tarea nuevaTarea = TareaMapper.toEntity(dto, solucion, creador, responsable);
 		nuevaTarea = tareaRepository.save(nuevaTarea);
 
-		Fase faseInicial = faseRepository.findByNombreIgnoreCase("PENDIENTE")
-				.orElseThrow(() -> new RecursoNoEncontradoException("Fase inicial PENDIENTE no configurada en BD"));
-
-		Seguimiento primerPaso = new Seguimiento(nuevaTarea, faseInicial, null);
+		String notaFinal = (notaBloqueo != null && !notaBloqueo.isBlank()) ? notaBloqueo.trim() : null;
+		Seguimiento primerPaso = new Seguimiento(nuevaTarea, faseInicial, notaFinal);
 		seguimientoRepository.save(primerPaso);
 
-		nuevaTarea.getSeguimientos().add(primerPaso);
+		nuevaTarea.getSeguimientos().add(0, primerPaso);
 		return TareaMapper.toKanbanDTO(nuevaTarea);
 	}
 
 	@Transactional
+	public TareaKanbanDTO editarTarea(Long idTarea, String titulo, String descripcion, PrioridadTarea prioridad,
+			Long responsableId, Long faseDestinoId, String notaBloqueo, Usuario usuarioEnSesion) {
+
+		validarRolEscritura(usuarioEnSesion);
+
+		Tarea tarea = tareaRepository.findById(idTarea)
+				.orElseThrow(() -> new RecursoNoEncontradoException("Tarea no encontrada"));
+
+		boolean esCreador = tarea.getCreador().getId().equals(usuarioEnSesion.getId());
+		boolean esResponsable = tarea.getResponsable().getId().equals(usuarioEnSesion.getId());
+
+		if (!esCreador && !esResponsable) {
+			throw new OperacionNoPermitidaException("No tienes permisos para editar esta tarea.");
+		}
+
+		tarea.setTitulo(titulo.trim());
+		tarea.setDescripcion(descripcion);
+		tarea.setPrioridad(prioridad);
+
+		if (responsableId != null && !tarea.getResponsable().getId().equals(responsableId)) {
+			Usuario nuevoResponsable = usuarioRepository.findById(responsableId)
+					.orElseThrow(() -> new RecursoNoEncontradoException("Responsable no encontrado"));
+			validarPertenenciaEquipo(nuevoResponsable, tarea.getSolucion().getEquipo().getId(),
+					"El nuevo responsable no pertenece al equipo de esta tarea.");
+			tarea.setResponsable(nuevoResponsable);
+		}
+
+		tareaRepository.save(tarea);
+
+		Fase faseActual = tarea.getFaseActual();
+		if (faseDestinoId != null && (faseActual == null || !faseActual.getId().equals(faseDestinoId))) {
+			return moverTarea(new TareaMovimientoDTO(idTarea, faseDestinoId, notaBloqueo), usuarioEnSesion);
+		}
+
+		if (faseActual != null && exigeNotaPorFase(faseActual)) {
+			validarNotaSiExigeFase(faseActual, notaBloqueo);
+			if (!tarea.getSeguimientos().isEmpty()) {
+				Seguimiento ultimo = tarea.getSeguimientos().get(0);
+				ultimo.setNotaBloqueo(notaBloqueo.trim());
+				seguimientoRepository.save(ultimo);
+			}
+		}
+
+		return TareaMapper.toKanbanDTO(tarea);
+	}
+
+	@Transactional
 	public TareaKanbanDTO moverTarea(TareaMovimientoDTO dto, Usuario usuarioEnSesion) {
+		validarRolEscritura(usuarioEnSesion);
+
 		Tarea tarea = tareaRepository.findById(dto.tareaId())
 				.orElseThrow(() -> new RecursoNoEncontradoException("Tarea no encontrada"));
 
-		// Regla de Negocio: El alumnado solo mueve sus tareas; el profesorado, todas
-		boolean esProfesor = usuarioEnSesion.getRol().name().equals("PROFESOR");
-		if (!esProfesor && !usuarioEnSesion.getId().equals(tarea.getResponsable().getId())) {
+		if (!usuarioEnSesion.getId().equals(tarea.getResponsable().getId())) {
 			throw new OperacionNoPermitidaException("No puedes mover una tarea de la que no eres responsable");
 		}
 
@@ -111,13 +176,12 @@ public class TableroService {
 			throw new ReglaNegocioException("La tarea ya se encuentra en esa fase");
 		}
 
-		// Regla de Negocio: Bloqueo requiere nota técnica
-		if ((nuevaFase.getNombre().equals("BLOQUEADO") || nuevaFase.getNombre().equals("FINALIZADO"))
-				&& (dto.notaBloqueo() == null || dto.notaBloqueo().isBlank())) {
-			throw new ReglaNegocioException("Debes escribir una reflexión técnica al bloquear o finalizar una tarea.");
-		}
+		validarNotaSiExigeFase(nuevaFase, dto.notaBloqueo());
 
-		Seguimiento nuevoMovimiento = new Seguimiento(tarea, nuevaFase, dto.notaBloqueo());
+		String notaFinal = (dto.notaBloqueo() != null && !dto.notaBloqueo().isBlank())
+				? dto.notaBloqueo().trim()
+				: null;
+		Seguimiento nuevoMovimiento = new Seguimiento(tarea, nuevaFase, notaFinal);
 		seguimientoRepository.save(nuevoMovimiento);
 		tarea.getSeguimientos().add(0, nuevoMovimiento);
 
@@ -126,15 +190,40 @@ public class TableroService {
 
 	@Transactional
 	public void eliminarTarea(Long idTarea, Usuario usuarioEnSesion) {
+		validarRolEscritura(usuarioEnSesion);
+
 		Tarea tarea = tareaRepository.findById(idTarea)
 				.orElseThrow(() -> new RecursoNoEncontradoException("Tarea no encontrada"));
 
-		if (!tarea.getCreador().getId().equals(usuarioEnSesion.getId())
-				&& !usuarioEnSesion.getRol().name().equals("PROFESOR")) {
-			throw new OperacionNoPermitidaException("No tienes permisos para borrar esta tarea. Solo el creador (" 
-					+ tarea.getCreador().getNombre() + ") o un docente pueden hacerlo.");
+		if (!tarea.getCreador().getId().equals(usuarioEnSesion.getId())) {
+			throw new OperacionNoPermitidaException("No tienes permisos para borrar esta tarea. Solo el creador ("
+					+ tarea.getCreador().getNombre() + ") puede hacerlo.");
 		}
 
 		tareaRepository.delete(tarea);
+	}
+
+	private void validarRolEscritura(Usuario usuario) {
+		if (usuario == null || usuario.getRol() == RolUsuario.PROFESOR) {
+			throw new OperacionNoPermitidaException(
+					"El perfil docente tiene acceso de solo lectura sobre los tableros.");
+		}
+	}
+
+	private void validarPertenenciaEquipo(Usuario usuario, Long equipoId, String mensajeError) {
+		if (usuario.getEquipo() == null || !usuario.getEquipo().getId().equals(equipoId)) {
+			throw new OperacionNoPermitidaException(mensajeError);
+		}
+	}
+
+	private boolean exigeNotaPorFase(Fase fase) {
+		return fase.getNombre().equalsIgnoreCase("BLOQUEADO")
+				|| fase.getNombre().equalsIgnoreCase("FINALIZADO");
+	}
+
+	private void validarNotaSiExigeFase(Fase fase, String notaBloqueo) {
+		if (exigeNotaPorFase(fase) && (notaBloqueo == null || notaBloqueo.isBlank())) {
+			throw new ReglaNegocioException("Debes escribir una reflexión técnica al bloquear o finalizar una tarea.");
+		}
 	}
 }

@@ -30,17 +30,16 @@ public class TareaMapper {
 			return null;
 		}
 		String fase = tarea.getFaseActual() != null ? tarea.getFaseActual().getNombre() : null;
-		
-		
+
 		return new TareaKanbanDTO(
-				tarea.getId(), 
-				tarea.getTitulo(), 
-				tarea.getDescripcion(), 
+				tarea.getId(),
+				tarea.getTitulo(),
+				tarea.getDescripcion(),
 				tarea.getPrioridad(),
 				fase,
+				tarea.getNotaActual(),
 				UsuarioMapper.toPublicoDTO(tarea.getResponsable()),
 				UsuarioMapper.toPublicoDTO(tarea.getCreador())
 		);
 	}
-
 }

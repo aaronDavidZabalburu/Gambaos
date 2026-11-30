@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.gambaos.domain.Seguimiento;
 import com.gambaos.domain.Solucion;
 import com.gambaos.domain.Tarea;
-import com.gambaos.domain.Usuario;
 
 public interface SeguimientoRepository extends JpaRepository<Seguimiento, Long> {
 

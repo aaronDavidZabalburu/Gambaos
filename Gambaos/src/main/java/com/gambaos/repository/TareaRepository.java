@@ -65,4 +65,16 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
         """)
     List<Tarea> findSinMovimientoDesde(@Param("solucion") Solucion solucion,
                                        @Param("limite") LocalDateTime limite);
+    
+    @Query("""
+            SELECT DISTINCT t FROM Tarea t
+            LEFT JOIN FETCH t.solucion s
+            LEFT JOIN FETCH s.reto
+            LEFT JOIN FETCH s.equipo
+            LEFT JOIN FETCH t.seguimientos seg
+            LEFT JOIN FETCH seg.fase
+            WHERE t.responsable = :responsable
+            ORDER BY t.id DESC
+            """)
+        List<Tarea> findByResponsableConDetalle(@Param("responsable") Usuario responsable);
 }

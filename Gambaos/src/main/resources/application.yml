@@ -3,10 +3,57 @@ spring:
     name: Gambaos
   profiles:
     active: dev
+  config:
+    import: optional:classpath:application-secrets.yml
   thymeleaf:
     cache: false
     prefix: classpath:/templates/
     suffix: .html
     encoding: UTF-8
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: gambaosincidencias@gmail.com
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
 server:
   port: 8080
+  forward-headers-strategy: native
+
+gambaos:
+  security:
+    profesores-autorizados:
+      - marta.torre@zabalburu.org
+      - inigo.chueca@zabalburu.org
+      - javier.rico@zabalburu.org
+      - itziar.bilbao@zabalburu.org
+      - lorena.moya@zabalburu.org
+      - argeme.vila@zabalburu.org
+      - ana.ruiz@zabalburu.org
+      - ugutz.txarterina@zabalburu.org
+  soporte:
+    destinatarios: david.duque.molina@zabalburu.org, gambaosincidencias@gmail.com
+
+logging:
+  level:
+    org.springframework.security: DEBUG

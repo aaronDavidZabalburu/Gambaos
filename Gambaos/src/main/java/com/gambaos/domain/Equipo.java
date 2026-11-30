@@ -26,9 +26,17 @@ public class Equipo {
 
     @Column(nullable = false, unique = true, length = 100)
     private String nombre;
+    
+    @Column(name = "codigo_invitacion", unique = true, length = 20)
+    private String codigoInvitacion;
 
     public Equipo(String nombre) {
         this.nombre = nombre;
+    }
+    
+    public Equipo(String nombre, String codigoInvitacion) {
+        this.nombre = nombre;
+        this.codigoInvitacion = codigoInvitacion;
     }
 
     @Override

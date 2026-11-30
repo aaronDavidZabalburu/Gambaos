@@ -14,6 +14,7 @@ public class SeguimientoMapper {
         return new SeguimientoDTO(
                 s.getId(),
                 s.getFase().getNombre(),
-                s.getFechaEntrada());
+                s.getFechaEntrada(),
+                s.getNotaBloqueo());
     }
 }

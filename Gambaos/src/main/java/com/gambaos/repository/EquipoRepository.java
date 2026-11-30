@@ -13,4 +13,8 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long> {
 
 	boolean existsByNombreIgnoreCase(String nombre);
 
+	Optional<Equipo> findByCodigoInvitacionIgnoreCase(String codigoInvitacion);
+
+	boolean existsByCodigoInvitacionIgnoreCase(String codigoInvitacion);
+
 }
