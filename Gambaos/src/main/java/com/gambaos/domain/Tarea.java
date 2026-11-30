@@ -62,7 +62,7 @@ public class Tarea {
 	private PrioridadTarea prioridad;
 
 	@OneToMany(mappedBy = "tarea", cascade = CascadeType.ALL, orphanRemoval = true)
-	@OrderBy("fechaEntrada DESC")
+	@OrderBy("fechaEntrada DESC, id DESC")
 	private List<Seguimiento> seguimientos = new ArrayList<>();
 
 	public Tarea(Solucion solucion, Usuario creador, Usuario responsable, String titulo, String descripcion,
@@ -75,16 +75,16 @@ public class Tarea {
 		this.prioridad = prioridad;
 	}
 
-	/*
-	 * Hibernate que no intente crear ni buscar una columna en la base 
-	 * de datos para este dato; es un valor calculado al vuelo en la memoria de Java 
-	 * 
-	 * */
-	@Transient 
+	@Transient
 	public Fase getFaseActual() {
 		return seguimientos.isEmpty() ? null : seguimientos.get(0).getFase();
 	}
-	
+
+	@Transient
+	public String getNotaActual() {
+		return seguimientos.isEmpty() ? null : seguimientos.get(0).getNotaBloqueo();
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o)
