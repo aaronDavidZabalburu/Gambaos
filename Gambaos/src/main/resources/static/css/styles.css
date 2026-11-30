@@ -365,3 +365,35 @@ html[data-bs-theme="dark"] {
 .btn-copiar-codigo:hover {
     opacity: 0.88;
 }
+
+/* ==========================================================================
+   MODALES CON SCROLL INTERNO Y PIE FIJO (MATERIAL 3)
+   ========================================================================== */
+.modal-dialog-scrollable .modal-content {
+    max-height: calc(100dvh - 2rem);
+    border-radius: 24px !important;
+}
+
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.modal-dialog-scrollable .modal-header,
+.modal-dialog-scrollable .modal-footer {
+    flex-shrink: 0;
+}
+
+.modal-dialog-scrollable .modal-body {
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-width: thin;
+}
+
+.modal-body textarea.form-control {
+    resize: vertical;
+    max-height: 260px;
+}

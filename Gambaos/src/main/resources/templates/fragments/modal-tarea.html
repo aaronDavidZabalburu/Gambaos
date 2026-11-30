@@ -6,17 +6,21 @@
 		tabindex="-1" aria-labelledby="modalTareaLabel" aria-hidden="true">
 		<div
 			class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-			<div class="modal-content border-0 shadow-lg rounded-4">
+			<div class="modal-content border-0 rounded-4 overflow-hidden">
 
-				<form th:action="@{/tareas/guardar}" method="post" id="formTarea">
-					<!-- Campos ocultos para edición y contexto de profesor (equipoId / retoId) -->
+				<form th:action="@{/tareas/guardar}" method="post" id="formTarea"
+					class="d-flex flex-column overflow-hidden flex-grow-1"
+					style="min-height: 0;">
+					<!-- Campos ocultos para edición y contexto de equipo / reto -->
 					<input type="hidden" id="tareaId" name="id" value=""> <input
 						type="hidden" name="equipoId"
 						th:value="${equipo != null ? equipo.id : param.equipoId}">
 					<input type="hidden" name="retoId"
 						th:value="${solucionActiva != null and solucionActiva.reto != null ? solucionActiva.reto.id : param.retoId}">
-					<!-- Header -->
-					<div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+
+					<!-- Header fijo -->
+					<div
+						class="modal-header border-bottom-0 pb-2 px-4 pt-4 flex-shrink-0">
 						<div>
 							<h5
 								class="modal-title h6 fw-bold text-body-emphasis d-flex align-items-center gap-2"
@@ -32,7 +36,9 @@
 							aria-label="Cerrar"></button>
 					</div>
 
-					<div class="modal-body px-4 py-4">
+					<!-- Body con scroll interno -->
+					<div class="modal-body px-4 py-3 overflow-y-auto flex-grow-1"
+						style="min-height: 0;">
 						<div class="row g-4">
 
 							<!-- COLUMNA IZQUIERDA -->
@@ -72,8 +78,8 @@
 											Motivo de bloqueo
 										</label> <span
 											class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"
-											style="font-size: 0.65rem;"> Obligatoria en BLOQUEADO
-											y FINALIZADO </span>
+											style="font-size: 0.65rem;">Obligatoria en BLOQUEADO y
+											FINALIZADO</span>
 									</div>
 									<textarea class="form-control form-control-sm" id="notaTecnica"
 										name="notaTecnica" rows="3" disabled
@@ -96,7 +102,7 @@
 									</select>
 								</div>
 
-								<div class="card shadow-sm border-secondary-subtle bg-body">
+								<div class="card border-secondary-subtle bg-body rounded-4">
 									<div
 										class="card-header bg-transparent border-bottom-0 pt-3 pb-0">
 										<span class="text-secondary fw-bold text-uppercase"
@@ -112,7 +118,7 @@
 													id="btnAsignarmeAMi"
 													th:attr="data-mi-id=${usuario != null ? usuario.id : ''}"
 													class="text-primary text-decoration-none fw-medium"
-													style="font-size: 0.7rem;"> Asignarme a mí </a>
+													style="font-size: 0.7rem;">Asignarme a mí</a>
 											</div>
 											<select class="form-select form-select-sm fw-medium"
 												id="responsableId" name="responsableId">
@@ -163,8 +169,9 @@
 						</div>
 					</div>
 
+					<!-- Footer fijo siempre visible -->
 					<div
-						class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
+						class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4 flex-shrink-0">
 						<button type="button"
 							class="btn btn-outline-secondary fw-medium rounded-pill px-4"
 							data-bs-dismiss="modal">Cancelar</button>
