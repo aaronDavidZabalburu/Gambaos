@@ -13,39 +13,46 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final CustomOAuth2UserService customOAuth2UserService;
-
-    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService) {
-        this.customOAuth2UserService = customOAuth2UserService;
-    }
-
-    @Bean
+	@Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            // 1. Eximir el endpoint público de soporte de acceso del token CSRF
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/soporte/**")
+            )
+
+            // 2. Permisos de rutas
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**", "/api/soporte/acceso", "/h2-console/**").permitAll()
-                .requestMatchers("/profesor/**").hasRole("PROFESOR")
-                .requestMatchers("/equipos/**").hasRole("ALUMNO")
-                .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
-                .requestMatchers(HttpMethod.POST, "/tareas/**").hasRole("ALUMNO")
-                .requestMatchers("/tareas/**").hasRole("ALUMNO")
-                .requestMatchers("/tablero/**", "/resumen/**", "/perfil/**").hasAnyRole("ALUMNO", "PROFESOR")
+                .requestMatchers(
+                    "/login",
+                    "/login/**",
+                    "/oauth2/**",
+                    "/error",
+                    "/css/**",
+                    "/js/**",
+                    "/img/**",
+                    "/images/**",
+                    "/favicon.ico",
+                    "/api/soporte/**"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
+
+            // 3. Login con Google OAuth2
             .oauth2Login(oauth2 -> oauth2
                 .loginPage("/login")
-                .userInfoEndpoint(userInfo -> userInfo.userService(customOAuth2UserService))
                 .defaultSuccessUrl("/tablero", true)
-                .failureUrl("/login?error")
             )
+
+            // 4. Cierre de sesión
             .logout(logout -> logout
+                .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true)
+                .clearAuthentication(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
-            )
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+            );
 
         return http.build();
     }
