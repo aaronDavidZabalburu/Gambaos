@@ -33,6 +33,33 @@
   .logo-final { position:absolute; right:9vw; top:50%; width:58vh; height:58vh; border-radius:50%; background:#fff;
                 box-shadow:0 0 70px #8b3dffaa; transform:translateY(-50%); animation:flota 5s ease-in-out infinite; }
   .logo-final img { width:100%; height:100%; display:block; }
+
+  /* tabla con flechas (DWES) */
+  .tabla { display:flex; flex-direction:column; gap:1.1vh; }
+  .fg { display:grid; grid-template-columns:11vw 1.6vw 29vw 1.6vw 1fr; align-items:center; gap:.4vw;
+        background:var(--card); border:1px solid #3a1d8f; border-radius:14px; padding:1.2vh 1.4vw; font-size:1.5vw; }
+  .fg b { color:var(--txt); } .fg i { color:var(--lila); font-style:normal; }
+  .fg .cl { font-family:"Courier New",monospace; color:#d9c9ff; font-size:1.3vw; }
+  .fg span { color:var(--suave); }
+  .fg.cab { background:none; border:none; font-size:1.1vw; letter-spacing:2px; color:var(--lila); padding:0 1.4vw; }
+  .activa .fg { animation:sube .5s ease both; }
+  .activa .fg:nth-child(2){animation-delay:.1s} .activa .fg:nth-child(3){animation-delay:.2s}
+  .activa .fg:nth-child(4){animation-delay:.3s} .activa .fg:nth-child(5){animation-delay:.4s}
+  .activa .fg:nth-child(6){animation-delay:.5s} .activa .fg:nth-child(7){animation-delay:.6s}
+  .activa .fg:nth-child(8){animation-delay:.7s}
+  /* pasos numerados (configuración) */
+  .pasos { display:flex; align-items:stretch; gap:.6vw; }
+  .paso { flex:1; background:var(--card); border:2px solid var(--lila); border-radius:16px; padding:2vh 1.1vw;
+          display:flex; flex-direction:column; gap:1vh; font-size:1.35vw; color:var(--suave); }
+  .paso .n { width:3vw; height:3vw; border-radius:50%; background:var(--lila); color:#fff; font-weight:bold;
+             display:flex; align-items:center; justify-content:center; font-size:1.6vw; }
+  .paso h3 { margin:0; color:var(--txt); font-size:1.8vw; }
+  .paso p { margin:0; font-size:1.3vw; line-height:1.35; }
+  .paso small { color:#8f7bd1; font-size:1.05vw; }
+  .pasos > .flecha { align-self:center; }
+  .activa .paso { animation:sube .5s ease both; }
+  .activa .paso:nth-of-type(2){animation-delay:.15s} .activa .paso:nth-of-type(3){animation-delay:.3s}
+  .activa .paso:nth-of-type(4){animation-delay:.45s} .activa .paso:nth-of-type(5){animation-delay:.6s}
   .logo { position:absolute; top:4vh; right:5vw; width:90px; border-radius:50%; background:#fff; }
 
   /* filas con flecha */
@@ -234,37 +261,38 @@
 <!-- 9. DWES: CADA APARTADO -->
 <section class="slide">
   <span class="mod">DWES · SERVIDOR</span>
-  <h2>Cada apartado de la app</h2>
-  <div class="rejilla">
-    <div class="tarjeta"><b>Login</b><i>➜</i> OAuth2 Google, solo @zabalburu.org</div>
-    <div class="tarjeta"><b>Roles</b><i>➜</i> ALUMNO y PROFESOR con hasRole</div>
-    <div class="tarjeta"><b>Tablero</b><i>➜</i> TableroController + TableroService</div>
-    <div class="tarjeta"><b>Tareas</b><i>➜</i> @Transactional, borrar solo lo propio</div>
-    <div class="tarjeta"><b>Bitácora</b><i>➜</i> @OneToMany + GET historial en JSON</div>
-    <div class="tarjeta"><b>Resumen</b><i>➜</i> ResumenController + DTO de respuesta</div>
-    <div class="tarjeta"><b>Perfil y equipo</b><i>➜</i> PerfilController y EquipoController</div>
-    <div class="tarjeta"><b>Profesor</b><i>➜</i> /profesor/**: tableros de todos los equipos</div>
-    <div class="tarjeta"><b>Errores</b><i>➜</i> GlobalExceptionHandler</div>
+  <h2>Cada apartado, qué hace en el servidor</h2>
+  <div class="tabla">
+    <div class="fg cab"><span>APARTADO</span><span></span><span>DÓNDE</span><span></span><span>QUÉ GARANTIZA</span></div>
+    <div class="fg"><b>Login</b><i>➜</i><span class="cl">CustomOAuth2UserService</span><i>➜</i><span>Entra con Google, solo @zabalburu.org</span></div>
+    <div class="fg"><b>Tablero</b><i>➜</i><span class="cl">TableroController</span><i>➜</i><span>Cada alumno ve las tareas de su equipo</span></div>
+    <div class="fg"><b>Tareas</b><i>➜</i><span class="cl">TareaController</span><i>➜</i><span>@Transactional: solo borras lo que creaste</span></div>
+    <div class="fg"><b>Bitácora</b><i>➜</i><span class="cl">Seguimiento @OneToMany</span><i>➜</i><span>Historial de la tarea en JSON</span></div>
+    <div class="fg"><b>Resumen</b><i>➜</i><span class="cl">ResumenController</span><i>➜</i><span>Datos del gráfico y actividad reciente</span></div>
+    <div class="fg"><b>Profesor</b><i>➜</i><span class="cl">/profesor/**</span><i>➜</i><span>Solo el rol PROFESOR ve todos los equipos</span></div>
+    <div class="fg"><b>Perfil y equipo</b><i>➜</i><span class="cl">PerfilController · EquipoController</span><i>➜</i><span>Solo el rol ALUMNO</span></div>
   </div>
 </section>
 
 <!-- 10. DWES: CONFIGURACION -->
 <section class="slide">
   <span class="mod">DWES · SERVIDOR</span>
-  <h2>Configuración del proyecto</h2>
-  <div class="flujo">
-    <div class="nodo">controller</div><span class="flecha">➜</span>
-    <div class="nodo">service</div><span class="flecha">➜</span>
-    <div class="nodo">repository</div><span class="flecha">➜</span>
-    <div class="nodo">domain<small>entidades, enums, claves</small></div>
-  </div>
-  <div class="chips"><span class="chip">dto request/response</span><span class="chip">mapper</span><span class="chip">exception</span><span class="chip">security</span></div>
-  <div class="rejilla" style="margin-top:2.5vh">
-    <div class="tarjeta"><b>Seguridad</b><i>➜</i> SecurityConfig, CSRF y rutas por rol</div>
-    <div class="tarjeta"><b>Perfiles</b><i>➜</i> YAML dev y prod</div>
-    <div class="tarjeta"><b>Datos demo</b><i>➜</i> DataInitializer en desarrollo</div>
-    <div class="tarjeta"><b>Pruebas</b><i>➜</i> 20 tests en verde</div>
-    <div class="tarjeta"><b>Docker</b><i>➜</i> Dockerfile + MySQL compartido</div>
+  <h2>Configuración, paso a paso</h2>
+  <div class="pasos">
+    <div class="paso"><div class="n">1</div><h3>Arranca</h3>
+      <p>Perfiles YAML <b>dev</b> y <b>prod</b></p><p>DataInitializer con datos demo</p><small>application.yml</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">2</div><h3>Protege</h3>
+      <p>Login con Google</p><p>CSRF y rutas por rol</p><small>SecurityConfig</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">3</div><h3>Organiza</h3>
+      <p>controller ➜ service ➜ repository ➜ domain</p><p>dto y mapper</p><small>por capas</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">4</div><h3>Controla</h3>
+      <p>Errores en un solo sitio</p><p>20 tests en verde</p><small>GlobalExceptionHandler</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">5</div><h3>Despliega</h3>
+      <p>Dockerfile y docker-compose</p><p>MySQL compartido</p><small>servidor AlmaLinux</small></div>
   </div>
 </section>
 
