@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambaos · Demo</title>
+<style>
+  body { margin:0; height:100vh; box-sizing:border-box; padding-bottom:44px; display:flex;
+         flex-direction:column; align-items:center; justify-content:center; background:#0d0233;
+         font-family:"Segoe UI",Arial,sans-serif; color:#fff; }
+  .botones { position:fixed; bottom:7px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:5; }
+  button { padding:4px 12px; border:1.5px solid #8b3dff; background:none; color:#fff;
+           border-radius:16px; cursor:pointer; font-size:12px; }
+  button:hover, button.activo { background:#8b3dff; }
+
+  .dispositivo { box-sizing:border-box; border:12px solid #111; background:#111; overflow:hidden;
+                 box-shadow:0 0 60px #8b3dff88; transition:all .6s ease; }
+  .movil { width:414px; height:min(868px, calc(100vh - 56px)); border-radius:40px; }
+  .pc    { width:99vw; height:calc(100vh - 52px); border-width:8px; border-radius:10px; }
+  iframe { width:100%; height:100%; border:0; background:#fff; }
+</style>
+</head>
+<body>
+
+<div class="botones">
+  <button id="bMovil" class="activo" onclick="cambiar('movil')">📱 Móvil</button>
+  <button id="bPc" onclick="cambiar('pc')">💻 Ordenador</button>
+  <button onclick="location.href='/presentacion.html'">Presentación ▶</button>
+</div>
+
+<div id="disp" class="dispositivo movil">
+  <iframe id="app" src="/login"></iframe>
+</div>
+
+<script>
+  const app = document.getElementById('app');
+
+  function cambiar(tipo) {
+    document.getElementById('disp').className = 'dispositivo ' + tipo;
+    document.getElementById('bMovil').classList.toggle('activo', tipo === 'movil');
+    document.getElementById('bPc').classList.toggle('activo', tipo === 'pc');
+  }
+
+  app.addEventListener('load', () => {
+    let doc;
+    try { doc = app.contentDocument; } catch (e) { return; }
+    if (!doc) return;
+
+    // Flecha derecha con el foco dentro de la app salta a las diapositivas
+    doc.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+        location.href = '/presentacion.html';
+      }
+    });
+
+    // Intercepta el login de Google en fase de captura para evitar que el iframe navegue detrás del popup
+    doc.querySelectorAll('a[href*="/oauth2/authorization/"]').forEach(enlace => {
+      enlace.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+
+        const popup = window.open(enlace.href, 'google', 'width=500,height=650');
+        if (!popup) return;
+
+        const vigila = setInterval(() => {
+          if (popup.closed) { clearInterval(vigila); return; }
+          try {
+            const path = popup.location.pathname;
+            if (popup.location.origin === location.origin &&
+                (path.startsWith('/tablero') || path.startsWith('/profesor'))) {
+              clearInterval(vigila);
+              popup.close();
+              app.src = path;
+            }
+          } catch (e) { /* Aún en dominio externo de Google */ }
+        }, 400);
+      }, true);
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') location.href = '/presentacion.html';
+  });
+</script>
+</body>
+</html>
