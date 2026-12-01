@@ -89,6 +89,11 @@ public class PerfilController {
         model.addAttribute("finalizadas", finalizadas);
         model.addAttribute("porcentajeFinalizadas", porcentajeFinalizadas);
 
+        model.addAttribute("miembrosEquipo",
+                usuario.getEquipo() != null
+                        ? usuarioRepository.findByEquipoOrderByNombreAsc(usuario.getEquipo())
+                        : List.of());
+
         return "perfil";
     }
 
