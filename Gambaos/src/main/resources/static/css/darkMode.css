@@ -2,24 +2,32 @@
    GAMBAOS - MODO OSCURO TOTAL (4 FASES ALINEADAS)
    ========================================================================== */
 
-html[data-bs-theme="dark"],
-html[data-bs-theme="dark"] body {
+/* 1. Contenedores principales con profundidad y patrón sutil */
+html[data-bs-theme="dark"] .app-layout,
+html[data-bs-theme="dark"] main {
     background-color: #0b1120 !important;
     color: #f8fafc !important;
 }
 
-/* 1. Contenedores principales */
-html[data-bs-theme="dark"] .app-layout,
 html[data-bs-theme="dark"] .app-main,
 html[data-bs-theme="dark"] .app-content,
-html[data-bs-theme="dark"] main,
 html[data-bs-theme="dark"] .tablero-bg,
-html[data-bs-theme="dark"] .tablero-header,
+html[data-bs-theme="dark"] .onboarding-surface,
+html[data-bs-theme="dark"] .perfil-page {
+    background-color: #0b1120 !important;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-opacity='0.055' stroke-width='1.5'%3E%3Crect x='16' y='16' width='24' height='20' rx='4' transform='rotate(-15 28 26)'/%3E%3Cline x1='22' y1='21' x2='22' y2='31' transform='rotate(-15 28 26)'/%3E%3Cline x1='28' y1='21' x2='28' y2='28' transform='rotate(-15 28 26)'/%3E%3Cline x1='34' y1='21' x2='34' y2='33' transform='rotate(-15 28 26)'/%3E%3Cpath d='M64 62c6-4 14-2 16 4 2 5-2 11-8 12-4 1-8-1-9-4' transform='rotate(-15 70 68)'/%3E%3Ccircle cx='72' cy='24' r='2'/%3E%3Ccircle cx='24' cy='72' r='2'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(29, 124, 117, 0.11) 0%, transparent 46%) !important;
+    background-repeat: repeat, no-repeat, no-repeat !important;
+    background-size: 96px 96px, 100% 100%, 100% 100% !important;
+    background-attachment: local, fixed, fixed !important;
+    color: #f8fafc !important;
+}
+
 html[data-bs-theme="dark"] .kanban-board,
 html[data-bs-theme="dark"] .columna-tareas {
-    background-color: #0b1120 !important;
-    background: #0b1120 !important;
-    color: #f8fafc !important;
+    background: transparent !important;
 }
 
 /* 2. Barra superior, Sidebar y Barra inferior */
@@ -28,6 +36,7 @@ html[data-bs-theme="dark"] aside,
 html[data-bs-theme="dark"] footer,
 html[data-bs-theme="dark"] .app-topbar,
 html[data-bs-theme="dark"] .app-sidebar,
+html[data-bs-theme="dark"] .app-bottom-nav,
 html[data-bs-theme="dark"] .action-bar-bg {
     background-color: #111827 !important;
     background: #111827 !important;
@@ -110,9 +119,64 @@ html[data-bs-theme="dark"] .btn-primary {
     color: #ffffff !important;
 }
 
+html[data-bs-theme="dark"] .btn-outline-primary {
+    background-color: transparent !important;
+    border-color: #3b82f6 !important;
+    color: #60a5fa !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary i,
+html[data-bs-theme="dark"] .btn-outline-primary span {
+    color: #60a5fa !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary:hover {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary:hover i,
+html[data-bs-theme="dark"] .btn-outline-primary:hover span {
+    color: #ffffff !important;
+}
+
 html[data-bs-theme="dark"] .btn-outline-danger {
     border-color: #ef4444 !important;
     color: #f87171 !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-danger i,
+html[data-bs-theme="dark"] .btn-outline-danger span {
+    color: #f87171 !important;
+}
+
+html[data-bs-theme="dark"] .btn-copiar-codigo {
+    background-color: #1e2d4a !important;
+    border-color: #2b4270 !important;
+    color: #93c5fd !important;
+}
+
+html[data-bs-theme="dark"] .btn-copiar-codigo i,
+html[data-bs-theme="dark"] .btn-copiar-codigo span {
+    color: #93c5fd !important;
+}
+
+/* Navegación móvil inferior en modo oscuro */
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item:not(.active),
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item:not(.active) i,
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item:not(.active) .mobile-nav-label {
+    color: #94a3b8 !important;
+}
+
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item.active {
+    background-color: rgba(37, 99, 235, 0.24) !important;
+    color: #60a5fa !important;
+}
+
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item.active i,
+html[data-bs-theme="dark"] .app-bottom-nav .mobile-nav-item.active .mobile-nav-label {
+    color: #60a5fa !important;
 }
 
 /* 6. Badges, inputs y modales */

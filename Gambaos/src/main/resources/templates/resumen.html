@@ -12,31 +12,31 @@
 				<link rel="stylesheet" href="/css/fondo.css">
 
 		<!-- Cabecera -->
-		<div class="tablero-header px-4 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
-			<div class="d-flex align-items-center gap-2 flex-wrap">
-				<h2 class="h4 mb-0 fw-bold text-body-emphasis"
-					th:text="${solucionActiva.reto.titulo}">Reto</h2>
-				<span class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium"
-					th:text="${equipo.nombre}">Equipo</span>
+		<div class="tablero-header px-3 px-md-4 py-2 py-md-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
+			<div class="d-flex align-items-center gap-2 flex-wrap min-w-0">
+				<h2 class="h4 mb-0 fw-bold text-body-emphasis text-break"
+					th:text="${equipo.nombre}">Equipo</h2>
+				<span class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium text-wrap text-start"
+					th:text="${solucionActiva.reto.titulo}">Reto</span>
 			</div>
 
-			<div class="d-flex align-items-center gap-2 flex-wrap">
+			<div class="d-flex align-items-center gap-2 flex-wrap w-100 w-sm-auto">
 				<!-- Selector de periodo -->
-				<div class="btn-group btn-group-sm" role="group" aria-label="Periodo">
+				<div class="btn-group btn-group-sm flex-grow-1 flex-sm-grow-0" role="group" aria-label="Periodo">
 					<a th:each="d : ${ {7, 14, 30} }"
 						th:href="@{/tablero/resumen(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id}, dias=${d})}"
 						th:text="${d} + ' días'"
 						th:classappend="${resumen.dias == d} ? 'active'"
-						class="btn btn-outline-secondary rounded-pill px-3">7 días</a>
+						class="btn btn-outline-secondary rounded-pill px-2 px-sm-3">7 días</a>
 				</div>
 				<a th:href="@{/tablero(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id})}"
-					class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm">
+					class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm w-100 w-sm-auto">
 					<i class="bi bi-kanban me-1"></i> Ir al tablero
 				</a>
 			</div>
 		</div>
 
-		<div class="p-4 d-flex flex-column gap-4">
+		<div class="p-3 p-md-4 d-flex flex-column gap-3 gap-md-4">
 
 			<!-- Tarjetas de resumen: rejilla Bootstrap (1 col móvil, 2 tablet, 4 escritorio) -->
 			<div class="row g-3">
@@ -124,8 +124,8 @@
 									<span th:unless="${a.avatarUrl != null}"
 										th:text="${#strings.isEmpty(a.responsable) ? '?' : #strings.substring(a.responsable, 0, 1)}">I</span>
 								</span>
-								<div class="flex-grow-1">
-									<div class="small">
+								<div class="flex-grow-1 min-w-0">
+									<div class="small text-break">
 										<a th:href="@{/tablero(equipoId=${equipo.id}, retoId=${solucionActiva.reto.id})}"
 											class="fw-semibold text-decoration-none" th:text="${a.titulo}">Tarea</a>
 										pasó a
@@ -133,9 +133,9 @@
 											th:classappend="'fase-' + ${#strings.toLowerCase(#strings.replace(a.fase, ' ', '-'))}"
 											th:text="${a.fase}">EN PROCESO</span>
 									</div>
-									<div class="small text-body-secondary fst-italic" th:if="${a.nota != null and !a.nota.isBlank()}"
+									<div class="small text-body-secondary fst-italic text-break" th:if="${a.nota != null and !a.nota.isBlank()}"
 										th:text="${#strings.abbreviate(a.nota, 90)}">nota</div>
-									<small class="text-body-secondary">
+									<small class="text-body-secondary text-break">
 										<span th:text="${a.responsable}">Responsable</span> ·
 										<time class="tiempo-relativo" th:attr="datetime=${a.fecha}"
 											th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy HH:mm')}">fecha</time>

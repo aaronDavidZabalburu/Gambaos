@@ -57,20 +57,40 @@
 							<form th:action="@{/equipos/crear}" method="post"
 								class="d-flex flex-column gap-3 flex-grow-1 mt-2"
 								onsubmit="window.GambaosLoader?.show('Creando equipo y tablero...')">
+								<input type="hidden" name="origen" value="tablero">
+
 								<div>
 									<label for="nombreEquipo"
 										class="form-label small fw-semibold text-body-emphasis mb-1">
-										Nombre del equipo * </label> <input type="text" id="nombreEquipo"
+										Nombre del equipo * </label>
+									<input type="text" id="nombreEquipo"
 										name="nombre" required maxlength="100"
 										th:value="${nombrePrevio}"
 										class="form-control rounded-pill px-3 py-2"
-										placeholder="Ej: DAW2-EquipoAlfa">
+										placeholder="Ej: Equipo 01 - Gambaos">
+								</div>
+
+								<div>
+									<label for="tituloReto"
+										class="form-label small fw-semibold text-body-emphasis mb-1">
+										Reto asignado * </label>
+									<input type="text" id="tituloReto"
+										name="tituloReto" required maxlength="150"
+										th:value="${retoPrevio}"
+										list="sugerenciasRetosOnboarding"
+										class="form-control rounded-pill px-3 py-2"
+										placeholder="Ej: Reto 03: Mapeando el Caos"
+										autocomplete="off">
+									<datalist id="sugerenciasRetosOnboarding" th:if="${retos != null}">
+										<option th:each="r : ${retos}" th:value="${r.titulo}"></option>
+									</datalist>
 								</div>
 
 								<div>
 									<label for="repositorioUrl"
 										class="form-label small fw-semibold text-body-emphasis mb-1">
-										URL del repositorio GitHub * </label> <input type="url"
+										URL del repositorio GitHub * </label>
+									<input type="url"
 										id="repositorioUrl" name="repositorioUrl" required
 										maxlength="255" th:value="${repoPrevio}"
 										class="form-control rounded-pill px-3 py-2"
@@ -118,10 +138,13 @@
 							<form th:action="@{/equipos/unirse}" method="post"
 								class="d-flex flex-column gap-3 flex-grow-1"
 								onsubmit="window.GambaosLoader?.show('Uniéndote al equipo...')">
+								<input type="hidden" name="origen" value="tablero">
+
 								<div>
 									<label for="codigoInvitacion"
 										class="form-label small fw-semibold text-body-emphasis mb-1">
-										Código de invitación * </label> <input type="text"
+										Código de invitación * </label>
+									<input type="text"
 										id="codigoInvitacion" name="codigoInvitacion" required
 										maxlength="20" th:value="${codigoPrevio}"
 										class="form-control rounded-pill px-3 py-2 font-monospace text-uppercase"

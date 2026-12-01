@@ -38,8 +38,8 @@
     <!-- Pantalla de Carga (Gamba girando) -->
     <div th:replace="~{loader :: pantallaCarga}"></div>
 
-    <!-- Sidebar Izquierdo -->
-    <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3 flex-shrink-0">
+    <!-- Sidebar Izquierdo (Escritorio) -->
+    <aside class="app-sidebar bg-body border-end d-none d-md-flex flex-column align-items-center py-3 flex-shrink-0">
         <a th:href="${esProfesor} ? @{/profesor/tableros} : @{/tablero}"
            class="mb-4 text-decoration-none d-inline-flex align-items-center justify-content-center"
            th:title="${esProfesor} ? 'Gambaos · Panel docente' : 'Gambaos · Ir al tablero'">
@@ -402,28 +402,84 @@
 
     </div>
 
+    <!-- Barra de Navegación Inferior Móvil (< 768px) -->
+    <nav class="app-bottom-nav d-flex d-md-none fixed-bottom border-top bg-body align-items-center justify-content-around px-2"
+         aria-label="Navegación móvil"
+         th:with="esResumen=${paginaActiva == 'resumen' or (currentUri != null and currentUri.startsWith('/tablero/resumen'))},
+                  esPerfil=${paginaActiva == 'perfil' or (currentUri != null and currentUri.startsWith('/perfil'))},
+                  esProfesorPanel=${paginaActiva == 'profesor' or (currentUri != null and currentUri.startsWith('/profesor'))},
+                  esTablero=${!esResumen and !esPerfil and !esProfesorPanel and (paginaActiva == 'tablero' or (currentUri != null and currentUri.startsWith('/tablero')))}">
+
+        <!-- Accesos directos ALUMNO -->
+        <a th:if="${!esProfesor}"
+           th:href="@{/tablero}"
+           class="mobile-nav-item text-decoration-none d-flex flex-column align-items-center justify-content-center py-1 px-3 rounded-3"
+           th:classappend="${esTablero} ? ' active' : ' text-secondary'">
+            <i class="bi bi-kanban fs-5 lh-1"></i>
+            <span class="mobile-nav-label">Tablero</span>
+        </a>
+
+        <a th:if="${!esProfesor}"
+           th:href="@{/tablero/resumen}"
+           class="mobile-nav-item text-decoration-none d-flex flex-column align-items-center justify-content-center py-1 px-3 rounded-3"
+           th:classappend="${esResumen} ? ' active' : ' text-secondary'">
+            <i class="bi bi-bar-chart-line fs-5 lh-1"></i>
+            <span class="mobile-nav-label">Resumen</span>
+        </a>
+
+        <a th:if="${!esProfesor}"
+           th:href="@{/perfil}"
+           class="mobile-nav-item text-decoration-none d-flex flex-column align-items-center justify-content-center py-1 px-3 rounded-3"
+           th:classappend="${esPerfil} ? ' active' : ' text-secondary'">
+            <i class="bi bi-person fs-5 lh-1"></i>
+            <span class="mobile-nav-label">Perfil</span>
+        </a>
+
+        <!-- Acceso directo PROFESOR -->
+        <a th:if="${esProfesor}"
+           th:href="@{/profesor/tableros}"
+           class="mobile-nav-item text-decoration-none d-flex flex-column align-items-center justify-content-center py-1 px-3 rounded-3"
+           th:classappend="${esProfesorPanel or esTablero} ? ' active' : ' text-secondary'">
+            <i class="bi bi-grid-1x2 fs-5 lh-1"></i>
+            <span class="mobile-nav-label">Equipos</span>
+        </a>
+    </nav>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/script.js}"></script>
     <script>
         (function () {
             const path = window.location.pathname;
-            const links = Array.from(document.querySelectorAll('.app-sidebar nav a.sidebar-nav-item[href]'));
-            const match = links
-                .filter(a => {
-                    const href = a.getAttribute('href');
-                    return href && (path === href || (href !== '/' && path.startsWith(href + '/')));
-                })
-                .sort((a, b) => b.getAttribute('href').length - a.getAttribute('href').length)[0];
+            function findBestMatch(links) {
+                return links
+                    .filter(a => {
+                        const href = a.getAttribute('href');
+                        return href && (path === href || (href !== '/' && path.startsWith(href + '/')));
+                    })
+                    .sort((a, b) => b.getAttribute('href').length - a.getAttribute('href').length)[0];
+            }
 
-            if (match) {
-                links.forEach(a => {
-                    const isActive = a === match;
+            const sidebarLinks = Array.from(document.querySelectorAll('.app-sidebar nav a.sidebar-nav-item[href]'));
+            const sidebarMatch = findBestMatch(sidebarLinks);
+            if (sidebarMatch) {
+                sidebarLinks.forEach(a => {
+                    const isActive = a === sidebarMatch;
                     a.classList.toggle('active', isActive);
                     a.classList.toggle('bg-primary', isActive);
                     a.classList.toggle('text-white', isActive);
                     a.classList.toggle('shadow-sm', isActive);
                     a.classList.toggle('text-secondary', !isActive);
                     a.classList.toggle('hover-bg', !isActive);
+                });
+            }
+
+            const mobileLinks = Array.from(document.querySelectorAll('.app-bottom-nav a.mobile-nav-item[href]'));
+            const mobileMatch = findBestMatch(mobileLinks);
+            if (mobileMatch) {
+                mobileLinks.forEach(a => {
+                    const isActive = a === mobileMatch;
+                    a.classList.toggle('active', isActive);
+                    a.classList.toggle('text-secondary', !isActive);
                 });
             }
         })();

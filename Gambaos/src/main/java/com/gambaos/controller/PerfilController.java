@@ -16,6 +16,7 @@ import com.gambaos.domain.Tarea;
 import com.gambaos.domain.Usuario;
 import com.gambaos.domain.enums.RolUsuario;
 import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.RetoRepository;
 import com.gambaos.repository.SolucionRepository;
 import com.gambaos.repository.TareaRepository;
 import com.gambaos.repository.UsuarioRepository;
@@ -27,15 +28,18 @@ public class PerfilController {
     private final TareaRepository tareaRepository;
     private final FaseRepository faseRepository;
     private final SolucionRepository solucionRepository;
+    private final RetoRepository retoRepository;
 
     public PerfilController(UsuarioRepository usuarioRepository,
                             TareaRepository tareaRepository,
                             FaseRepository faseRepository,
-                            SolucionRepository solucionRepository) {
+                            SolucionRepository solucionRepository,
+                            RetoRepository retoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.tareaRepository = tareaRepository;
         this.faseRepository = faseRepository;
         this.solucionRepository = solucionRepository;
+        this.retoRepository = retoRepository;
     }
 
     @GetMapping("/perfil")
@@ -67,18 +71,28 @@ public class PerfilController {
                 ? usuario.getEquipo().getNombre()
                 : (usuario.getRol() == RolUsuario.PROFESOR ? "Equipo Docente · Zabalburu" : "Sin equipo asignado");
 
-        String retoActivo = "Reto ETHAZI · 2º DAW";
+        Solucion solucionActiva = null;
+        String retoActivo = (usuario.getEquipo() != null || usuario.getRol() == RolUsuario.PROFESOR)
+                ? "Reto ETHAZI · 2º DAW"
+                : "Sin reto activo";
+
         if (usuario.getEquipo() != null) {
             List<Solucion> soluciones = solucionRepository.findByEquipo(usuario.getEquipo());
-            if (!soluciones.isEmpty() && soluciones.get(0).getReto() != null) {
-                retoActivo = soluciones.get(0).getReto().getTitulo();
+            if (!soluciones.isEmpty()) {
+                solucionActiva = soluciones.get(0);
+                if (solucionActiva.getReto() != null) {
+                    retoActivo = solucionActiva.getReto().getTitulo();
+                }
             }
         }
 
+        model.addAttribute("paginaActiva", "perfil");
         model.addAttribute("usuario", usuario);
         model.addAttribute("handle", handle);
         model.addAttribute("nombreEquipo", nombreEquipo);
         model.addAttribute("retoActivo", retoActivo);
+        model.addAttribute("solucionActiva", solucionActiva);
+        model.addAttribute("retos", retoRepository.findAll());
         model.addAttribute("tareas", tareas);
         model.addAttribute("fases", faseRepository.findAllByOrderByOrdenAsc());
 

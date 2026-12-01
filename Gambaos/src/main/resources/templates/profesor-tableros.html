@@ -11,9 +11,9 @@
 
 		<!-- Cabecera del Panel Docente -->
 		<div
-			class="px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3 bg-body border-bottom">
-			<div class="d-flex align-items-center gap-3">
-				<h2 class="h4 mb-0 fw-semibold text-body">Panel de Supervisión
+			class="px-3 px-md-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3 bg-body border-bottom">
+			<div class="d-flex flex-wrap align-items-center gap-2 gap-md-3 min-w-0">
+				<h2 class="h4 mb-0 fw-semibold text-body text-break">Panel de Supervisión
 					Docente</h2>
 				<span
 					class="badge rounded-pill text-primary bg-primary-subtle px-3 py-2 fw-medium"
@@ -25,14 +25,14 @@
 		</div>
 
 		<!-- Contenido Principal -->
-		<div class="p-4 flex-grow-1">
+		<div class="p-3 p-md-4 flex-grow-1">
 
 			<!-- Estado vacío -->
 			<div
-				class="alert alert-info border-0 rounded-4 p-4 d-flex align-items-center gap-3 bg-body"
+				class="alert alert-info border-0 rounded-4 p-3 p-md-4 d-flex align-items-center gap-3 bg-body"
 				th:if="${#lists.isEmpty(soluciones)}">
-				<i class="bi bi-info-circle-fill fs-4 text-primary"></i>
-				<div>
+				<i class="bi bi-info-circle-fill fs-4 text-primary flex-shrink-0"></i>
+				<div class="min-w-0">
 					<h3 class="h6 fw-semibold mb-1 text-body">No hay tableros
 						activos todavía</h3>
 					<p class="mb-0 small text-body-secondary">Aún no se ha asignado
@@ -41,19 +41,19 @@
 			</div>
 
 			<!-- Grid de Equipos / Soluciones -->
-			<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+			<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-md-4"
 				th:unless="${#lists.isEmpty(soluciones)}">
 
 				<div class="col" th:each="sol : ${soluciones}">
-					<article class="card h-100 border-0 rounded-4 bg-body p-2">
+					<article class="card h-100 border-0 rounded-4 bg-body p-1 p-md-2 shadow-sm">
 						<div class="card-body d-flex flex-column gap-3 p-3">
 
 							<!-- Cabecera de la tarjeta -->
 							<div
-								class="d-flex align-items-start justify-content-between gap-2">
+								class="d-flex flex-wrap align-items-start justify-content-between gap-2">
 								<span
-									class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold">
-									<i class="bi bi-people-fill me-1"></i> <span
+									class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold text-wrap text-start">
+									<i class="bi bi-people-fill me-1"></i> <span class="text-break"
 									th:text="${sol.equipo.nombre}">Equipo</span>
 								</span> <span
 									class="badge rounded-pill bg-body-tertiary text-body-secondary px-3 py-2 fw-medium">
@@ -61,10 +61,10 @@
 							</div>
 
 							<!-- Información del Reto -->
-							<div>
-								<h3 class="h5 fw-semibold text-body mb-2"
+							<div class="min-w-0">
+								<h3 class="h5 fw-semibold text-body mb-2 text-break"
 									th:text="${sol.reto.titulo}">Título del Reto</h3>
-								<p class="text-body-secondary small mb-0"
+								<p class="text-body-secondary small mb-0 text-break"
 									th:text="${sol.reto.descripcion}">Descripción del reto
 									asignado al equipo.</p>
 							</div>
@@ -76,13 +76,13 @@
 									th:if="${sol.repositorioUrl != null and !sol.repositorioUrl.isBlank()}"
 									th:href="${sol.repositorioUrl}" target="_blank"
 									rel="noopener noreferrer"
-									class="btn btn-sm bg-body-tertiary text-body rounded-pill px-3 py-2 fw-medium text-decoration-none">
+									class="btn btn-sm bg-body-tertiary text-body rounded-pill px-3 py-2 fw-medium text-decoration-none w-100 w-sm-auto">
 									<i class="bi bi-github me-1"></i> Repositorio
 								</a> <span
 									th:if="${sol.repositorioUrl == null or sol.repositorioUrl.isBlank()}"
 									class="text-body-secondary small">Sin repositorio</span> <a
 									th:href="@{/tablero(equipoId=${sol.equipo.id}, retoId=${sol.reto.id})}"
-									class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-medium ms-auto">
+									class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-medium w-100 w-sm-auto ms-sm-auto">
 									<i class="bi bi-kanban me-1"></i> Abrir tablero
 								</a>
 							</div>

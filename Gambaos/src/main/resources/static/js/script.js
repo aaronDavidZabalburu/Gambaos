@@ -33,6 +33,52 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* =========================================================
+     * COPIAR CÓDIGO DE INVITACIÓN (global en tablero y perfil)
+     * ========================================================= */
+    function copiarTextoPortapapeles(texto) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(texto);
+        }
+        return new Promise((resolve, reject) => {
+            try {
+                const temp = document.createElement('textarea');
+                temp.value = texto;
+                temp.setAttribute('readonly', '');
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                resolve();
+            } catch (err) {
+                reject(err);
+            }
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        const btnCopiarCodigo = e.target.closest('[data-copiar-codigo]');
+        if (!btnCopiarCodigo) return;
+        const codigo = btnCopiarCodigo.dataset.copiarCodigo;
+        if (codigo && btnCopiarCodigo.dataset.copiando !== 'true') {
+            btnCopiarCodigo.dataset.copiando = 'true';
+            const textoOriginal = btnCopiarCodigo.innerHTML;
+            copiarTextoPortapapeles(codigo)
+                .then(() => {
+                    btnCopiarCodigo.innerHTML = '<i class="bi bi-check2"></i> <span>Copiado</span>';
+                    setTimeout(() => {
+                        btnCopiarCodigo.innerHTML = textoOriginal;
+                        btnCopiarCodigo.dataset.copiando = 'false';
+                    }, 1600);
+                })
+                .catch(() => {
+                    btnCopiarCodigo.dataset.copiando = 'false';
+                });
+        }
+    });
+
+    /* =========================================================
      * Referencias del tablero (si no existe, salimos)
      * ========================================================= */
     const modalEl = document.getElementById('modalTarea');
@@ -478,20 +524,6 @@ document.addEventListener('DOMContentLoaded', () => {
      * EVENTOS DELEGADOS DE CLIC
      * ========================================================= */
     document.addEventListener('click', (e) => {
-        const btnCopiarCodigo = e.target.closest('[data-copiar-codigo]');
-        if (btnCopiarCodigo) {
-            const codigo = btnCopiarCodigo.dataset.copiarCodigo;
-            if (codigo && navigator.clipboard) {
-                navigator.clipboard.writeText(codigo).then(() => {
-                    const textoOriginal = btnCopiarCodigo.innerHTML;
-                    btnCopiarCodigo.innerHTML = '<i class="bi bi-check2"></i> <span>Copiado</span>';
-                    setTimeout(() => { btnCopiarCodigo.innerHTML = textoOriginal; }, 1600);
-                });
-            }
-            return;
-        }
-
-
         const btnHistorial = e.target.closest('[data-ver-historial]');
         if (btnHistorial) {
             const card = btnHistorial.closest('.tarea-card');

@@ -5,12 +5,57 @@
 
 /* --- 1. ESTRUCTURA BASE Y UTILIDADES --- */
 .app-content {
-    height: calc(100vh - 60px);
+    height: auto;
+    min-height: 0;
+}
+
+.tablero-search-group {
+    width: 230px;
+}
+
+.tablero-reto-badge {
+    max-width: 280px;
 }
 
 .kanban-board {
-    padding-bottom: 24px !important;
+    padding-bottom: 16px !important;
     scrollbar-width: thin;
+}
+
+@media (max-width: 575.98px) {
+    .tablero-controls {
+        width: 100%;
+    }
+
+    .tablero-search-group {
+        width: 100% !important;
+        flex: 1 1 100%;
+    }
+
+    .tablero-header-btn {
+        flex: 1 1 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+    }
+
+    .tablero-equipo-titulo {
+        font-size: 1.1rem;
+    }
+
+    .tablero-reto-badge {
+        max-width: 100%;
+    }
+
+    .kanban-column,
+    .columna-kanban {
+        min-width: min(275px, 84vw);
+    }
+
+    #actionBar .action-bar-info {
+        min-width: 140px;
+    }
 }
 
 .kanban-column {

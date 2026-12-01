@@ -13,7 +13,7 @@
     <link th:href="@{/css/login.css}" rel="stylesheet">
 	<link th:href="@{/css/login-fondo.css}" rel="stylesheet">
 </head>
-<body class="login-body vh-100 overflow-hidden d-flex align-items-center justify-content-center position-relative p-3">
+<body class="login-body min-vh-100 overflow-x-hidden overflow-y-auto d-flex align-items-center justify-content-center position-relative p-3">
 
     <!-- Pantalla de Carga (Gamba girando) -->
     <div th:replace="~{loader :: pantallaCarga}"></div>
@@ -33,19 +33,19 @@
         <div class="card border-0 shadow-lg rounded-4 overflow-hidden w-100 bg-white">
 
             <!-- Cabecera de tarjeta -->
-            <div class="bg-light border-bottom px-4 py-3 text-center">
+            <div class="bg-light border-bottom px-3 px-sm-4 py-3 text-center">
                 <h1 class="h6 fw-bold text-dark mb-1 tracking-wide">GAMBAOS</h1>
                 <p class="text-secondary small mb-0">Portal de Gestión de Proyectos</p>
             </div>
 
             <!-- Cuerpo de tarjeta -->
-            <div class="card-body p-4 text-center">
+            <div class="card-body p-3 p-sm-4 text-center">
 
-                <!-- Logo Gamba centrado y sin scroll -->
-                <div class="mb-4 d-flex justify-content-center">
+                <!-- Logo Gamba centrado y adaptable -->
+                <div class="mb-3 mb-sm-4 d-flex justify-content-center">
                     <svg xmlns="http://www.w3.org/2000/svg"
                          viewBox="96.5 100 310 310"
-                         class="d-block mx-auto"
+                         class="d-block mx-auto login-logo-svg"
                          style="width: 180px; height: 180px; max-width: 100%;"
                          role="img" aria-label="Logo Gambaos">
 

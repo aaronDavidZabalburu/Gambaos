@@ -18,8 +18,14 @@ spring:
             scope:
               - email
               - profile
+  mail:
+    host: localhost
+    port: 2525
+    username: test@zabalburu.org
 
 gambaos:
   security:
     profesores-autorizados:
       - inigo.chueca@zabalburu.org
+  soporte:
+    destinatarios: test@zabalburu.org

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,7 +22,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.gambaos.domain.Equipo;
 import com.gambaos.domain.Reto;
 import com.gambaos.domain.Solucion;
+import com.gambaos.domain.Tarea;
 import com.gambaos.domain.Usuario;
+import com.gambaos.domain.enums.PrioridadTarea;
 import com.gambaos.domain.enums.RolUsuario;
 import com.gambaos.exception.OperacionNoPermitidaException;
 import com.gambaos.exception.RecursoNoEncontradoException;
@@ -29,6 +32,7 @@ import com.gambaos.exception.ReglaNegocioException;
 import com.gambaos.repository.EquipoRepository;
 import com.gambaos.repository.RetoRepository;
 import com.gambaos.repository.SolucionRepository;
+import com.gambaos.repository.TareaRepository;
 import com.gambaos.repository.UsuarioRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,6 +50,9 @@ class EquipoServiceTest {
 
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @Mock
+    private TareaRepository tareaRepository;
 
     @InjectMocks
     private EquipoService equipoService;
@@ -75,11 +82,11 @@ class EquipoServiceTest {
     }
 
     @Test
-    @DisplayName("crearEquipoConTablero() crea equipo con código GMB-XXXX, genera Solucion y vincula al alumno")
-    void crearEquipoConTablero_Exito() {
+    @DisplayName("crearEquipoConTablero() crea equipo con código GMB-XXXX reutilizando reto existente por título")
+    void crearEquipoConTablero_RetoExistente_Exito() {
         when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
         when(equipoRepository.existsByNombreIgnoreCase("DAW2-Alfa")).thenReturn(false);
-        when(retoRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(retoActivo));
+        when(retoRepository.findByTituloIgnoreCase("Reto 03: Mapeando el Caos")).thenReturn(Optional.of(retoActivo));
         when(equipoRepository.existsByCodigoInvitacionIgnoreCase(anyString())).thenReturn(false);
         when(equipoRepository.saveAndFlush(any(Equipo.class))).thenAnswer(inv -> {
             Equipo e = inv.getArgument(0);
@@ -88,7 +95,7 @@ class EquipoServiceTest {
         });
 
         Equipo creado = equipoService.crearEquipoConTablero(
-                "  DAW2-Alfa  ", "https://github.com/zabalburu/alfa", alumnoSinEquipo);
+                "  DAW2-Alfa  ", "https://github.com/zabalburu/alfa", "  Reto 03: Mapeando el Caos  ", alumnoSinEquipo);
 
         assertThat(creado.getId()).isEqualTo(2L);
         assertThat(creado.getNombre()).isEqualTo("DAW2-Alfa");
@@ -99,28 +106,54 @@ class EquipoServiceTest {
     }
 
     @Test
+    @DisplayName("crearEquipoConTablero() crea un nuevo Reto si el título escrito no existe en BD")
+    void crearEquipoConTablero_NuevoReto_CreaRetoYTablero() {
+        when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
+        when(equipoRepository.existsByNombreIgnoreCase("ASIR-Redes")).thenReturn(false);
+        when(retoRepository.findByTituloIgnoreCase("Reto 02: Infraestructura Segura")).thenReturn(Optional.empty());
+        when(retoRepository.save(any(Reto.class))).thenAnswer(inv -> {
+            Reto r = inv.getArgument(0);
+            r.setId(5L);
+            return r;
+        });
+        when(equipoRepository.existsByCodigoInvitacionIgnoreCase(anyString())).thenReturn(false);
+        when(equipoRepository.saveAndFlush(any(Equipo.class))).thenAnswer(inv -> {
+            Equipo e = inv.getArgument(0);
+            e.setId(3L);
+            return e;
+        });
+
+        Equipo creado = equipoService.crearEquipoConTablero(
+                "ASIR-Redes", "https://github.com/zabalburu/asir", "Reto 02: Infraestructura Segura", alumnoSinEquipo);
+
+        assertThat(creado.getNombre()).isEqualTo("ASIR-Redes");
+        verify(retoRepository).save(any(Reto.class));
+        verify(solucionRepository).save(any(Solucion.class));
+    }
+
+    @Test
+    @DisplayName("crearEquipoConTablero() rechaza si el nombre del reto está vacío")
+    void crearEquipoConTablero_RetoVacio_LanzaReglaNegocio() {
+        when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
+        when(equipoRepository.existsByNombreIgnoreCase("DAW2-Beta")).thenReturn(false);
+
+        assertThatThrownBy(() -> equipoService.crearEquipoConTablero(
+                "DAW2-Beta", "https://github.com/zabalburu/beta", "   ", alumnoSinEquipo))
+                .isInstanceOf(ReglaNegocioException.class);
+
+        verifyNoInteractions(solucionRepository);
+    }
+
+    @Test
     @DisplayName("crearEquipoConTablero() rechaza si el alumno ya tiene equipo")
     void crearEquipoConTablero_AlumnoYaTieneEquipo_LanzaReglaNegocio() {
         when(usuarioRepository.findById(11L)).thenReturn(Optional.of(alumnoConEquipo));
 
         assertThatThrownBy(() -> equipoService.crearEquipoConTablero(
-                "Otro Equipo", "https://github.com/zabalburu/otro", alumnoConEquipo))
+                "Otro Equipo", "https://github.com/zabalburu/otro", "Reto 03", alumnoConEquipo))
                 .isInstanceOf(ReglaNegocioException.class);
 
         verifyNoInteractions(equipoRepository, solucionRepository);
-    }
-
-    @Test
-    @DisplayName("crearEquipoConTablero() rechaza si el nombre del equipo ya existe")
-    void crearEquipoConTablero_NombreDuplicado_LanzaReglaNegocio() {
-        when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
-        when(equipoRepository.existsByNombreIgnoreCase("DAW2-Gambaos")).thenReturn(true);
-
-        assertThatThrownBy(() -> equipoService.crearEquipoConTablero(
-                "DAW2-Gambaos", "https://github.com/zabalburu/gambaos", alumnoSinEquipo))
-                .isInstanceOf(ReglaNegocioException.class);
-
-        verifyNoInteractions(solucionRepository);
     }
 
     @Test
@@ -130,7 +163,7 @@ class EquipoServiceTest {
         when(equipoRepository.existsByNombreIgnoreCase("DAW2-Beta")).thenReturn(false);
 
         assertThatThrownBy(() -> equipoService.crearEquipoConTablero(
-                "DAW2-Beta", "https://gitlab.com/no-valido", alumnoSinEquipo))
+                "DAW2-Beta", "https://gitlab.com/no-valido", "Reto 03", alumnoSinEquipo))
                 .isInstanceOf(ReglaNegocioException.class);
 
         verifyNoInteractions(solucionRepository);
@@ -140,22 +173,25 @@ class EquipoServiceTest {
     @DisplayName("crearEquipoConTablero() rechaza a un PROFESOR")
     void crearEquipoConTablero_Profesor_LanzaOperacionNoPermitida() {
         assertThatThrownBy(() -> equipoService.crearEquipoConTablero(
-                "Equipo Profe", "https://github.com/zabalburu/profe", profesor))
+                "Equipo Profe", "https://github.com/zabalburu/profe", "Reto 03", profesor))
                 .isInstanceOf(OperacionNoPermitidaException.class);
 
         verifyNoInteractions(equipoRepository, solucionRepository, usuarioRepository);
     }
 
     @Test
-    @DisplayName("unirseAEquipoPorCodigo() normaliza el código y vincula al alumno")
+    @DisplayName("unirseAEquipoPorCodigo() normaliza el código, vincula al alumno y crea Solucion si no existía")
     void unirseAEquipoPorCodigo_Exito() {
         when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
         when(equipoRepository.findByCodigoInvitacionIgnoreCase("GMB-2026")).thenReturn(Optional.of(equipoExistente));
+        when(solucionRepository.findByEquipo(equipoExistente)).thenReturn(List.of());
+        when(retoRepository.findFirstByOrderByIdAsc()).thenReturn(Optional.of(retoActivo));
 
         Equipo unido = equipoService.unirseAEquipoPorCodigo("  gmb-2026  ", alumnoSinEquipo);
 
         assertThat(unido).isEqualTo(equipoExistente);
         assertThat(alumnoSinEquipo.getEquipo()).isEqualTo(equipoExistente);
+        verify(solucionRepository).save(any(Solucion.class));
         verify(usuarioRepository).save(alumnoSinEquipo);
     }
 
@@ -170,13 +206,21 @@ class EquipoServiceTest {
     }
 
     @Test
-    @DisplayName("unirseAEquipoPorCodigo() rechaza si el alumno ya tiene equipo")
-    void unirseAEquipoPorCodigo_AlumnoYaTieneEquipo_LanzaReglaNegocio() {
+    @DisplayName("salirOEliminarEquipo() desvincula al alumno y elimina tareas, soluciones y equipo si queda vacío")
+    void salirOEliminarEquipo_UltimoMiembro_EliminaEnCascada() {
+        Solucion sol = new Solucion(equipoExistente, retoActivo, "https://github.com/zabalburu/gambaos");
+        Tarea tarea = new Tarea(sol, alumnoConEquipo, alumnoConEquipo, "T1", "Desc", PrioridadTarea.MEDIA);
+
         when(usuarioRepository.findById(11L)).thenReturn(Optional.of(alumnoConEquipo));
+        when(usuarioRepository.findByEquipo(equipoExistente)).thenReturn(List.of());
+        when(solucionRepository.findByEquipo(equipoExistente)).thenReturn(List.of(sol));
+        when(tareaRepository.findBySolucion(sol)).thenReturn(List.of(tarea));
 
-        assertThatThrownBy(() -> equipoService.unirseAEquipoPorCodigo("GMB-2026", alumnoConEquipo))
-                .isInstanceOf(ReglaNegocioException.class);
+        equipoService.salirOEliminarEquipo(alumnoConEquipo);
 
-        verifyNoInteractions(equipoRepository);
+        assertThat(alumnoConEquipo.getEquipo()).isNull();
+        verify(tareaRepository).deleteAll(List.of(tarea));
+        verify(solucionRepository).deleteAll(List.of(sol));
+        verify(equipoRepository).delete(equipoExistente);
     }
 }

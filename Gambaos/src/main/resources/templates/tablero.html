@@ -9,19 +9,21 @@
 	<main
 		class="app-content d-flex flex-column flex-grow-1 overflow-hidden tablero-bg"
 		th:with="esProfesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
-			<link rel="stylesheet" href="/css/fondo.css">
-		<!-- Cabecera del Reto / Tablero -->
+		<!-- Cabecera del Equipo / Tablero -->
 		<div
-			class="tablero-header px-4 pt-3 pb-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
-			<div class="d-flex align-items-center gap-2 flex-wrap">
-				<h2 class="h4 mb-0 fw-bold text-body-emphasis"
-					th:text="${solucionActiva != null and solucionActiva.reto != null ? solucionActiva.reto.titulo : 'Reto 03: Mapeando el Caos'}">
-					Reto 03: Mapeando el Caos</h2>
+			class="tablero-header px-3 px-md-4 py-2 py-md-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
+			<div class="d-flex align-items-center gap-2 flex-wrap min-w-0">
+				<h2 class="h4 mb-0 fw-bold text-body-emphasis text-break tablero-equipo-titulo"
+					th:text="${equipo != null ? equipo.nombre : 'Mi Equipo'}">
+					Mi Equipo</h2>
 				<span
 					class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-1 fw-semibold">
-					Activo </span> <span
-					class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium"
-					th:if="${equipo != null}" th:text="${equipo.nombre}">DAW2-Gambaos</span>
+					Activo </span>
+				<span
+					class="badge rounded-pill bg-body-tertiary text-body-emphasis border border-secondary-subtle px-3 py-1 fw-medium text-truncate tablero-reto-badge"
+					th:if="${solucionActiva != null and solucionActiva.reto != null}"
+					th:title="${solucionActiva.reto.titulo}"
+					th:text="${solucionActiva.reto.titulo}">Reto Activo</span>
 				<button type="button"
 					class="btn btn-sm rounded-pill btn-copiar-codigo px-3 py-1 fw-semibold d-inline-flex align-items-center gap-1"
 					th:if="${!esProfesor and equipo != null and equipo.codigoInvitacion != null}"
@@ -39,10 +41,9 @@
 			</div>
 
 			<!-- Buscador, Repositorio, Filtro "Mis tareas" y Nueva Tarea -->
-			<div class="d-flex align-items-center gap-2 flex-wrap">
+			<div class="tablero-controls d-flex align-items-center gap-2 flex-wrap">
 				<div
-					class="input-group input-group-sm rounded-pill border border-secondary-subtle bg-body px-2"
-					style="width: 230px;">
+					class="tablero-search-group input-group input-group-sm rounded-pill border border-secondary-subtle bg-body px-2">
 					<span
 						class="input-group-text bg-transparent border-0 text-secondary pe-1">
 						<i class="bi bi-search"></i>
@@ -55,25 +56,25 @@
 					th:if="${solucionActiva != null and solucionActiva.repositorioUrl != null and !solucionActiva.repositorioUrl.isBlank()}"
 					th:href="${solucionActiva.repositorioUrl}" target="_blank"
 					rel="noopener noreferrer"
-					class="btn btn-sm btn-outline-secondary rounded-pill px-3 bg-body border-secondary-subtle text-body-emphasis fw-medium text-decoration-none">
+					class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-sm-3 bg-body border-secondary-subtle text-body-emphasis fw-medium text-decoration-none tablero-header-btn">
 					<i class="bi bi-github me-1"></i> Repositorio
 				</a>
 
 				<button type="button" id="btnMisTareas" th:if="${!esProfesor}"
-					class="btn btn-sm btn-outline-secondary rounded-pill px-3 bg-body border-secondary-subtle text-body-emphasis fw-medium">
+					class="btn btn-sm btn-outline-secondary rounded-pill px-2 px-sm-3 bg-body border-secondary-subtle text-body-emphasis fw-medium tablero-header-btn">
 					<i class="bi bi-person-check me-1"></i> Mis tareas
 				</button>
 
 				<button type="button" id="btnNuevaTareaGlobal"
 					th:if="${!esProfesor}"
-					class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold"
+					class="btn btn-sm btn-primary rounded-pill px-2 px-sm-3 fw-semibold tablero-header-btn"
 					data-bs-toggle="modal" data-bs-target="#modalTarea"
 					data-nueva-tarea="true" data-fase-inicial="PENDIENTE">
 					<i class="bi bi-plus-lg me-1"></i> Nueva tarea
 				</button>
 
 				<a th:if="${esProfesor}" th:href="@{/profesor/tableros}"
-					class="btn btn-sm btn-outline-secondary rounded-pill px-3 bg-body border-secondary-subtle text-body-emphasis fw-medium text-decoration-none">
+					class="btn btn-sm btn-outline-secondary rounded-pill px-3 bg-body border-secondary-subtle text-body-emphasis fw-medium text-decoration-none tablero-header-btn">
 					<i class="bi bi-arrow-left me-1"></i> Equipos
 				</a>
 			</div>
@@ -81,7 +82,7 @@
 
 		<!-- Columnas Kanban (4 fases del Contrato Compartido) -->
 		<div
-			class="kanban-board flex-grow-1 d-flex gap-3 p-4 overflow-x-auto align-items-stretch">
+			class="kanban-board flex-grow-1 d-flex gap-3 p-2 p-sm-3 p-md-4 overflow-x-auto align-items-stretch">
 
 			<section
 				th:each="faseNombre : ${ {'PENDIENTE', 'EN PROCESO', 'BLOQUEADO', 'FINALIZADO'} }"
@@ -198,19 +199,18 @@
 
 		<!-- Barra Inferior Reactiva (#actionBar) -->
 		<footer id="actionBar"
-			class="action-bar-bg bg-body border-top px-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
-			<div class="d-flex align-items-center gap-2 text-truncate"
-				style="max-width: 60%;">
+			class="action-bar-bg bg-body border-top px-3 px-md-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+			<div class="action-bar-info d-flex align-items-center gap-2 min-w-0 flex-grow-1">
 				<span class="rounded-circle bg-primary d-inline-block flex-shrink-0"
-					style="width: 8px; height: 8px;"></span> <span
-					class="text-secondary small">Seleccionada:</span> <strong
-					class="text-body-emphasis small text-truncate"
-					id="selectedTaskTitle">Ninguna</strong> <small
-					class="text-secondary" id="selectedTaskId"></small>
+					style="width: 8px; height: 8px;"></span>
+				<span class="text-secondary small d-none d-sm-inline flex-shrink-0">Seleccionada:</span>
+				<strong class="text-body-emphasis small text-truncate"
+					id="selectedTaskTitle">Ninguna</strong>
+				<small class="text-secondary flex-shrink-0" id="selectedTaskId"></small>
 			</div>
 
 			<!-- Controles solo para ALUMNO -->
-			<div class="d-flex align-items-center gap-2" th:if="${!esProfesor}">
+			<div class="action-bar-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto" th:if="${!esProfesor}">
 				<button type="button"
 					class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-medium"
 					id="btnEditarGlobal" disabled>
@@ -231,7 +231,7 @@
 			</div>
 
 			<!-- Indicador discreto para PROFESOR -->
-			<div class="d-flex align-items-center gap-2 text-secondary small"
+			<div class="d-flex align-items-center gap-2 text-secondary small ms-auto"
 				th:if="${esProfesor}">
 				<i class="bi bi-shield-lock"></i> <span>Vista de auditoría
 					(solo lectura)</span>
@@ -249,25 +249,25 @@
 			<div
 				class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
 				<div class="modal-content border-0 shadow-lg rounded-4">
-					<div class="modal-header border-bottom px-4 pt-4 pb-3">
-						<div class="d-flex align-items-center gap-2">
+					<div class="modal-header border-bottom px-3 px-md-4 pt-3 pt-md-4 pb-3">
+						<div class="d-flex align-items-center gap-2 min-w-0">
 							<div
-								class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
+								class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
 								style="width: 36px; height: 36px;">
 								<i class="bi bi-clock-history fs-5"></i>
 							</div>
-							<div>
-								<h5 class="modal-title h6 fw-bold text-body-emphasis mb-0"
+							<div class="min-w-0">
+								<h5 class="modal-title h6 fw-bold text-body-emphasis mb-0 text-break"
 									id="modalHistorialLabel">Bitácora de Transiciones</h5>
-								<small class="text-secondary">Historial de cambios de
+								<small class="text-secondary d-block">Historial de cambios de
 									fase y notas técnicas de la tarea</small>
 							</div>
 						</div>
-						<button type="button" class="btn-close" data-bs-dismiss="modal"
+						<button type="button" class="btn-close flex-shrink-0" data-bs-dismiss="modal"
 							aria-label="Cerrar"></button>
 					</div>
 
-					<div class="modal-body px-4 py-4">
+					<div class="modal-body px-3 px-md-4 py-3 py-md-4">
 						<div id="historialLista" class="d-flex flex-column gap-3">
 							<div class="text-center py-4 text-secondary">
 								<i class="bi bi-hourglass-split fs-3 d-block mb-2 opacity-50"></i>
@@ -277,9 +277,9 @@
 					</div>
 
 					<div
-						class="modal-footer border-top px-4 py-3 bg-body-tertiary rounded-bottom-4">
+						class="modal-footer border-top px-3 px-md-4 py-3 bg-body-tertiary rounded-bottom-4">
 						<button type="button"
-							class="btn btn-secondary btn-sm rounded-pill px-4 fw-medium"
+							class="btn btn-secondary btn-sm rounded-pill px-4 fw-medium w-100 w-sm-auto"
 							data-bs-dismiss="modal">Cerrar</button>
 					</div>
 				</div>

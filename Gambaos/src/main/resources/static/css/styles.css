@@ -90,10 +90,31 @@
 }
 
 /* ==========================================================================
-   ESTRUCTURA PRINCIPAL (SIDEBAR Y CONTENIDO)
+   ESTRUCTURA PRINCIPAL (SIDEBAR, CONTENIDO Y BARRA INFERIOR MÓVIL)
    ========================================================================== */
+:root {
+    --mobile-bottom-nav-height: 60px;
+}
+
+.min-w-0 {
+    min-width: 0 !important;
+}
+
+@media (min-width: 576px) {
+    .w-sm-auto {
+        width: auto !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .w-md-auto {
+        width: auto !important;
+    }
+}
+
 .app-layout {
     height: 100vh;
+    height: 100dvh;
     display: flex;
     overflow: hidden;
 }
@@ -108,6 +129,7 @@
     flex-grow: 1;
     min-width: 0;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
 }
 
@@ -116,10 +138,55 @@
     flex-shrink: 0;
 }
 
-.app-content {
-    flex: 1 1 auto;
+.app-content,
+.perfil-page {
+    flex: 1 1 0%;
     min-height: 0;
+}
+
+.app-content {
     overflow: hidden;
+}
+
+/* Barra de navegación inferior compacta en móvil */
+.app-bottom-nav {
+    height: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 1030;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+}
+
+.mobile-nav-item {
+    min-width: 74px;
+    gap: 2px;
+    border-radius: 12px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mobile-nav-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.mobile-nav-item.active {
+    color: #0d6efd !important;
+    background-color: rgba(13, 110, 253, 0.12);
+}
+
+.mobile-nav-item.active i,
+.mobile-nav-item.active .mobile-nav-label {
+    color: #0d6efd !important;
+}
+
+@media (max-width: 767.98px) {
+    .app-topbar {
+        height: 54px;
+    }
+
+    .app-main {
+        padding-bottom: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0px)) !important;
+    }
 }
 
 .hover-bg:hover {
@@ -555,6 +622,26 @@ aside a.active:hover,
 
     .perfil-filtro-wrap {
         width: 100%;
+    }
+
+    .login-logo-svg {
+        width: 140px !important;
+        height: 140px !important;
+    }
+
+    #btnGoogleLogin {
+        font-size: 0.85rem !important;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .modal-dialog-scrollable .modal-content {
+        max-height: calc(100dvh - 1rem);
+        border-radius: 18px !important;
     }
 }
 

@@ -15,9 +15,9 @@ import com.gambaos.domain.Equipo;
 import com.gambaos.domain.Solucion;
 import com.gambaos.domain.Usuario;
 import com.gambaos.domain.enums.RolUsuario;
-import com.gambaos.exception.OperacionNoPermitidaException;
 import com.gambaos.exception.RecursoNoEncontradoException;
 import com.gambaos.repository.EquipoRepository;
+import com.gambaos.repository.RetoRepository;
 import com.gambaos.repository.SolucionRepository;
 import com.gambaos.repository.UsuarioRepository;
 import com.gambaos.service.AutorizacionService;
@@ -28,15 +28,17 @@ public class ResumenController {
 	private final UsuarioRepository usuarioRepository;
 	private final EquipoRepository equipoRepository;
 	private final SolucionRepository solucionRepository;
+	private final RetoRepository retoRepository;
 	private final AutorizacionService autorizacionService;
 	private final ResumenService resumenService;
 
 	public ResumenController(UsuarioRepository usuarioRepository, EquipoRepository equipoRepository,
-			SolucionRepository solucionRepository, AutorizacionService autorizacionService,
-			ResumenService resumenService) {
+			SolucionRepository solucionRepository, RetoRepository retoRepository,
+			AutorizacionService autorizacionService, ResumenService resumenService) {
 		this.usuarioRepository = usuarioRepository;
 		this.equipoRepository = equipoRepository;
 		this.solucionRepository = solucionRepository;
+		this.retoRepository = retoRepository;
 		this.autorizacionService = autorizacionService;
 		this.resumenService = resumenService;
 	}
@@ -52,7 +54,9 @@ public class ResumenController {
 				.orElseThrow(() -> new IllegalStateException("Usuario no encontrado en base de datos"));
 
 		Equipo equipo;
-		if (usuario.getRol() == RolUsuario.PROFESOR) {
+		boolean esProfesor = usuario.getRol() == RolUsuario.PROFESOR;
+
+		if (esProfesor) {
 			if (equipoId == null) {
 				return "redirect:/profesor/tableros";
 			}
@@ -60,23 +64,41 @@ public class ResumenController {
 					.orElseThrow(() -> new RecursoNoEncontradoException("Equipo no encontrado"));
 		} else {
 			if (usuario.getEquipo() == null) {
+				if (equipoId != null || retoId != null) {
+					return "redirect:/tablero/resumen";
+				}
+				model.addAttribute("paginaActiva", "resumen");
 				model.addAttribute("usuario", usuario);
+				model.addAttribute("retos", retoRepository.findAll());
 				return "sin-equipo";
 			}
-			if (equipoId != null && !autorizacionService.puedeVerTablero(usuario.getId(), equipoId)) {
-				throw new OperacionNoPermitidaException("No tienes permiso para ver el resumen de otro equipo.");
-			}
 			equipo = usuario.getEquipo();
+			if (equipoId != null
+					&& (!equipo.getId().equals(equipoId) || !autorizacionService.puedeVerTablero(usuario.getId(), equipoId))) {
+				return "redirect:/tablero/resumen";
+			}
 		}
 
 		List<Solucion> soluciones = solucionRepository.findByEquipo(equipo);
 		if (soluciones.isEmpty()) {
 			throw new RecursoNoEncontradoException("El equipo no tiene tableros (retos) activos.");
 		}
-		Solucion activa = (retoId != null)
-				? soluciones.stream().filter(s -> s.getReto().getId().equals(retoId)).findFirst()
-						.orElseThrow(() -> new RecursoNoEncontradoException("Reto no encontrado para este equipo."))
-				: soluciones.get(0);
+
+		Solucion activa;
+		if (retoId != null) {
+			var candidata = soluciones.stream()
+					.filter(s -> s.getReto().getId().equals(retoId))
+					.findFirst();
+			if (candidata.isEmpty()) {
+				if (!esProfesor) {
+					return "redirect:/tablero/resumen";
+				}
+				throw new RecursoNoEncontradoException("Reto no encontrado para este equipo.");
+			}
+			activa = candidata.get();
+		} else {
+			activa = soluciones.get(0);
+		}
 
 		int periodo = Math.min(Math.max(dias, 1), 90);
 

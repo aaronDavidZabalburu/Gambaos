@@ -19,6 +19,7 @@ import com.gambaos.exception.RecursoNoEncontradoException;
 import com.gambaos.mapper.TareaMapper;
 import com.gambaos.repository.EquipoRepository;
 import com.gambaos.repository.FaseRepository;
+import com.gambaos.repository.RetoRepository;
 import com.gambaos.repository.SolucionRepository;
 import com.gambaos.repository.TareaRepository;
 import com.gambaos.repository.UsuarioRepository;
@@ -33,16 +34,18 @@ public class TableroController {
 	private final AutorizacionService autorizacionService;
 	private final EquipoRepository equipoRepository;
 	private final FaseRepository faseRepository;
+	private final RetoRepository retoRepository;
 
 	public TableroController(UsuarioRepository usuarioRepository, TareaRepository tareaRepository,
 			SolucionRepository solucionRepository, AutorizacionService autorizacionService,
-			EquipoRepository equipoRepository, FaseRepository faseRepository) {
+			EquipoRepository equipoRepository, FaseRepository faseRepository, RetoRepository retoRepository) {
 		this.usuarioRepository = usuarioRepository;
 		this.tareaRepository = tareaRepository;
 		this.solucionRepository = solucionRepository;
 		this.autorizacionService = autorizacionService;
 		this.equipoRepository = equipoRepository;
 		this.faseRepository = faseRepository;
+		this.retoRepository = retoRepository;
 	}
 
 	@GetMapping("/")
@@ -58,8 +61,9 @@ public class TableroController {
 
 		Usuario usuario = obtenerUsuarioAutenticado(principal);
 		Equipo equipo;
+		boolean esProfesor = usuario.getRol() == RolUsuario.PROFESOR;
 
-		if (usuario.getRol() == RolUsuario.PROFESOR) {
+		if (esProfesor) {
 			if (equipoId == null) {
 				return "redirect:/profesor/tableros";
 			}
@@ -68,13 +72,19 @@ public class TableroController {
 			model.addAttribute("equipos", equipoRepository.findAll());
 		} else {
 			if (usuario.getEquipo() == null) {
+				if (equipoId != null || retoId != null) {
+					return "redirect:/tablero";
+				}
+				model.addAttribute("paginaActiva", "tablero");
 				model.addAttribute("usuario", usuario);
+				model.addAttribute("retos", retoRepository.findAll());
 				return "sin-equipo";
 			}
-			if (equipoId != null && !autorizacionService.puedeVerTablero(usuario.getId(), equipoId)) {
-				throw new OperacionNoPermitidaException("No tienes permiso para ver el tablero de otro equipo.");
-			}
 			equipo = usuario.getEquipo();
+			if (equipoId != null
+					&& (!equipo.getId().equals(equipoId) || !autorizacionService.puedeVerTablero(usuario.getId(), equipoId))) {
+				return "redirect:/tablero";
+			}
 		}
 
 		List<Solucion> soluciones = solucionRepository.findByEquipo(equipo);
@@ -82,13 +92,22 @@ public class TableroController {
 			throw new RecursoNoEncontradoException("El equipo no tiene tableros (retos) activos.");
 		}
 
-		// Permite seleccionar un reto concreto si viene retoId; si no, carga el primero activo
-		Solucion tableroActivo = (retoId != null)
-				? soluciones.stream()
-						.filter(s -> s.getReto().getId().equals(retoId))
-						.findFirst()
-						.orElseThrow(() -> new RecursoNoEncontradoException("Reto no encontrado para este equipo."))
-				: soluciones.get(0);
+		// Permite seleccionar un reto concreto si viene retoId; si un alumno trae un retoId obsoleto, redirige limpiamente
+		Solucion tableroActivo;
+		if (retoId != null) {
+			var candidata = soluciones.stream()
+					.filter(s -> s.getReto().getId().equals(retoId))
+					.findFirst();
+			if (candidata.isEmpty()) {
+				if (!esProfesor) {
+					return "redirect:/tablero";
+				}
+				throw new RecursoNoEncontradoException("Reto no encontrado para este equipo.");
+			}
+			tableroActivo = candidata.get();
+		} else {
+			tableroActivo = soluciones.get(0);
+		}
 
 		List<TareaKanbanDTO> tareas = tareaRepository.findBySolucion(tableroActivo).stream()
 				.map(TareaMapper::toKanbanDTO)
@@ -96,6 +115,7 @@ public class TableroController {
 
 		List<Usuario> miembros = usuarioRepository.findByEquipo(equipo);
 
+		model.addAttribute("paginaActiva", "tablero");
 		model.addAttribute("tareas", tareas);
 		model.addAttribute("fases", faseRepository.findAllByOrderByOrdenAsc());
 		model.addAttribute("solucionActiva", tableroActivo);

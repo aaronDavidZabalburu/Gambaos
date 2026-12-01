@@ -16,16 +16,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // 1. Eximir el endpoint público de soporte de acceso del token CSRF
             .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/api/soporte/**")
+                .ignoringRequestMatchers("/api/soporte/**", "/h2-console/**")
             )
-
-            // 2. Permisos de rutas (públicas + control por rol ALUMNO / PROFESOR)
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.sameOrigin())
+            )
             .authorizeHttpRequests(auth -> auth
-            	.requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**",
-                            "/api/soporte/acceso", "/h2-console/**",
-                            "/demo.html", "/presentacion.html").permitAll()
+                .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**",
+                        "/api/soporte/acceso", "/h2-console/**",
+                        "/demo.html", "/presentacion.html").permitAll()
                 .requestMatchers("/profesor/**").hasRole("PROFESOR")
                 .requestMatchers("/equipos/**", "/perfil/**").hasRole("ALUMNO")
                 .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
@@ -34,14 +34,11 @@ public class SecurityConfig {
                 .requestMatchers("/tablero/**").hasAnyRole("ALUMNO", "PROFESOR")
                 .anyRequest().authenticated()
             )
-
-            // 3. Login con Google OAuth2
             .oauth2Login(oauth2 -> oauth2
                 .loginPage("/login")
                 .defaultSuccessUrl("/tablero", true)
+                .failureUrl("/login?error")
             )
-
-            // 4. Cierre de sesión
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout")

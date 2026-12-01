@@ -141,3 +141,4 @@ Linux
 .directory
 .Trash-*
 Gambaos/gambaos-app.tar
+**/application-secrets.yml

@@ -166,3 +166,24 @@
 .progress-bar.prio-alta  { background-color: #ef4444; }
 .progress-bar.prio-media { background-color: #f59e0b; }
 .progress-bar.prio-baja  { background-color: #10b981; }
+
+@media (max-width: 575.98px) {
+    .resumen-card {
+        padding: 1rem;
+    }
+
+    .donut-wrap {
+        gap: 1.25rem;
+        justify-content: center;
+    }
+
+    .donut {
+        width: 164px;
+        height: 164px;
+        --grosor: 24px;
+    }
+
+    .leyenda {
+        width: 100%;
+    }
+}
