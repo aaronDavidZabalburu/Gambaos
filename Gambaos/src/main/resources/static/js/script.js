@@ -134,6 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
         prioridad.value = card.dataset.prioridad || 'MEDIA';
         responsableId.value = card.dataset.responsableId || '';
         fase.value = faseForzada || card.dataset.fase || 'PENDIENTE';
+        if (notaTecnica) {
+            notaTecnica.value = card.dataset.notaTecnica || '';
+        }
         if (modalTituloTexto) modalTituloTexto.textContent = 'Editar tarea';
         if (modalSubtitulo) modalSubtitulo.textContent = 'Identificador: DAW-' + card.dataset.id;
 
@@ -141,7 +144,6 @@ document.addEventListener('DOMContentLoaded', () => {
         aplicarReglaNota();
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
-
     if (modalEl && !esProfesor) {
         modalEl.addEventListener('show.bs.modal', (e) => {
             const trigger = e.relatedTarget;

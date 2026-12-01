@@ -106,7 +106,7 @@ public class TableroService {
 		Seguimiento primerPaso = new Seguimiento(nuevaTarea, faseInicial, notaFinal);
 		seguimientoRepository.save(primerPaso);
 
-		nuevaTarea.getSeguimientos().add(primerPaso);
+		nuevaTarea.getSeguimientos().add(0, primerPaso);
 		return TareaMapper.toKanbanDTO(nuevaTarea);
 	}
 
@@ -145,6 +145,15 @@ public class TableroService {
 			return moverTarea(new TareaMovimientoDTO(idTarea, faseDestinoId, notaBloqueo), usuarioEnSesion);
 		}
 
+		if (faseActual != null && exigeNotaPorFase(faseActual)) {
+			validarNotaSiExigeFase(faseActual, notaBloqueo);
+			if (!tarea.getSeguimientos().isEmpty()) {
+				Seguimiento ultimo = tarea.getSeguimientos().get(0);
+				ultimo.setNotaBloqueo(notaBloqueo.trim());
+				seguimientoRepository.save(ultimo);
+			}
+		}
+
 		return TareaMapper.toKanbanDTO(tarea);
 	}
 
@@ -169,7 +178,10 @@ public class TableroService {
 
 		validarNotaSiExigeFase(nuevaFase, dto.notaBloqueo());
 
-		Seguimiento nuevoMovimiento = new Seguimiento(tarea, nuevaFase, dto.notaBloqueo());
+		String notaFinal = (dto.notaBloqueo() != null && !dto.notaBloqueo().isBlank())
+				? dto.notaBloqueo().trim()
+				: null;
+		Seguimiento nuevoMovimiento = new Seguimiento(tarea, nuevaFase, notaFinal);
 		seguimientoRepository.save(nuevoMovimiento);
 		tarea.getSeguimientos().add(0, nuevoMovimiento);
 
@@ -204,9 +216,13 @@ public class TableroService {
 		}
 	}
 
+	private boolean exigeNotaPorFase(Fase fase) {
+		return fase.getNombre().equalsIgnoreCase("BLOQUEADO")
+				|| fase.getNombre().equalsIgnoreCase("FINALIZADO");
+	}
+
 	private void validarNotaSiExigeFase(Fase fase, String notaBloqueo) {
-		if ((fase.getNombre().equalsIgnoreCase("BLOQUEADO") || fase.getNombre().equalsIgnoreCase("FINALIZADO"))
-				&& (notaBloqueo == null || notaBloqueo.isBlank())) {
+		if (exigeNotaPorFase(fase) && (notaBloqueo == null || notaBloqueo.isBlank())) {
 			throw new ReglaNegocioException("Debes escribir una reflexión técnica al bloquear o finalizar una tarea.");
 		}
 	}

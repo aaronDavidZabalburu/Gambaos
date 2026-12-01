@@ -13,7 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-	@Bean
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             // 1. Eximir el endpoint público de soporte de acceso del token CSRF
@@ -21,9 +21,10 @@ public class SecurityConfig {
                 .ignoringRequestMatchers("/api/soporte/**")
             )
 
-            // 2. Permisos de rutas
+            // 2. Permisos de rutas (públicas + control por rol ALUMNO / PROFESOR)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
+                    "/",
                     "/login",
                     "/login/**",
                     "/oauth2/**",
@@ -33,8 +34,15 @@ public class SecurityConfig {
                     "/img/**",
                     "/images/**",
                     "/favicon.ico",
-                    "/api/soporte/**"
+                    "/api/soporte/**",
+                    "/h2-console/**"
                 ).permitAll()
+                .requestMatchers("/profesor/**").hasRole("PROFESOR")
+                .requestMatchers("/equipos/**", "/perfil/**").hasRole("ALUMNO")
+                .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
+                .requestMatchers(HttpMethod.POST, "/tareas/**").hasRole("ALUMNO")
+                .requestMatchers("/tareas/**").hasRole("ALUMNO")
+                .requestMatchers("/tablero/**").hasAnyRole("ALUMNO", "PROFESOR")
                 .anyRequest().authenticated()
             )
 

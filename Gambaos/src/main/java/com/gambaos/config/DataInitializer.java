@@ -60,32 +60,27 @@ public class DataInitializer implements CommandLineRunner {
 		Fase fBloqueado = obtenerOCrearFase("BLOQUEADO", 3);
 		Fase fFinalizado = obtenerOCrearFase("FINALIZADO", 4);
 
-		// 2. Equipo base
-		Equipo equipoPrueba = equipoRepository.findByNombreIgnoreCase("DAW2-Gambaos")
-                .orElseGet(() -> equipoRepository.save(new Equipo("DAW2-Gambaos", "GMB-2026")));
-
-        if (equipoPrueba.getCodigoInvitacion() == null || equipoPrueba.getCodigoInvitacion().isBlank()) {
-            equipoPrueba.setCodigoInvitacion("GMB-2026");
-            equipoRepository.save(equipoPrueba);
-        }
-		// 3. Reto base
+		// 2. Reto base (imprescindible en prod para que los alumnos puedan crear
+		// equipos)
 		Reto retoPrueba = retoRepository.findByTituloIgnoreCase("Reto 03: Mapeando el Caos")
 				.orElseGet(() -> retoRepository.save(new Reto("Reto 03: Mapeando el Caos",
 						"Desarrollo de un MVP de aplicación web tipo Kanban bajo metodología ETHAZI.")));
 
-		// 4. Solución (Tablero)
-		Solucion solucionPrueba = solucionRepository.findByEquipoAndReto(equipoPrueba, retoPrueba)
-				.orElseGet(() -> solucionRepository.save(new Solucion(equipoPrueba, retoPrueba, REPOSITORIO_REAL_URL)));
-
-		if (solucionPrueba.getRepositorioUrl() == null
-				|| solucionPrueba.getRepositorioUrl().equals("https://github.com/aaronDavidZabalburu/Gambaos.git")) {
-			solucionPrueba.setRepositorioUrl(REPOSITORIO_REAL_URL);
-			solucionPrueba = solucionRepository.save(solucionPrueba);
-		}
-
-		// 5. Datos semilla SOLO para desarrollo local (evita el UPDATE manual en H2)
+		// 3. Equipo y datos semilla SOLO para desarrollo local (prod arranca sin
+		// equipos ni usuarios)
 		boolean esDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
 		if (esDev) {
+			Equipo equipoPrueba = equipoRepository.findByNombreIgnoreCase("DAW2-Gambaos")
+					.orElseGet(() -> equipoRepository.save(new Equipo("DAW2-Gambaos", "GMB-2026")));
+
+			if (equipoPrueba.getCodigoInvitacion() == null || equipoPrueba.getCodigoInvitacion().isBlank()) {
+				equipoPrueba.setCodigoInvitacion("GMB-2026");
+				equipoRepository.save(equipoPrueba);
+			}
+
+			Solucion solucionPrueba = solucionRepository.findByEquipoAndReto(equipoPrueba, retoPrueba).orElseGet(
+					() -> solucionRepository.save(new Solucion(equipoPrueba, retoPrueba, REPOSITORIO_REAL_URL)));
+
 			cargarDatosDemoDev(equipoPrueba, solucionPrueba, fPendiente, fProceso, fBloqueado, fFinalizado);
 		}
 

@@ -23,22 +23,26 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/tablero.css}" rel="stylesheet">
+    <link th:href="@{/css/fondo.css}" rel="stylesheet">
     <link th:href="@{/css/darkMode.css}" rel="stylesheet">
     <link th:href="@{/css/perfil.css}" rel="stylesheet">
 </head>
 
 <body class="app-layout"
+      th:with="esProfesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}"
       th:attr="data-usuario-id=${usuario != null ? usuario.id : ''},
                data-usuario-nombre=${usuario != null ? usuario.nombre : ''},
                data-usuario-email=${usuario != null ? usuario.email : ''},
-               data-es-profesor=${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
+               data-es-profesor=${esProfesor}">
 
     <!-- Pantalla de Carga (Gamba girando) -->
     <div th:replace="~{loader :: pantallaCarga}"></div>
 
     <!-- Sidebar Izquierdo -->
     <aside class="app-sidebar bg-body border-end d-flex flex-column align-items-center py-3 flex-shrink-0">
-        <a th:href="@{/tablero}" class="mb-4 text-decoration-none d-inline-flex align-items-center justify-content-center" title="Gambaos · Ir al tablero">
+        <a th:href="${esProfesor} ? @{/profesor/tableros} : @{/tablero}"
+           class="mb-4 text-decoration-none d-inline-flex align-items-center justify-content-center"
+           th:title="${esProfesor} ? 'Gambaos · Panel docente' : 'Gambaos · Ir al tablero'">
             <svg xmlns="http://www.w3.org/2000/svg"
                  viewBox="96.5 100 310 310"
                  width="40" height="40"
@@ -263,31 +267,36 @@
                       esProfesorPanel=${paginaActiva == 'profesor' or (currentUri != null and currentUri.startsWith('/profesor'))},
                       esTablero=${!esResumen and !esPerfil and !esProfesorPanel and (paginaActiva == 'tablero' or (currentUri != null and currentUri.startsWith('/tablero')))}">
 
-            <a th:href="@{/tablero}"
+            <!-- Navegación exclusiva ALUMNO -->
+            <a th:if="${!esProfesor}"
+               th:href="@{/tablero}"
                class="nav-link sidebar-nav-item p-2 rounded-3"
                th:classappend="${esTablero} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tablero">
                 <i class="bi bi-kanban fs-5"></i>
             </a>
 
-            <a th:href="@{/tablero/resumen}"
+            <a th:if="${!esProfesor}"
+               th:href="@{/tablero/resumen}"
                class="nav-link sidebar-nav-item p-2 rounded-3"
                th:classappend="${esResumen} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Resumen">
                 <i class="bi bi-bar-chart-line fs-5"></i>
             </a>
 
-            <a th:href="@{/perfil}"
+            <a th:if="${!esProfesor}"
+               th:href="@{/perfil}"
                class="nav-link sidebar-nav-item p-2 rounded-3"
                th:classappend="${esPerfil} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Mi perfil">
                 <i class="bi bi-person fs-5"></i>
             </a>
 
-            <a th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}"
+            <!-- Navegación exclusiva PROFESOR -->
+            <a th:if="${esProfesor}"
                th:href="@{/profesor/tableros}"
                class="nav-link sidebar-nav-item p-2 rounded-3"
-               th:classappend="${esProfesorPanel} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               th:classappend="${esProfesorPanel or esTablero} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tableros de Equipos">
                 <i class="bi bi-grid-1x2 fs-5"></i>
             </a>
@@ -335,7 +344,8 @@
                     </button>
 
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-4 p-3 mt-2" style="min-width: 260px;">
-                        <li class="pb-2 border-bottom mb-2">
+                        <!-- Cabecera ALUMNO (clicable a /perfil) -->
+                        <li class="pb-2 border-bottom mb-2" th:if="${!esProfesor}">
                             <a th:href="@{/perfil}" class="dropdown-item rounded-3 p-2 text-decoration-none" title="Ir a mi perfil">
                                 <div class="d-flex align-items-center justify-content-between gap-2">
                                     <strong class="small text-body-emphasis" th:text="${nombreMostrar}">Usuario</strong>
@@ -345,13 +355,23 @@
                                 <small class="text-secondary d-block" th:text="${emailMostrar}">usuario@zabalburu.org</small>
                             </a>
                         </li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero/resumen}"><i class="bi bi-bar-chart-line me-2 text-secondary"></i>Resumen</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2 small" th:href="@{/perfil}"><i class="bi bi-person me-2 text-secondary"></i>Mi perfil</a></li>
-                        <li th:if="${usuario != null and usuario.rol != null and usuario.rol.name() == 'PROFESOR'}">
-                            <a class="dropdown-item rounded-3 py-2 small" th:href="@{/profesor/tableros}"><i class="bi bi-grid-1x2 me-2 text-secondary"></i>Tableros de equipos</a>
+
+                        <!-- Cabecera PROFESOR (informativa sin enlaces) -->
+                        <li class="px-2 pb-2 border-bottom mb-2" th:if="${esProfesor}">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <strong class="small text-body-emphasis" th:text="${nombreMostrar}">Profesor</strong>
+                                <span class="badge rounded-pill bg-primary bg-opacity-25 text-primary" style="font-size: 0.65rem;">PROFESOR</span>
+                            </div>
+                            <small class="text-secondary d-block" th:text="${emailMostrar}">profesor@zabalburu.org</small>
                         </li>
-                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Opciones exclusivas ALUMNO -->
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero}"><i class="bi bi-kanban me-2 text-secondary"></i>Mi tablero</a></li>
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/tablero/resumen}"><i class="bi bi-bar-chart-line me-2 text-secondary"></i>Resumen</a></li>
+                        <li th:if="${!esProfesor}"><a class="dropdown-item rounded-3 py-2 small" th:href="@{/perfil}"><i class="bi bi-person me-2 text-secondary"></i>Mi perfil</a></li>
+                        <li th:if="${!esProfesor}"><hr class="dropdown-divider"></li>
+
+                        <!-- Cerrar sesión (común) -->
                         <li>
                             <form th:action="@{/logout}" method="post" class="m-0"
                                   onsubmit="window.GambaosLoader?.show('Cerrando sesión...')">
@@ -408,146 +428,129 @@
             }
         })();
     </script>
-	<script>
-	    window.GambaosSonido = (() => {
-	        let ctx = null;
-	        let ultimoSonidoFase = 0;
+    <script>
+        window.GambaosSonido = (() => {
+            let ctx = null;
+            let ultimoSonidoFase = 0;
 
-	        function getContext() {
-	            if (!ctx) {
-	                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-	                if (AudioCtx) ctx = new AudioCtx();
-	            }
-	            if (ctx && ctx.state === 'suspended') {
-	                ctx.resume().catch(() => {});
-	            }
-	            return ctx;
-	        }
+            function getContext() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
 
-	        function tocarNota(frecuencia, inicio, duracion, tipo = 'sine', volumen = 0.07) {
-	            const audioCtx = getContext();
-	            if (!audioCtx) return;
+            function tocarNota(frecuencia, inicio, duracion, tipo = 'sine', volumen = 0.07) {
+                const audioCtx = getContext();
+                if (!audioCtx) return;
 
-	            const osc = audioCtx.createOscillator();
-	            const gain = audioCtx.createGain();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
 
-	            osc.type = tipo;
-	            osc.frequency.setValueAtTime(frecuencia, inicio);
+                osc.type = tipo;
+                osc.frequency.setValueAtTime(frecuencia, inicio);
 
-	            gain.gain.setValueAtTime(0.0001, inicio);
-	            gain.gain.exponentialRampToValueAtTime(volumen, inicio + 0.012);
-	            gain.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
+                gain.gain.setValueAtTime(0.0001, inicio);
+                gain.gain.exponentialRampToValueAtTime(volumen, inicio + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
 
-	            osc.connect(gain);
-	            gain.connect(audioCtx.destination);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-	            osc.start(inicio);
-	            osc.stop(inicio + duracion + 0.01);
-	        }
+                osc.start(inicio);
+                osc.stop(inicio + duracion + 0.01);
+            }
 
-	        // 1. Sonido sutil al pulsar cualquier botón
-	        function tocarClic() {
-	            const audioCtx = getContext();
-	            if (!audioCtx) return;
+            // 1. Sonido sutil al pulsar cualquier botón
+            function tocarClic() {
+                const audioCtx = getContext();
+                if (!audioCtx) return;
 
-	            const ahora = audioCtx.currentTime;
-	            const osc = audioCtx.createOscillator();
-	            const gain = audioCtx.createGain();
+                const ahora = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
 
-	            osc.type = 'sine';
-	            osc.frequency.setValueAtTime(580, ahora);
-	            osc.frequency.exponentialRampToValueAtTime(320, ahora + 0.03);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(580, ahora);
+                osc.frequency.exponentialRampToValueAtTime(320, ahora + 0.03);
 
-	            gain.gain.setValueAtTime(0.045, ahora);
-	            gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.03);
+                gain.gain.setValueAtTime(0.045, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.03);
 
-	            osc.connect(gain);
-	            gain.connect(audioCtx.destination);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
 
-	            osc.start(ahora);
-	            osc.stop(ahora + 0.035);
-	        }
+                osc.start(ahora);
+                osc.stop(ahora + 0.035);
+            }
 
-	        // 2. Sonido distinto según la fase del Kanban (PENDIENTE, EN PROCESO, BLOQUEADO, FINALIZADO)
-	        function tocarFase(fase) {
-	            const audioCtx = getContext();
-	            if (!audioCtx || !fase) return;
+            // 2. Sonido distinto según la fase del Kanban
+            function tocarFase(fase) {
+                const audioCtx = getContext();
+                if (!audioCtx || !fase) return;
 
-	            // Evita que suene dos veces seguidas en el mismo movimiento
-	            const ahoraMs = Date.now();
-	            if (ahoraMs - ultimoSonidoFase < 250) return;
-	            ultimoSonidoFase = ahoraMs;
+                const ahoraMs = Date.now();
+                if (ahoraMs - ultimoSonidoFase < 180) return;
+                ultimoSonidoFase = ahoraMs;
 
-	            const t = audioCtx.currentTime;
-	            const normalizada = fase.trim().toUpperCase();
+                const f = String(fase).trim().toUpperCase().replace('_', ' ');
+                const t = audioCtx.currentTime;
 
-	            switch (normalizada) {
-	                case 'PENDIENTE':
-	                    // Dos notas suaves descendentes (vuelta a pendiente)
-	                    tocarNota(659.25, t, 0.09, 'sine', 0.06);        // Mi5
-	                    tocarNota(523.25, t + 0.08, 0.12, 'sine', 0.06); // Do5
-	                    break;
+                if (f === 'FINALIZADO') {
+                    tocarNota(523.25, t, 0.09, 'sine', 0.065);
+                    tocarNota(659.25, t + 0.07, 0.09, 'sine', 0.065);
+                    tocarNota(783.99, t + 0.14, 0.16, 'sine', 0.075);
+                } else if (f === 'EN PROCESO') {
+                    tocarNota(440.00, t, 0.08, 'sine', 0.06);
+                    tocarNota(587.33, t + 0.07, 0.12, 'sine', 0.065);
+                } else if (f === 'BLOQUEADO') {
+                    tocarNota(261.63, t, 0.09, 'triangle', 0.06);
+                    tocarNota(220.00, t + 0.09, 0.14, 'triangle', 0.06);
+                } else {
+                    tocarNota(493.88, t, 0.07, 'sine', 0.05);
+                    tocarNota(440.00, t + 0.06, 0.10, 'sine', 0.05);
+                }
+            }
 
-	                case 'EN PROCESO':
-	                case 'EN_PROCESO':
-	                    // Dos notas ascendentes dinámicas (tarea en marcha)
-	                    tocarNota(523.25, t, 0.09, 'sine', 0.07);        // Do5
-	                    tocarNota(783.99, t + 0.08, 0.14, 'sine', 0.07); // Sol5
-	                    break;
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('button, .btn, [role="button"]');
+                if (btn && !btn.disabled) tocarClic();
+            });
 
-	                case 'BLOQUEADO':
-	                    // Dos pulsos graves apagados (alerta de bloqueo)
-	                    tocarNota(311.13, t, 0.11, 'triangle', 0.08);        // Re#4
-	                    tocarNota(261.63, t + 0.12, 0.15, 'triangle', 0.08); // Do4
-	                    break;
+            document.addEventListener('DOMContentLoaded', () => {
+                const observer = new MutationObserver((mutations) => {
+                    for (const m of mutations) {
+                        if (m.type === 'attributes' && m.attributeName === 'data-fase-color') {
+                            tocarFase(m.target.getAttribute('data-fase-color'));
+                        }
+                        if (m.type === 'childList' && m.addedNodes.length) {
+                            m.addedNodes.forEach((node) => {
+                                if (node.nodeType === 1 && node.classList?.contains('tarea-card')) {
+                                    const fase = node.getAttribute('data-fase-color')
+                                        || node.closest('[data-fase]')?.getAttribute('data-fase');
+                                    if (fase) tocarFase(fase);
+                                }
+                            });
+                        }
+                    }
+                });
 
-	                case 'FINALIZADO':
-	                    // Acorde brillante ascendente (tarea completada)
-	                    tocarNota(523.25, t, 0.09, 'sine', 0.07);         // Do5
-	                    tocarNota(659.25, t + 0.07, 0.09, 'sine', 0.07);  // Mi5
-	                    tocarNota(783.99, t + 0.14, 0.09, 'sine', 0.07);  // Sol5
-	                    tocarNota(1046.50, t + 0.21, 0.22, 'sine', 0.08); // Do6
-	                    break;
-	            }
-	        }
+                document.querySelectorAll('.columna-tareas').forEach((col) => {
+                    observer.observe(col, {
+                        childList: true,
+                        subtree: true,
+                        attributes: true,
+                        attributeFilter: ['data-fase-color']
+                    });
+                });
+            });
 
-	        return { tocarClic, tocarFase };
-	    })();
-
-	    document.addEventListener('DOMContentLoaded', () => {
-	        // Delegación global: suena al pulsar cualquier botón o enlace tipo botón
-	        document.addEventListener('click', (e) => {
-	            const boton = e.target.closest('button, .btn, a.sidebar-nav-item');
-	            if (!boton || boton.disabled) return;
-	            window.GambaosSonido.tocarClic();
-	        });
-
-	        // Detección automática al mover tarjetas entre columnas del Kanban
-	        const tablero = document.querySelector('.kanban-board');
-	        if (tablero) {
-	            const observer = new MutationObserver((mutaciones) => {
-	                for (const m of mutaciones) {
-	                    const tarjeta = m.target.closest?.('.tarea-card');
-	                    if (!tarjeta) continue;
-
-	                    const cambioFase = m.attributeName === 'data-fase-color';
-	                    const recienSoltada = m.attributeName === 'class' && tarjeta.classList.contains('just-dropped');
-
-	                    if (cambioFase || recienSoltada) {
-	                        const fase = tarjeta.dataset.faseColor || tarjeta.closest('.kanban-column')?.dataset.fase;
-	                        window.GambaosSonido.tocarFase(fase);
-	                        break;
-	                    }
-	                }
-	            });
-
-	            observer.observe(tablero, {
-	                subtree: true,
-	                attributes: true,
-	                attributeFilter: ['class', 'data-fase-color']
-	            });
-	        }
-	    });
-	</script>
+            return { tocarClic, tocarFase };
+        })();
+    </script>
 </body>
 </html>

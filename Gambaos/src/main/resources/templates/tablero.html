@@ -122,6 +122,7 @@
                                   data-descripcion=${tarea.descripcion},
                                   data-prioridad=${tarea.prioridad != null ? tarea.prioridad.name() : 'MEDIA'},
                                   data-fase=${tarea.fase},
+                                  data-nota-tecnica=${tarea.notaTecnica != null ? tarea.notaTecnica : ''},
                                   data-responsable-id=${tarea.responsable != null ? tarea.responsable.id : ''},
                                   data-responsable=${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'},
                                   data-creador-id=${tarea.creador != null ? tarea.creador.id : ''},
@@ -151,24 +152,32 @@
 								th:text="${tarea.responsable != null ? tarea.responsable.nombre : 'Sin asignar'}">Mikel</span>
 						</p>
 
-						<!-- Pie de tarjeta (Equipo + Botón Historial) -->
+						<!-- Pie de tarjeta (Equipo + Nota + Botón Historial) -->
 						<div
 							class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top border-secondary-subtle">
 							<span
 								class="badge bg-body-tertiary text-body-emphasis border border-secondary-subtle fw-medium text-truncate"
-								style="font-size: 0.68rem; max-width: 140px;"
+								style="font-size: 0.68rem; max-width: 130px;"
 								th:if="${equipo != null}" th:title="${equipo.nombre}"> <i
 								class="bi bi-mortarboard me-1"></i><span
 								th:text="${equipo.nombre}">DAW2-Gambaos</span>
 							</span>
 
-							<button type="button"
-								class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1 ms-auto"
-								style="font-size: 0.68rem;" title="Ver historial de cambios"
-								th:attr="data-ver-historial=${tarea.id}" data-bs-toggle="modal"
-								data-bs-target="#modalHistorial">
-								<i class="bi bi-clock-history"></i> Historial
-							</button>
+							<div class="d-flex align-items-center gap-1 ms-auto">
+								<span th:if="${tarea.notaTecnica != null and !tarea.notaTecnica.isBlank()}"
+									class="text-warning px-1"
+									th:title="${tarea.notaTecnica}">
+									<i class="bi bi-journal-code" style="font-size: 0.78rem;"></i>
+								</span>
+
+								<button type="button"
+									class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill d-inline-flex align-items-center gap-1"
+									style="font-size: 0.68rem;" title="Ver historial de cambios"
+									th:attr="data-ver-historial=${tarea.id}" data-bs-toggle="modal"
+									data-bs-target="#modalHistorial">
+									<i class="bi bi-clock-history"></i> Historial
+								</button>
+							</div>
 						</div>
 					</article>
 
