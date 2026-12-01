@@ -23,20 +23,9 @@ public class SecurityConfig {
 
             // 2. Permisos de rutas (públicas + control por rol ALUMNO / PROFESOR)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/",
-                    "/login",
-                    "/login/**",
-                    "/oauth2/**",
-                    "/error",
-                    "/css/**",
-                    "/js/**",
-                    "/img/**",
-                    "/images/**",
-                    "/favicon.ico",
-                    "/api/soporte/**",
-                    "/h2-console/**"
-                ).permitAll()
+            	.requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**", "/images/**",
+                            "/api/soporte/acceso", "/h2-console/**",
+                            "/demo.html", "/presentacion.html").permitAll()
                 .requestMatchers("/profesor/**").hasRole("PROFESOR")
                 .requestMatchers("/equipos/**", "/perfil/**").hasRole("ALUMNO")
                 .requestMatchers(HttpMethod.GET, "/tareas/*/historial").hasAnyRole("ALUMNO", "PROFESOR")
