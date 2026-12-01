@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/css/tablero.css}" rel="stylesheet">
+    <link th:href="@{/css/fondo.css}" rel="stylesheet">
     <link th:href="@{/css/darkMode.css}" rel="stylesheet">
     <link th:href="@{/css/perfil.css}" rel="stylesheet">
 </head>
@@ -262,31 +263,31 @@
 
         <nav class="nav flex-column gap-3 w-100 align-items-center flex-grow-1"
              th:with="esResumen=${paginaActiva == 'resumen' or (currentUri != null and currentUri.startsWith('/tablero/resumen'))},
-                      esPerfil=${currentUri != null and currentUri.startsWith('/perfil')},
-                      esProfesorPanel=${currentUri != null and currentUri.startsWith('/profesor')},
-                      esTablero=${!esResumen and !esPerfil and !esProfesorPanel and (currentUri == null or currentUri.startsWith('/tablero'))}">
+                      esPerfil=${paginaActiva == 'perfil' or (currentUri != null and currentUri.startsWith('/perfil'))},
+                      esProfesorPanel=${paginaActiva == 'profesor' or (currentUri != null and currentUri.startsWith('/profesor'))},
+                      esTablero=${!esResumen and !esPerfil and !esProfesorPanel and (paginaActiva == 'tablero' or (currentUri != null and currentUri.startsWith('/tablero')))}">
 
             <!-- Navegación exclusiva ALUMNO -->
             <a th:if="${!esProfesor}"
                th:href="@{/tablero}"
-               class="nav-link p-2 rounded-3"
-               th:classappend="${esTablero} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               class="nav-link sidebar-nav-item p-2 rounded-3"
+               th:classappend="${esTablero} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tablero">
                 <i class="bi bi-kanban fs-5"></i>
             </a>
 
             <a th:if="${!esProfesor}"
                th:href="@{/tablero/resumen}"
-               class="nav-link p-2 rounded-3"
-               th:classappend="${esResumen} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               class="nav-link sidebar-nav-item p-2 rounded-3"
+               th:classappend="${esResumen} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Resumen">
                 <i class="bi bi-bar-chart-line fs-5"></i>
             </a>
 
             <a th:if="${!esProfesor}"
                th:href="@{/perfil}"
-               class="nav-link p-2 rounded-3"
-               th:classappend="${esPerfil} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               class="nav-link sidebar-nav-item p-2 rounded-3"
+               th:classappend="${esPerfil} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Mi perfil">
                 <i class="bi bi-person fs-5"></i>
             </a>
@@ -294,8 +295,8 @@
             <!-- Navegación exclusiva PROFESOR -->
             <a th:if="${esProfesor}"
                th:href="@{/profesor/tableros}"
-               class="nav-link p-2 rounded-3"
-               th:classappend="${esProfesorPanel or esTablero} ? ' bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
+               class="nav-link sidebar-nav-item p-2 rounded-3"
+               th:classappend="${esProfesorPanel or esTablero} ? ' active bg-primary text-white shadow-sm' : ' text-secondary hover-bg'"
                title="Tableros de Equipos">
                 <i class="bi bi-grid-1x2 fs-5"></i>
             </a>
@@ -303,7 +304,7 @@
 
         <form th:action="@{/logout}" method="post" class="mt-auto w-100 text-center"
               onsubmit="window.GambaosLoader?.show('Cerrando sesión...')">
-            <button type="submit" class="btn nav-link p-2 text-secondary hover-bg rounded-3 mx-auto" title="Cerrar sesión">
+            <button type="submit" class="btn nav-link sidebar-nav-item p-2 text-secondary hover-bg rounded-3 mx-auto" title="Cerrar sesión">
                 <i class="bi bi-box-arrow-left fs-5"></i>
             </button>
         </form>
@@ -403,5 +404,153 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/script.js}"></script>
+    <script>
+        (function () {
+            const path = window.location.pathname;
+            const links = Array.from(document.querySelectorAll('.app-sidebar nav a.sidebar-nav-item[href]'));
+            const match = links
+                .filter(a => {
+                    const href = a.getAttribute('href');
+                    return href && (path === href || (href !== '/' && path.startsWith(href + '/')));
+                })
+                .sort((a, b) => b.getAttribute('href').length - a.getAttribute('href').length)[0];
+
+            if (match) {
+                links.forEach(a => {
+                    const isActive = a === match;
+                    a.classList.toggle('active', isActive);
+                    a.classList.toggle('bg-primary', isActive);
+                    a.classList.toggle('text-white', isActive);
+                    a.classList.toggle('shadow-sm', isActive);
+                    a.classList.toggle('text-secondary', !isActive);
+                    a.classList.toggle('hover-bg', !isActive);
+                });
+            }
+        })();
+    </script>
+    <script>
+        window.GambaosSonido = (() => {
+            let ctx = null;
+            let ultimoSonidoFase = 0;
+
+            function getContext() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function tocarNota(frecuencia, inicio, duracion, tipo = 'sine', volumen = 0.07) {
+                const audioCtx = getContext();
+                if (!audioCtx) return;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = tipo;
+                osc.frequency.setValueAtTime(frecuencia, inicio);
+
+                gain.gain.setValueAtTime(0.0001, inicio);
+                gain.gain.exponentialRampToValueAtTime(volumen, inicio + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, inicio + duracion);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(inicio);
+                osc.stop(inicio + duracion + 0.01);
+            }
+
+            // 1. Sonido sutil al pulsar cualquier botón
+            function tocarClic() {
+                const audioCtx = getContext();
+                if (!audioCtx) return;
+
+                const ahora = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(580, ahora);
+                osc.frequency.exponentialRampToValueAtTime(320, ahora + 0.03);
+
+                gain.gain.setValueAtTime(0.045, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.03);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(ahora);
+                osc.stop(ahora + 0.035);
+            }
+
+            // 2. Sonido distinto según la fase del Kanban
+            function tocarFase(fase) {
+                const audioCtx = getContext();
+                if (!audioCtx || !fase) return;
+
+                const ahoraMs = Date.now();
+                if (ahoraMs - ultimoSonidoFase < 180) return;
+                ultimoSonidoFase = ahoraMs;
+
+                const f = String(fase).trim().toUpperCase().replace('_', ' ');
+                const t = audioCtx.currentTime;
+
+                if (f === 'FINALIZADO') {
+                    tocarNota(523.25, t, 0.09, 'sine', 0.065);
+                    tocarNota(659.25, t + 0.07, 0.09, 'sine', 0.065);
+                    tocarNota(783.99, t + 0.14, 0.16, 'sine', 0.075);
+                } else if (f === 'EN PROCESO') {
+                    tocarNota(440.00, t, 0.08, 'sine', 0.06);
+                    tocarNota(587.33, t + 0.07, 0.12, 'sine', 0.065);
+                } else if (f === 'BLOQUEADO') {
+                    tocarNota(261.63, t, 0.09, 'triangle', 0.06);
+                    tocarNota(220.00, t + 0.09, 0.14, 'triangle', 0.06);
+                } else {
+                    tocarNota(493.88, t, 0.07, 'sine', 0.05);
+                    tocarNota(440.00, t + 0.06, 0.10, 'sine', 0.05);
+                }
+            }
+
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('button, .btn, [role="button"]');
+                if (btn && !btn.disabled) tocarClic();
+            });
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const observer = new MutationObserver((mutations) => {
+                    for (const m of mutations) {
+                        if (m.type === 'attributes' && m.attributeName === 'data-fase-color') {
+                            tocarFase(m.target.getAttribute('data-fase-color'));
+                        }
+                        if (m.type === 'childList' && m.addedNodes.length) {
+                            m.addedNodes.forEach((node) => {
+                                if (node.nodeType === 1 && node.classList?.contains('tarea-card')) {
+                                    const fase = node.getAttribute('data-fase-color')
+                                        || node.closest('[data-fase]')?.getAttribute('data-fase');
+                                    if (fase) tocarFase(fase);
+                                }
+                            });
+                        }
+                    }
+                });
+
+                document.querySelectorAll('.columna-tareas').forEach((col) => {
+                    observer.observe(col, {
+                        childList: true,
+                        subtree: true,
+                        attributes: true,
+                        attributeFilter: ['data-fase-color']
+                    });
+                });
+            });
+
+            return { tocarClic, tocarFase };
+        })();
+    </script>
 </body>
 </html>

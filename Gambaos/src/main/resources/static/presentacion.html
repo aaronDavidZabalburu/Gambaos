@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambaos · Mapeamos tu caos</title>
+<style>
+  :root { --bg:#0d0233; --card:#1a0a4d; --lila:#8b3dff; --txt:#f1ecff; --suave:#b9a8ee; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt);
+              font-family:"Segoe UI",Arial,sans-serif; overflow:hidden; }
+  .slide { position:absolute; inset:0; padding:5vh 6vw 9vh; display:flex; flex-direction:column;
+           justify-content:center; opacity:0; transform:translateX(60px); pointer-events:none;
+           transition:all .55s ease; }
+  .slide.activa { opacity:1; transform:none; pointer-events:auto; }
+  .slide.pasada { transform:translateX(-60px); }
+  h1 { font-size:9vw; margin:0; letter-spacing:-2px; }
+  h2 { font-size:3vw; margin:0 0 2.5vh; }
+  h2::after { content:""; display:block; width:70px; height:5px; background:var(--lila); border-radius:3px; margin-top:10px; }
+  .mod { position:absolute; top:3.5vh; right:4vw; padding:5px 14px; border:2px solid var(--lila);
+         border-radius:20px; font-size:1.1vw; color:var(--suave); letter-spacing:1px; }
+  .lema { font-size:2.4vw; color:var(--suave); font-family:"Courier New",monospace; }
+  .equipo { margin-top:6vh; font-weight:bold; font-size:1.6vw; }
+
+  .portada h1 { position:relative; z-index:2; }
+  .o-logo { height:.78em; width:.78em; border-radius:50%; background:#fff; vertical-align:-.04em; margin:0 .02em; }
+  .portada .lema, .portada .equipo { position:relative; z-index:2; }
+  .movil-portada { position:absolute; right:5vw; top:50%; height:78vh; transform:translateY(-50%);
+                   filter:drop-shadow(0 0 40px #8b3dff99); animation:flota 5s ease-in-out infinite; z-index:1; }
+  .marco { position:absolute; right:3vw; top:50%; width:34vw; height:34vw; border:3px solid var(--lila);
+           transform:translateY(-50%) rotate(-14deg); opacity:.8; }
+  @keyframes flota { 0%,100%{transform:translateY(-50%)} 50%{transform:translateY(-54%)} }
+  .logo-final { position:absolute; right:9vw; top:50%; width:58vh; height:58vh; border-radius:50%; background:#fff;
+                box-shadow:0 0 70px #8b3dffaa; transform:translateY(-50%); animation:flota 5s ease-in-out infinite; }
+  .logo-final img { width:100%; height:100%; display:block; }
+
+  /* tabla con flechas (DWES) */
+  .tabla { display:flex; flex-direction:column; gap:1.1vh; }
+  .fg { display:grid; grid-template-columns:11vw 1.6vw 29vw 1.6vw 1fr; align-items:center; gap:.4vw;
+        background:var(--card); border:1px solid #3a1d8f; border-radius:14px; padding:1.2vh 1.4vw; font-size:1.5vw; }
+  .fg b { color:var(--txt); } .fg i { color:var(--lila); font-style:normal; }
+  .fg .cl { font-family:"Courier New",monospace; color:#d9c9ff; font-size:1.3vw; }
+  .fg span { color:var(--suave); }
+  .fg.cab { background:none; border:none; font-size:1.1vw; letter-spacing:2px; color:var(--lila); padding:0 1.4vw; }
+  .activa .fg { animation:sube .5s ease both; }
+  .activa .fg:nth-child(2){animation-delay:.1s} .activa .fg:nth-child(3){animation-delay:.2s}
+  .activa .fg:nth-child(4){animation-delay:.3s} .activa .fg:nth-child(5){animation-delay:.4s}
+  .activa .fg:nth-child(6){animation-delay:.5s} .activa .fg:nth-child(7){animation-delay:.6s}
+  .activa .fg:nth-child(8){animation-delay:.7s}
+  /* pasos numerados (configuración) */
+  .pasos { display:flex; align-items:stretch; gap:.6vw; }
+  .paso { flex:1; background:var(--card); border:2px solid var(--lila); border-radius:16px; padding:2vh 1.1vw;
+          display:flex; flex-direction:column; gap:1vh; font-size:1.35vw; color:var(--suave); }
+  .paso .n { width:3vw; height:3vw; border-radius:50%; background:var(--lila); color:#fff; font-weight:bold;
+             display:flex; align-items:center; justify-content:center; font-size:1.6vw; }
+  .paso h3 { margin:0; color:var(--txt); font-size:1.8vw; }
+  .paso p { margin:0; font-size:1.3vw; line-height:1.35; }
+  .paso small { color:#8f7bd1; font-size:1.05vw; }
+  .pasos > .flecha { align-self:center; }
+  .activa .paso { animation:sube .5s ease both; }
+  .activa .paso:nth-of-type(2){animation-delay:.15s} .activa .paso:nth-of-type(3){animation-delay:.3s}
+  .activa .paso:nth-of-type(4){animation-delay:.45s} .activa .paso:nth-of-type(5){animation-delay:.6s}
+  .logo { position:absolute; top:4vh; right:5vw; width:90px; border-radius:50%; background:#fff; }
+
+  /* filas con flecha */
+  .fila { display:flex; align-items:center; gap:1.2vw; background:var(--card); border:1px solid #3a1d8f;
+          border-radius:14px; padding:1.3vh 1.6vw; margin-bottom:1.4vh; font-size:1.65vw; }
+  .fila b { color:var(--txt); min-width:12vw; }
+  .fila i { color:var(--lila); font-style:normal; font-size:1.8vw; }
+  .fila span { color:var(--suave); }
+  .activa .fila { animation:sube .5s ease both; }
+  .activa .fila:nth-child(2){animation-delay:.1s} .activa .fila:nth-child(3){animation-delay:.2s}
+  .activa .fila:nth-child(4){animation-delay:.3s} .activa .fila:nth-child(5){animation-delay:.4s}
+  .activa .fila:nth-child(6){animation-delay:.5s} .activa .fila:nth-child(7){animation-delay:.6s}
+  .activa .fila:nth-child(8){animation-delay:.7s} .activa .fila:nth-child(9){animation-delay:.8s}
+  @keyframes sube { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+  .hu { background:var(--lila); color:#fff; border-radius:8px; padding:2px 10px; font-weight:bold; font-size:1.3vw; }
+
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fit,minmax(24vw,1fr)); gap:1.4vw; }
+  .tarjeta { background:var(--card); border:1px solid #3a1d8f; border-radius:16px; padding:1.6vh 1.4vw;
+             font-size:1.45vw; color:var(--suave); transition:transform .3s, box-shadow .3s; }
+  .tarjeta:hover { transform:translateY(-6px); box-shadow:0 0 30px #8b3dff66; }
+  .tarjeta b { display:block; color:var(--txt); font-size:1.6vw; margin-bottom:.6vh; }
+  .tarjeta i { color:var(--lila); font-style:normal; }
+
+  /* flujo con flechas */
+  .flujo { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:1vw; margin:1.5vh 0; }
+  .nodo { background:var(--card); border:2px solid var(--lila); border-radius:14px; padding:1.4vh 1.2vw;
+          text-align:center; font-size:1.45vw; min-width:11vw; }
+  .nodo small { display:block; color:var(--suave); font-size:1.05vw; margin-top:3px; }
+  .flecha { color:var(--lila); font-size:2.4vw; }
+  .chips { display:flex; gap:.8vw; flex-wrap:wrap; justify-content:center; margin-top:1.5vh; }
+  .chip { padding:.6vh 1.1vw; border-radius:20px; background:#2a1470; color:var(--suave); font-size:1.2vw; }
+  .dot { display:inline-block; width:.9vw; height:.9vw; border-radius:50%; margin-right:6px; }
+  code { font-family:"Courier New",monospace; background:#000; color:#9cff9c; padding:2px 10px; border-radius:6px; }
+
+  /* imagen ER y monitor */
+  .centro { display:flex; flex-direction:column; align-items:center; }
+  .zoom { cursor:zoom-in; max-width:100%; border-radius:10px; }
+  .er { max-height:66vh; border:1px solid #3a1d8f; }
+  .monitor { background:#111; border:9px solid #222; border-radius:14px; width:88vw; height:71vh;
+             display:flex; flex-direction:column; overflow:hidden; box-shadow:0 0 60px #8b3dff77; }
+  .tb { background:#0b3d91; color:#fff; display:flex; align-items:center; gap:.8vw; padding:.7vh 1vw;
+        font-size:1.35vw; flex:none; }
+  .tb .pts { display:flex; gap:.4vw; } .tb .pts i { width:.8vw; height:.8vw; border-radius:50%; background:#ffffff88; }
+  .tb strong { opacity:.85; font-weight:600; } .tb span { margin-left:auto; color:#cfe0ff; }
+  .pantalla { flex:1; min-height:0; background:#e9e9ee; display:flex; align-items:center; justify-content:center; }
+  .pantalla img { max-width:100%; max-height:100%; object-fit:contain; background:#fff; }
+  .base { width:12vw; height:1.6vh; background:#222; border-radius:0 0 10px 10px; }
+  .pie { width:24vw; height:.8vh; background:#222; border-radius:8px; }
+  .slide.pt { padding:3vh 4vw 8vh; }
+  #pts .chip { font-size:1.05vw; padding:.5vh .9vw; }
+  .chip.btn { cursor:pointer; border:1.5px solid transparent; }
+  .chip.btn:hover, .chip.btn.on { background:var(--lila); color:#fff; }
+
+  #visor { position:fixed; inset:0; background:#000d; display:none; align-items:center;
+           justify-content:center; z-index:20; cursor:zoom-out; }
+  #visor img { max-width:94vw; max-height:94vh; background:#fff; border-radius:8px; }
+
+  nav { position:fixed; bottom:2vh; left:50%; transform:translateX(-50%); display:flex; gap:12px;
+        align-items:center; z-index:5; }
+  nav button { background:none; border:2px solid var(--lila); color:var(--txt); width:34px; height:34px;
+               border-radius:50%; cursor:pointer; font-size:14px; }
+  nav button:hover { background:var(--lila); }
+  #barra { position:fixed; top:0; left:0; height:4px; background:var(--lila); width:0; transition:width .5s; z-index:6; }
+  #cont { color:var(--suave); font-size:13px; min-width:50px; text-align:center; }
+</style>
+</head>
+<body>
+<div id="barra"></div>
+<div id="visor" onclick="this.style.display='none'"><img alt=""></div>
+
+<!-- 1. PORTADA -->
+<section class="slide activa portada">
+  <div class="marco"></div>
+  <img class="movil-portada" src="/images/portada-movil.png" alt="">
+  <h1>Gamba<img class="o-logo" src="/images/logo.png" alt="o" onerror="this.replaceWith('o')">s</h1>
+  <div class="lema">&lt;&lt; Mapeamos tu caos &gt;&gt;</div>
+  <div class="equipo">Aaron, David, Inez e Irati</div>
+</section>
+
+<!-- 2. BASE DE DATOS -->
+<section class="slide centro">
+  <span class="mod">BASE DE DATOS</span>
+  <h2 style="align-self:flex-start">Modelo entidad-relación</h2>
+  <img class="zoom er" src="/images/er.png" alt="Modelo entidad-relación">
+  <div class="chips">
+    <span class="chip">EQUIPO ➜ USUARIO</span>
+    <span class="chip">EQUIPO + RETO ➜ SOLUCIÓN</span>
+    <span class="chip">SOLUCIÓN ➜ TAREA</span>
+    <span class="chip">TAREA + FASE ➜ SEGUIMIENTO</span>
+  </div>
+</section>
+
+<!-- 3. HISTORIAS DE USUARIO -->
+<section class="slide">
+  <span class="mod">HISTORIAS DE USUARIO</span>
+  <h2>Historias de usuario</h2>
+  <div class="fila"><span class="hu">HU-01</span><b>Acceso</b><i>➜</i><span>Login seguro con Google, sesión y roles</span></div>
+  <div class="fila"><span class="hu">HU-02</span><b>Tablero</b><i>➜</i><span>Kanban visual, filtros y modo oscuro</span></div>
+  <div class="fila"><span class="hu">HU-03</span><b>Tareas</b><i>➜</i><span>Crear, editar y borrar solo las propias</span></div>
+  <div class="fila"><span class="hu">HU-04</span><b>Estados</b><i>➜</i><span>Avatar del responsable y cambio de fase</span></div>
+  <div class="fila"><span class="hu">HU-05</span><b>Bitácora</b><i>➜</i><span>Historial con nota obligatoria al bloquear</span></div>
+</section>
+
+<!-- 4. DWEC -->
+<section class="slide">
+  <span class="mod">DWEC · JAVASCRIPT</span>
+  <h2>JavaScript en el cliente</h2>
+  <div class="fila"><b>localStorage</b><i>➜</i><span>Recuerda el tema claro/oscuro, sin parpadeo</span></div>
+  <div class="fila"><b>Objetos nativos</b><i>➜</i><span>Intl.RelativeTimeFormat: «hace 28 minutos»</span></div>
+  <div class="fila"><b>Cabeceras</b><i>➜</i><span>Token CSRF en las peticiones fetch</span></div>
+  <div class="fila"><b>DOM</b><i>➜</i><span>Buscador y filtro «Mis tareas» al instante</span></div>
+  <div class="fila"><b>fetch</b><i>➜</i><span>Bitácora cargada sin recargar la página</span></div>
+  <div class="fila"><b>Clases y herencia</b><i>➜</i><span>Grafico ➜ DonutEstado (resumen.js)</span></div>
+</section>
+
+<!-- 5. DIW -->
+<section class="slide">
+  <span class="mod">DIW · DISEÑO</span>
+  <h2>Diseño de la interfaz</h2>
+  <div class="fila"><b>Bootstrap 5</b><i>➜</i><span>Rejilla de 4 columnas: .row y .col-md-3</span></div>
+  <div class="fila"><b>Modales</b><i>➜</i><span>Crear y editar sin salir del tablero</span></div>
+  <div class="fila"><b>Acordeón</b><i>➜</i><span>Historial de la tarea plegado</span></div>
+  <div class="fila"><b>Modo oscuro</b><i>➜</i><span>data-bs-theme + CSS propio</span></div>
+  <div class="fila"><b>Alertas</b><i>➜</i><span>Mensajes rojos de error en el login</span></div>
+  <div class="fila"><b>Responsive</b><i>➜</i><span>Se adapta a móvil y ordenador</span></div>
+  <div class="chips">
+    <span class="chip"><span class="dot" style="background:#64748b"></span>Pendiente</span>
+    <span class="chip"><span class="dot" style="background:#3b82f6"></span>En proceso</span>
+    <span class="chip"><span class="dot" style="background:#ef4444"></span>Bloqueado</span>
+    <span class="chip"><span class="dot" style="background:#10b981"></span>Finalizado</span>
+  </div>
+</section>
+
+<!-- 6. DESPLIEGUE -->
+<section class="slide">
+  <span class="mod">DESPLIEGUE</span>
+  <h2>Cómo lo desplegamos</h2>
+  <div class="flujo">
+    <div class="nodo">GitHub<small>rama develop</small></div><span class="flecha">➜</span>
+    <div class="nodo">Dockerfile<small>imagen de la app</small></div><span class="flecha">➜</span>
+    <div class="nodo">docker-compose<small>app + MySQL</small></div>
+  </div>
+  <div class="flujo"><span class="flecha">⬇</span></div>
+  <div class="flujo">
+    <div class="nodo">VM AlmaLinux<small>/var/www/prototipos/Gambaos</small></div><span class="flecha">➜</span>
+    <div class="nodo">172.16.45.192<small>.nip.io:8080</small></div><span class="flecha">➜</span>
+    <div class="nodo">Login Google<small>cuenta @zabalburu.org</small></div>
+  </div>
+  <div class="chips">
+    <span class="chip">nip.io ➜ Google acepta la IP como dominio</span>
+    <span class="chip"><code>docker compose ps</code> ➜ contenedores activos</span>
+  </div>
+</section>
+
+<!-- 7. SISTEMAS: RED -->
+<section class="slide">
+  <span class="mod">SISTEMAS · REDES</span>
+  <h2>Arquitectura de red</h2>
+  <div class="flujo">
+    <div class="nodo">4 PC DAW<small>IP por DHCP</small></div><span class="flecha">➜</span>
+    <div class="nodo">SwitchDaw<small>172.16.44.0/24</small></div><span class="flecha">➜</span>
+    <div class="nodo">Router0 (2911)<small>ip helper-address</small></div><span class="flecha">➜</span>
+    <div class="nodo">SwitchAsir<small>172.16.45.0/24</small></div><span class="flecha">➜</span>
+    <div class="nodo">ServerWeb<small>172.16.45.200</small></div>
+  </div>
+  <div class="rejilla" style="margin-top:2vh">
+    <div class="tarjeta"><b>HTTP</b><i>➜</i> publica la web de Gambaos</div>
+    <div class="tarjeta"><b>DNS</b><i>➜</i> www.gambaos.local ➜ 172.16.45.200</div>
+    <div class="tarjeta"><b>DHCP</b><i>➜</i> pool desde .100, 50 equipos</div>
+    <div class="tarjeta"><b>SSH</b><i>➜</i> acceso remoto al router</div>
+  </div>
+  <div class="chips">
+    <span class="chip">Estrella extendida</span><span class="chip">LAN cliente-servidor</span>
+    <span class="chip">UTP Cat6</span><span class="chip">Presupuesto: 8.252,20 €</span>
+  </div>
+</section>
+
+<!-- 8. SISTEMAS: PACKET TRACER -->
+<section class="slide centro pt">
+  <div class="monitor">
+    <div class="tb"><div class="pts"><i></i><i></i><i></i></div><strong>Cisco Packet Tracer</strong><span id="leyenda">Topología: DAW ➜ Router ➜ ASIR</span></div>
+    <div class="pantalla"><img id="pt" class="zoom" src="/images/pt-topologia.png" alt=""></div>
+  </div>
+  <div class="base"></div><div class="pie"></div>
+  <div class="chips" id="pts" style="margin-top:1.2vh">
+    <span class="chip btn on" data-img="pt-topologia" data-ley="Topología: DAW ➜ Router ➜ ASIR">Topología</span>
+    <span class="chip btn" data-img="pt-http" data-ley="HTTP ➜ index.html con la web de Gambaos">HTTP</span>
+    <span class="chip btn" data-img="pt-dns" data-ley="DNS ➜ registro A: www.gambaos.local">DNS</span>
+    <span class="chip btn" data-img="pt-dhcp" data-ley="DHCP ➜ pool de la red DAW">DHCP</span>
+    <span class="chip btn" data-img="pt-router" data-ley="Router ➜ ip helper-address 172.16.45.200">Router</span>
+    <span class="chip btn" data-img="pt-pc-dhcp" data-ley="Daw-Inez ➜ recibe IP por DHCP">PC cliente</span>
+    <span class="chip btn" data-img="pt-web" data-ley="Navegador ➜ http://www.gambaos.local">Web</span>
+    <span class="chip btn" data-img="pt-ping" data-ley="ping www.gambaos.local ➜ el DNS resuelve">Ping</span>
+    <span class="chip btn" data-img="pt-ssh" data-ley="SSH ➜ ssh -l admin 172.16.44.254">SSH</span>
+    <span class="chip btn" data-img="pt-presupuesto" data-ley="Presupuesto de la infraestructura">Presupuesto</span>
+  </div>
+</section>
+
+<!-- 9. DWES: CADA APARTADO -->
+<section class="slide">
+  <span class="mod">DWES · SERVIDOR</span>
+  <h2>Cada apartado, qué hace en el servidor</h2>
+  <div class="tabla">
+    <div class="fg cab"><span>APARTADO</span><span></span><span>DÓNDE</span><span></span><span>QUÉ GARANTIZA</span></div>
+    <div class="fg"><b>Login</b><i>➜</i><span class="cl">CustomOAuth2UserService</span><i>➜</i><span>Entra con Google, solo @zabalburu.org</span></div>
+    <div class="fg"><b>Tablero</b><i>➜</i><span class="cl">TableroController</span><i>➜</i><span>Cada alumno ve las tareas de su equipo</span></div>
+    <div class="fg"><b>Tareas</b><i>➜</i><span class="cl">TareaController</span><i>➜</i><span>@Transactional: solo borras lo que creaste</span></div>
+    <div class="fg"><b>Bitácora</b><i>➜</i><span class="cl">Seguimiento @OneToMany</span><i>➜</i><span>Historial de la tarea en JSON</span></div>
+    <div class="fg"><b>Resumen</b><i>➜</i><span class="cl">ResumenController</span><i>➜</i><span>Datos del gráfico y actividad reciente</span></div>
+    <div class="fg"><b>Profesor</b><i>➜</i><span class="cl">/profesor/**</span><i>➜</i><span>Solo el rol PROFESOR ve todos los equipos</span></div>
+    <div class="fg"><b>Perfil y equipo</b><i>➜</i><span class="cl">PerfilController · EquipoController</span><i>➜</i><span>Solo el rol ALUMNO</span></div>
+  </div>
+</section>
+
+<!-- 10. DWES: CONFIGURACION -->
+<section class="slide">
+  <span class="mod">DWES · SERVIDOR</span>
+  <h2>Configuración, paso a paso</h2>
+  <div class="pasos">
+    <div class="paso"><div class="n">1</div><h3>Arranca</h3>
+      <p>Perfiles YAML <b>dev</b> y <b>prod</b></p><p>DataInitializer con datos demo</p><small>application.yml</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">2</div><h3>Protege</h3>
+      <p>Login con Google</p><p>CSRF y rutas por rol</p><small>SecurityConfig</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">3</div><h3>Organiza</h3>
+      <p>controller ➜ service ➜ repository ➜ domain</p><p>dto y mapper</p><small>por capas</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">4</div><h3>Controla</h3>
+      <p>Errores en un solo sitio</p><p>20 tests en verde</p><small>GlobalExceptionHandler</small></div>
+    <span class="flecha">➜</span>
+    <div class="paso"><div class="n">5</div><h3>Despliega</h3>
+      <p>Dockerfile y docker-compose</p><p>MySQL compartido</p><small>servidor AlmaLinux</small></div>
+  </div>
+</section>
+
+<!-- 11. CIERRE -->
+<section class="slide">
+  <div class="logo-final"><img src="/images/logo.png" alt="Gambaos"></div>
+  <h1 style="font-size:6vw">¿Preguntas?</h1>
+  <div class="lema" style="margin-top:2vh">&lt;&lt; Gracias por escucharnos &gt;&gt;</div>
+  <div class="equipo">Aaron, David, Inez e Irati</div>
+</section>
+
+<nav>
+  <button onclick="ir(-1)" aria-label="Anterior">&#9664;</button>
+  <span id="cont"></span>
+  <button onclick="ir(1)" aria-label="Siguiente">&#9654;</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let actual = 0;
+  function mostrar(n) {
+    actual = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => {
+      s.classList.toggle('activa', i === actual);
+      s.classList.toggle('pasada', i < actual);
+    });
+    document.getElementById('cont').textContent = (actual + 1) + ' / ' + slides.length;
+    document.getElementById('barra').style.width = ((actual + 1) / slides.length * 100) + '%';
+  }
+  function ir(d) { mostrar(actual + d); }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') ir(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') ir(-1);
+    if (e.key === 'Escape') document.getElementById('visor').style.display = 'none';
+  });
+
+  // Visor de Packet Tracer: cambia la imagen del monitor
+  document.querySelectorAll('#pts .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#pts .btn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('pt').src = '/images/' + b.dataset.img + '.png';
+    document.getElementById('leyenda').textContent = b.dataset.ley;
+  }));
+
+  // Clic en una imagen = ampliarla a pantalla completa
+  document.querySelectorAll('.zoom').forEach(img => img.addEventListener('click', () => {
+    const v = document.getElementById('visor');
+    v.querySelector('img').src = img.src;
+    v.style.display = 'flex';
+  }));
+
+  mostrar(0);
+</script>
+</body>
+</html>

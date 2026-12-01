@@ -10,6 +10,18 @@
 <section class="perfil-page d-flex flex-column flex-grow-1 overflow-auto">
     <div class="container-fluid px-3 px-md-4 py-3 py-md-4 flex-grow-1" style="max-width: 1380px;">
 
+        <!-- Alertas de feedback al crear / unirse / salir de grupo -->
+        <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${mensajeExito}">Operación realizada</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${mensajeError}">Error</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+
         <!-- Tarjeta Principal de Perfil -->
         <div class="card border rounded-4 shadow-sm bg-body mb-4">
             <div class="card-body p-3 p-md-4">
@@ -53,7 +65,7 @@
 
                     <!-- Acción rápida -->
                     <div class="align-self-stretch align-self-md-start">
-                        <a th:href="@{/tablero}" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 w-100 w-md-auto">
+                        <a th:href="@{/tablero}" class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2">
                             <i class="bi bi-kanban text-primary"></i>
                             <span th:text="${usuario.rol != null and usuario.rol.name() == 'PROFESOR' ? 'Ver tableros' : 'Ir al tablero'}">Ir al tablero</span>
                         </a>
@@ -71,6 +83,80 @@
                         <span th:text="${retoActivo}">Reto ETHAZI</span>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Gestión de Grupo / Equipo -->
+        <div class="card border rounded-4 shadow-sm bg-body mb-4">
+            <div class="card-body p-3 p-md-4">
+
+                <!-- CASO 1: El usuario YA pertenece a un grupo -->
+                <div th:if="${usuario.equipo != null}">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="text-uppercase fw-bold text-secondary small">Tu grupo actual</span>
+                                <span th:if="${usuario.equipo.codigoInvitacion != null}"
+                                      class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-1 fw-semibold">
+                                    <i class="bi bi-key me-1"></i>
+                                    Código: <span th:text="${usuario.equipo.codigoInvitacion}">GAM-0000</span>
+                                </span>
+                            </div>
+                            <h3 class="h5 fw-bold text-body-emphasis mb-0" th:text="${usuario.equipo.nombre}">Nombre del Grupo</h3>
+                        </div>
+
+                        <!-- Botón salir del grupo -->
+                        <form th:action="@{/perfil/equipo/salir}" method="post" class="m-0 align-self-stretch align-self-md-center"
+                              onsubmit="return confirm('¿Seguro que quieres salir de este grupo?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 w-100">
+                                <i class="bi bi-box-arrow-left"></i>
+                                <span>Salir del grupo</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Lista de integrantes del grupo -->
+                    <div class="border-top mt-3 pt-3" th:if="${miembrosEquipo != null and !#lists.isEmpty(miembrosEquipo)}">
+                        <div class="small fw-semibold text-secondary mb-2">
+                            Integrantes (<span th:text="${#lists.size(miembrosEquipo)}">1</span>):
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="m : ${miembrosEquipo}"
+                                  class="badge rounded-pill bg-body-tertiary text-body-emphasis border px-3 py-2 fw-medium d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-person-circle text-primary"></i>
+                                <span th:text="${m.nombre}">Compañero</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CASO 2: El usuario NO tiene grupo asignado -->
+                <div th:if="${usuario.equipo == null}"
+                     class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                    <div>
+                        <h3 class="h6 fw-bold text-body-emphasis mb-1">Aún no perteneces a ningún grupo</h3>
+                        <p class="text-secondary small mb-0">Crea un grupo nuevo para tu equipo o únete mediante un código de invitación.</p>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2 align-self-stretch align-self-md-center">
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalUnirseGrupo">
+                            <i class="bi bi-key"></i>
+                            <span>Unirse con código</span>
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-primary btn-sm rounded-3 px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalCrearGrupo">
+                            <i class="bi bi-plus-lg"></i>
+                            <span>Crear grupo</span>
+                        </button>
+                    </div>
+                </div>
+
             </div>
         </div>
 
@@ -141,7 +227,7 @@
                       th:text="${totalTareas} + ' tareas'">0 tareas</span>
             </div>
 
-            <div class="w-100 w-sm-auto" style="min-width: 190px;">
+            <div class="perfil-filtro-wrap" style="min-width: 190px;">
                 <select id="filtroEstadoPerfil" class="form-select form-select-sm rounded-3 bg-body shadow-sm" aria-label="Filtrar tareas por estado">
                     <option value="TODAS" selected>Todas las tareas</option>
                     <option th:each="f : ${fases}"
@@ -236,6 +322,53 @@
                         </div>
                     </div>
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Crear Grupo -->
+    <div class="modal fade" id="modalCrearGrupo" tabindex="-1" aria-labelledby="modalCrearGrupoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="modalCrearGrupoLabel">Crear nuevo grupo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form th:action="@{/perfil/equipo/crear}" method="post">
+                    <div class="modal-body">
+                        <label for="nombreNuevoGrupo" class="form-label small fw-semibold">Nombre del grupo</label>
+                        <input type="text" class="form-control rounded-3" id="nombreNuevoGrupo" name="nombre"
+                               placeholder="Ej: DAW2-Gambaos" minlength="2" maxlength="100" required>
+                        <div class="form-text">Se generará automáticamente un código para que tus compañeros puedan unirse.</div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4 fw-semibold">Crear y unirme</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Unirse a Grupo con Código -->
+    <div class="modal fade" id="modalUnirseGrupo" tabindex="-1" aria-labelledby="modalUnirseGrupoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="modalUnirseGrupoLabel">Unirse a un grupo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form th:action="@{/perfil/equipo/unirse}" method="post">
+                    <div class="modal-body">
+                        <label for="codigoGrupoInput" class="form-label small fw-semibold">Código de invitación</label>
+                        <input type="text" class="form-control rounded-3 text-uppercase" id="codigoGrupoInput" name="codigo"
+                               placeholder="Ej: GAM-A1B2" maxlength="20" required>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4 fw-semibold">Unirme al grupo</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
