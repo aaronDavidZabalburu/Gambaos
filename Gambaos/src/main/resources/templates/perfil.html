@@ -59,8 +59,17 @@
 							</div>
 						</div>
 
-						<!-- Acción rápida -->
-						<div class="w-100 w-md-auto flex-shrink-0">
+						<!-- Acciones rápidas -->
+						<div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-md-auto flex-shrink-0">
+							<button type="button"
+								class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto"
+								data-bs-toggle="modal"
+								data-bs-target="#modalAyudaAcceso"
+								title="Reportar un fallo o solicitar asistencia técnica">
+								<i class="bi bi-life-preserver"></i>
+								<span>Asistencia</span>
+							</button>
+
 							<a th:href="@{/tablero}"
 								class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto">
 								<i class="bi bi-kanban text-primary"></i> <span
@@ -74,8 +83,7 @@
 					<div
 						class="border-top mt-3 mt-md-4 pt-3 d-flex flex-wrap align-items-center gap-2 gap-md-4 small text-secondary">
 						<div>
-							<strong class="text-body-emphasis">Ciclo:</strong> <span>Desarrollo
-								de Aplicaciones Web (DAW) · 2º Curso</span>
+							<strong class="text-body-emphasis">Centro:</strong> <span>Zabalburu Ikastetxea · ETHAZI</span>
 						</div>
 						<div class="text-break">
 							<strong class="text-body-emphasis">Reto activo:</strong> <span
@@ -210,7 +218,7 @@
 											id="perfilNombreEquipo" name="nombre" required
 											maxlength="100" th:value="${nombrePrevio}"
 											class="form-control rounded-pill px-3 py-2"
-											placeholder="Ej: DAW2-EquipoAlfa">
+											placeholder="Ej: Equipo 01 - ASIR">
 									</div>
 
 									<div>
@@ -230,11 +238,14 @@
 									<div>
 										<label for="perfilRepositorioUrl"
 											class="form-label small fw-semibold text-body-emphasis mb-1">
-											URL del repositorio GitHub * </label> <input type="url"
-											id="perfilRepositorioUrl" name="repositorioUrl" required
+											URL del repositorio GitHub <span class="text-secondary fw-normal">(opcional)</span>
+										</label>
+										<input type="url"
+											id="perfilRepositorioUrl" name="repositorioUrl"
 											maxlength="255" th:value="${repoPrevio}"
 											class="form-control rounded-pill px-3 py-2"
 											placeholder="https://github.com/usuario/repositorio">
+										<div class="form-text small text-secondary ps-2">Opcional: déjalo vacío si tu equipo no utiliza GitHub.</div>
 									</div>
 
 									<div class="mt-auto pt-1">
@@ -498,15 +509,17 @@
 		<footer
 			class="bg-body border-top px-3 px-md-4 py-2 mt-auto d-flex flex-wrap align-items-center justify-content-between gap-2 small text-secondary">
 			<div class="text-break">
-				<strong class="text-body-emphasis">Ciclo:</strong> DAW <span
-					class="mx-2">|</span> <strong class="text-body-emphasis">Familia:</strong>
-				Informática y Comunicaciones · Zabalburu Ikastetxea
+				<strong class="text-body-emphasis">Familia:</strong> Informática y Comunicaciones · Zabalburu Ikastetxea
 			</div>
 			<div class="d-inline-flex align-items-center gap-2">
 				<span class="perfil-sync-dot"></span> <span>Servidor
 					Sincronizado</span>
 			</div>
 		</footer>
+
+		<!-- Modal de Soporte / Asistencia reutilizado desde login -->
+		<div th:replace="~{ayuda-login :: modalAyuda}"></div>
+		<script th:src="@{/js/ayuda-login.js}"></script>
 
 		<script>
         document.addEventListener('DOMContentLoaded', () => {

@@ -73,7 +73,7 @@ public class PerfilController {
 
         Solucion solucionActiva = null;
         String retoActivo = (usuario.getEquipo() != null || usuario.getRol() == RolUsuario.PROFESOR)
-                ? "Reto ETHAZI · 2º DAW"
+                ? "Reto ETHAZI"
                 : "Sin reto activo";
 
         if (usuario.getEquipo() != null) {

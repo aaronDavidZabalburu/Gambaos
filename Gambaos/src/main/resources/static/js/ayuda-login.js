@@ -2,18 +2,14 @@
 // 1. CLASES Y HERENCIA (ES6)
 // ============================================================================
 
-/**
- * Clase base que representa una solicitud genérica de soporte.
- */
 class SolicitudSoporte {
     constructor(nombre, email, mensaje) {
         this.nombre = nombre.trim();
         this.email = email.trim().toLowerCase();
         this.mensaje = mensaje.trim();
-        this.fechaCreacion = new Date(); // Objeto predefinido Date
+        this.fechaCreacion = new Date();
     }
 
-    // Uso de objetos predefinidos: Date, Math y String
     generarCodigoReferencia() {
         const anio = this.fechaCreacion.getFullYear();
         const numeroAleatorio = Math.floor(1000 + Math.random() * 9000);
@@ -34,36 +30,29 @@ class SolicitudSoporte {
     }
 }
 
-/**
- * Subclase que hereda de SolicitudSoporte para incidencias de acceso en el login.
- */
 class IncidenciaAcceso extends SolicitudSoporte {
     constructor(nombre, email, motivo, mensaje) {
-        super(nombre, email, mensaje); // Llamada al constructor de la clase padre
+        super(nombre, email, mensaje);
         this.motivo = motivo;
         this.referencia = this.generarCodigoReferencia();
         this.plataforma = navigator.platform || 'Navegador Web';
     }
 
-    // Sobrescritura de método heredado usando super
     obtenerResumen() {
         return `${super.obtenerResumen()} · Motivo: ${this.motivo}`;
     }
 
     validarEmail() {
-        // Objeto predefinido RegExp
         const patronEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return patronEmail.test(this.email);
     }
 }
 
 // ============================================================================
-// 2. MANIPULACIÓN DEL DOM Y VERIFICACIÓN EN NAVEGADOR
+// 2. MANIPULACIÓN DEL DOM Y ENVÍO AL BACKEND
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.info('[Gambaos] Módulo de soporte de acceso cargado correctamente.');
-
     const modalEl = document.getElementById('modalAyudaAcceso');
     const form = document.getElementById('formAyudaAcceso');
     const vistaConfirmacion = document.getElementById('vistaConfirmacionAyuda');
@@ -71,101 +60,106 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!modalEl || !form) return;
 
-	form.addEventListener('submit', async (e) => {
-	    e.preventDefault();
+    // Garantiza que el modal cuelgue de <body> para evitar conflictos de z-index/overflow dentro de layout.html
+    if (modalEl.parentElement !== document.body) {
+        document.body.appendChild(modalEl);
+    }
 
-	    // Lectura de valores desde el DOM
-	    const nombre = document.getElementById('ayudaNombre').value;
-	    const email = document.getElementById('ayudaEmail').value;
-	    const motivo = document.getElementById('ayudaMotivo').value;
-	    const mensaje = document.getElementById('ayudaMensaje').value;
+    function rellenarDatosSesion() {
+        const nombreSesion = document.body.dataset.usuarioNombre || '';
+        const emailSesion = document.body.dataset.usuarioEmail || '';
+        const inputNombre = document.getElementById('ayudaNombre');
+        const inputEmail = document.getElementById('ayudaEmail');
 
-	    // Instanciación de la clase hija
-	    const incidencia = new IncidenciaAcceso(nombre, email, motivo, mensaje);
+        if (inputNombre && nombreSesion && !inputNombre.value) {
+            inputNombre.value = nombreSesion;
+        }
+        if (inputEmail && emailSesion && !inputEmail.value) {
+            inputEmail.value = emailSesion;
+        }
+    }
 
-	    if (!incidencia.validarEmail()) {
-	        console.warn('[Gambaos] Formato de correo no válido:', incidencia.email);
-	        document.getElementById('ayudaEmail').focus();
-	        return;
-	    }
+    modalEl.addEventListener('show.bs.modal', rellenarDatosSesion);
 
-	    btnEnviar.disabled = true;
-	    btnEnviar.textContent = 'Enviando...';
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-	    try {
-	        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-	        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const nombre = document.getElementById('ayudaNombre').value;
+        const email = document.getElementById('ayudaEmail').value;
+        const motivo = document.getElementById('ayudaMotivo').value;
+        const mensaje = document.getElementById('ayudaMensaje').value;
 
-	        const headers = { 'Content-Type': 'application/json' };
-	        if (csrfToken && csrfHeader) {
-	            headers[csrfHeader] = csrfToken;
-	        }
+        const incidencia = new IncidenciaAcceso(nombre, email, motivo, mensaje);
 
-	        const payload = {
-	            referencia: incidencia.referencia,
-	            nombre: incidencia.nombre,
-	            email: incidencia.email,
-	            motivo: incidencia.motivo,
-	            mensaje: incidencia.mensaje,
-	            fecha: incidencia.formatearFechaHora(),
-	            plataforma: incidencia.plataforma
-	        };
+        if (!incidencia.validarEmail()) {
+            document.getElementById('ayudaEmail').focus();
+            return;
+        }
 
-	        const respuesta = await fetch('/api/soporte/acceso', {
-	            method: 'POST',
-	            headers: headers,
-	            body: JSON.stringify(payload)
-	        });
+        btnEnviar.disabled = true;
+        btnEnviar.textContent = 'Enviando...';
 
-	        const resultado = await respuesta.json();
+        try {
+            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
 
-	        if (!respuesta.ok || !resultado.ok) {
-	            throw new Error(resultado.error || 'Error en el servidor al enviar el correo.');
-	        }
+            const headers = { 'Content-Type': 'application/json' };
+            if (csrfToken && csrfHeader) {
+                headers[csrfHeader] = csrfToken;
+            }
 
-	        // Actualización de elementos existentes del DOM
-	        document.getElementById('resumenTicketId').textContent = incidencia.referencia;
-	        document.getElementById('resumenMotivo').textContent = incidencia.motivo;
-	        document.getElementById('resumenEmail').textContent = incidencia.email;
+            const payload = {
+                referencia: incidencia.referencia,
+                nombre: incidencia.nombre,
+                email: incidencia.email,
+                motivo: incidencia.motivo,
+                mensaje: incidencia.mensaje,
+                fecha: incidencia.formatearFechaHora(),
+                plataforma: incidencia.plataforma
+            };
 
-	        // Creación dinámica de nodos en el DOM (createElement / appendChild)
-	        const cuerpoConfirmacion = vistaConfirmacion.querySelector('.modal-body');
-	        const infoAnterior = document.getElementById('resumenFechaExtra');
-	        if (infoAnterior) infoAnterior.remove();
+            const respuesta = await fetch('/api/soporte/acceso', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
 
-	        const parrafoFecha = document.createElement('p');
-	        parrafoFecha.id = 'resumenFechaExtra';
-	        parrafoFecha.className = 'text-secondary small mt-2 mb-0';
-	        parrafoFecha.textContent = `Registrado el ${incidencia.formatearFechaHora()} (${incidencia.plataforma})`;
-	        cuerpoConfirmacion.appendChild(parrafoFecha);
+            const resultado = await respuesta.json();
 
-	        // Guardado en almacenamiento del navegador (JSON + sessionStorage)
-	        sessionStorage.setItem('gambaos.ultimaIncidencia', JSON.stringify(payload));
+            if (!respuesta.ok || !resultado.ok) {
+                throw new Error(resultado.error || 'Error en el servidor al enviar el correo.');
+            }
 
-	        // Verificación de ejecución en la consola del navegador
-	        console.log('[Gambaos] Incidencia enviada por correo:', incidencia.obtenerResumen());
-	        console.table({
-	            Referencia: incidencia.referencia,
-	            Usuario: incidencia.nombre,
-	            Correo: incidencia.email,
-	            Motivo: incidencia.motivo,
-	            Fecha: incidencia.formatearFechaHora()
-	        });
+            document.getElementById('resumenTicketId').textContent = incidencia.referencia;
+            document.getElementById('resumenMotivo').textContent = incidencia.motivo;
+            document.getElementById('resumenEmail').textContent = incidencia.email;
 
-	        form.classList.add('d-none');
-	        vistaConfirmacion.classList.remove('d-none');
+            const cuerpoConfirmacion = vistaConfirmacion.querySelector('.modal-body');
+            const infoAnterior = document.getElementById('resumenFechaExtra');
+            if (infoAnterior) infoAnterior.remove();
 
-	    } catch (error) {
-	        console.error('[Gambaos] Error al enviar incidencia:', error);
-	        alert('No se pudo enviar la incidencia: ' + error.message);
-	    } finally {
-	        btnEnviar.disabled = false;
-	        btnEnviar.textContent = 'Enviar';
-	    }
-	});
+            const parrafoFecha = document.createElement('p');
+            parrafoFecha.id = 'resumenFechaExtra';
+            parrafoFecha.className = 'text-secondary small mt-2 mb-0';
+            parrafoFecha.textContent = `Registrado el ${incidencia.formatearFechaHora()} (${incidencia.plataforma})`;
+            cuerpoConfirmacion.appendChild(parrafoFecha);
+
+            sessionStorage.setItem('gambaos.ultimaIncidencia', JSON.stringify(payload));
+
+            form.classList.add('d-none');
+            vistaConfirmacion.classList.remove('d-none');
+        } catch (error) {
+            console.error('[Gambaos] Error al enviar incidencia:', error);
+            alert('No se pudo enviar la incidencia: ' + error.message);
+        } finally {
+            btnEnviar.disabled = false;
+            btnEnviar.textContent = 'Enviar';
+        }
+    });
 
     modalEl.addEventListener('hidden.bs.modal', () => {
         form.reset();
+        rellenarDatosSesion();
         const infoExtra = document.getElementById('resumenFechaExtra');
         if (infoExtra) infoExtra.remove();
 

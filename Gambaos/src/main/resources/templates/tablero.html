@@ -137,7 +137,7 @@
                                               (${tarea.prioridad != null and tarea.prioridad.name() == 'MEDIA'} ? 'text-warning text-prio-media' : 'text-success text-prio-baja')"
 								th:text="${(tarea.prioridad != null ? tarea.prioridad.name() : 'MEDIA') + ' |'}">ALTA
 								|</span> <small class="text-secondary" style="font-size: 0.68rem;"
-								th:text="'DAW-' + ${tarea.id}">DAW-1</small>
+								th:text="'GAM-' + ${tarea.id}">GAM-1</small>
 						</div>
 
 						<!-- Título -->
@@ -161,7 +161,7 @@
 								style="font-size: 0.68rem; max-width: 130px;"
 								th:if="${equipo != null}" th:title="${equipo.nombre}"> <i
 								class="bi bi-mortarboard me-1"></i><span
-								th:text="${equipo.nombre}">DAW2-Gambaos</span>
+								th:text="${equipo.nombre}">Equipo</span>
 							</span>
 
 							<div class="d-flex align-items-center gap-1 ms-auto">

@@ -31,7 +31,7 @@ public class EquipoController {
             @AuthenticationPrincipal OAuth2User principal,
             @RequestParam String nombre,
             @RequestParam String tituloReto,
-            @RequestParam String repositorioUrl,
+            @RequestParam(required = false) String repositorioUrl,
             @RequestParam(defaultValue = "tablero") String origen,
             RedirectAttributes atts) {
         try {

@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.add('selected');
 
         if (selectedTaskTitle) selectedTaskTitle.textContent = card.dataset.titulo || '';
-        if (selectedTaskId) selectedTaskId.textContent = 'DAW-' + card.dataset.id;
+        if (selectedTaskId) selectedTaskId.textContent = 'GAM-' + card.dataset.id;
 
         if (esProfesor) return;
 
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formTarea.reset();
         tareaId.value = '';
         if (modalTituloTexto) modalTituloTexto.textContent = 'Nueva tarea';
-        if (modalSubtitulo) modalSubtitulo.textContent = 'El identificador DAW se asignará al crear';
+        if (modalSubtitulo) modalSubtitulo.textContent = 'El identificador GAM se asignará al crear';
         if (fase) fase.value = faseInicial || 'PENDIENTE';
         if (prioridad) prioridad.value = 'MEDIA';
         actualizarContadorTitulo();
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             notaTecnica.value = card.dataset.notaTecnica || '';
         }
         if (modalTituloTexto) modalTituloTexto.textContent = 'Editar tarea';
-        if (modalSubtitulo) modalSubtitulo.textContent = 'Identificador: DAW-' + card.dataset.id;
+        if (modalSubtitulo) modalSubtitulo.textContent = 'Identificador: GAM-' + card.dataset.id;
 
         actualizarContadorTitulo();
         aplicarReglaNota();

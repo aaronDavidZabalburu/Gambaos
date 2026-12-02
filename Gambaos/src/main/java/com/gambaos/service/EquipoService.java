@@ -84,13 +84,13 @@ public class EquipoService {
             throw new ReglaNegocioException("El nombre del reto no puede superar los 150 caracteres.");
         }
 
-        if (repositorioUrl == null || repositorioUrl.isBlank()) {
-            throw new ReglaNegocioException("La URL del repositorio GitHub es obligatoria.");
-        }
-        String repoLimpio = repositorioUrl.trim();
-        if (repoLimpio.length() > 255 || !PATRON_GITHUB_URL.matcher(repoLimpio).matches()) {
-            throw new ReglaNegocioException(
-                    "Introduce una URL válida de GitHub (ej. https://github.com/usuario/repositorio).");
+        String repoLimpio = null;
+        if (repositorioUrl != null && !repositorioUrl.isBlank()) {
+            repoLimpio = repositorioUrl.trim();
+            if (repoLimpio.length() > 255 || !PATRON_GITHUB_URL.matcher(repoLimpio).matches()) {
+                throw new ReglaNegocioException(
+                        "Si indicas un repositorio, introduce una URL válida de GitHub (ej. https://github.com/usuario/repositorio).");
+            }
         }
 
         Reto retoAsignado = retoRepository.findByTituloIgnoreCase(retoLimpio)

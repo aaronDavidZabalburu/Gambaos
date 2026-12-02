@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -106,6 +107,29 @@ class EquipoServiceTest {
     }
 
     @Test
+    @DisplayName("crearEquipoConTablero() permite crear equipo sin URL de GitHub (ASIR)")
+    void crearEquipoConTablero_SinRepositorioUrl_Exito() {
+        when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
+        when(equipoRepository.existsByNombreIgnoreCase("ASIR-Grupo1")).thenReturn(false);
+        when(retoRepository.findByTituloIgnoreCase("Reto 03: Mapeando el Caos")).thenReturn(Optional.of(retoActivo));
+        when(equipoRepository.existsByCodigoInvitacionIgnoreCase(anyString())).thenReturn(false);
+        when(equipoRepository.saveAndFlush(any(Equipo.class))).thenAnswer(inv -> {
+            Equipo e = inv.getArgument(0);
+            e.setId(4L);
+            return e;
+        });
+
+        Equipo creado = equipoService.crearEquipoConTablero(
+                "ASIR-Grupo1", "   ", "Reto 03: Mapeando el Caos", alumnoSinEquipo);
+
+        ArgumentCaptor<Solucion> solucionCaptor = ArgumentCaptor.forClass(Solucion.class);
+        verify(solucionRepository).save(solucionCaptor.capture());
+
+        assertThat(creado.getNombre()).isEqualTo("ASIR-Grupo1");
+        assertThat(solucionCaptor.getValue().getRepositorioUrl()).isNull();
+    }
+
+    @Test
     @DisplayName("crearEquipoConTablero() crea un nuevo Reto si el título escrito no existe en BD")
     void crearEquipoConTablero_NuevoReto_CreaRetoYTablero() {
         when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
@@ -124,7 +148,7 @@ class EquipoServiceTest {
         });
 
         Equipo creado = equipoService.crearEquipoConTablero(
-                "ASIR-Redes", "https://github.com/zabalburu/asir", "Reto 02: Infraestructura Segura", alumnoSinEquipo);
+                "ASIR-Redes", null, "Reto 02: Infraestructura Segura", alumnoSinEquipo);
 
         assertThat(creado.getNombre()).isEqualTo("ASIR-Redes");
         verify(retoRepository).save(any(Reto.class));
@@ -157,7 +181,7 @@ class EquipoServiceTest {
     }
 
     @Test
-    @DisplayName("crearEquipoConTablero() rechaza si la URL no es un repositorio válido de GitHub")
+    @DisplayName("crearEquipoConTablero() rechaza si la URL informada no es de GitHub")
     void crearEquipoConTablero_UrlInvalida_LanzaReglaNegocio() {
         when(usuarioRepository.findById(10L)).thenReturn(Optional.of(alumnoSinEquipo));
         when(equipoRepository.existsByNombreIgnoreCase("DAW2-Beta")).thenReturn(false);
