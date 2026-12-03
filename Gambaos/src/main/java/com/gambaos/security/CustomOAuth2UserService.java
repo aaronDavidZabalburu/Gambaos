@@ -69,6 +69,11 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 			usuario.setNombre(nombre);
 			usuario.setAvatarUrl(avatarUrl);
 			usuario.setRol(rolAsignado);
+			
+			if (avatarUrl != null && avatarUrl.length() > 4096) {
+				avatarUrl = null;
+			}
+			
 			usuarioRepository.save(usuario);
 		}
 

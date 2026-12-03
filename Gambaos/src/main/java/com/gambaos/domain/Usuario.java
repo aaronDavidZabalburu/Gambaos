@@ -50,7 +50,7 @@ public class Usuario {
 	    @Column(nullable = false, length = 20)
 	    private RolUsuario rol;
 	    
-	    @Column(name = "avatar_url", length = 255)
+	    @Column(name = "avatar_url", length = 4096)
 	    private String avatarUrl;
 
 	    public Usuario(Equipo equipo, String nombre, String email, String password, RolUsuario rol) {
